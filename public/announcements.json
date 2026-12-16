@@ -1,0 +1,10 @@
+[
+  {
+    "id": "welcome",
+    "title": "Welcome to Rayburst Store",
+    "body": "Browse, discover, and install open-source apps from GitHub, Codeberg and Forgejo releases.",
+    "severity": "info",
+    "link": "/store/search",
+    "linkLabel": "Explore apps"
+  }
+]

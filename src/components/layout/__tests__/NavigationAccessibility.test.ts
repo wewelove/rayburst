@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { defineComponent, reactive, ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import AppSidebar from '../AppSidebar.vue'
@@ -42,6 +43,9 @@ async function setup(path: string) {
           { path: 'advanced', name: 'preference-advanced', component: page },
         ],
       },
+      { path: '/store', name: 'store-home', component: page },
+      { path: '/store/search', name: 'store-search', component: page },
+      { path: '/store/library', name: 'store-library', component: page },
     ],
   })
   await router.push(path)
@@ -50,6 +54,7 @@ async function setup(path: string) {
 }
 
 beforeEach(() => {
+  setActivePinia(createPinia())
   preferences.config.sidebarTaskCounts = true
 })
 

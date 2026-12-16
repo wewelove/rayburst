@@ -51,3 +51,95 @@ CREATE TABLE IF NOT EXISTS file_renames (
     new_path TEXT NOT NULL,
     name TEXT NOT NULL
 );
+
+-- Store repository metadata cache.
+CREATE TABLE IF NOT EXISTS store_repos (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner          TEXT    NOT NULL,
+    name           TEXT    NOT NULL,
+    description    TEXT,
+    language       TEXT,
+    stars          INTEGER DEFAULT 0,
+    forks          INTEGER DEFAULT 0,
+    license        TEXT,
+    tags           TEXT,
+    rating_summary TEXT,
+    fetched_at     DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(owner, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_repos_owner_name ON store_repos(owner, name);
+CREATE INDEX IF NOT EXISTS idx_store_repos_fetched   ON store_repos(fetched_at);
+
+-- Store release cache.
+CREATE TABLE IF NOT EXISTS store_releases (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    repo_id      INTEGER NOT NULL REFERENCES store_repos(id) ON DELETE CASCADE,
+    tag          TEXT    NOT NULL,
+    name         TEXT,
+    body         TEXT,
+    prerelease   INTEGER DEFAULT 0,
+    published_at DATETIME,
+    assets       TEXT,
+    fetched_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(repo_id, tag)
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_releases_repo_tag ON store_releases(repo_id, tag);
+
+-- Acquired application records (desktop "install" equivalent).
+CREATE TABLE IF NOT EXISTS store_installed (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner        TEXT    NOT NULL,
+    name         TEXT    NOT NULL,
+    release_tag  TEXT,
+    asset_name   TEXT,
+    checksum_ok  INTEGER,
+    acquired_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    source       TEXT    DEFAULT 'manual',
+    UNIQUE(owner, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_installed_owner_name ON store_installed(owner, name);
+
+-- Store search history.
+CREATE TABLE IF NOT EXISTS store_search_history (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    query       TEXT    NOT NULL,
+    searched_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_store_search_history_searched ON store_search_history(searched_at);
+
+-- Per-forge access tokens.
+CREATE TABLE IF NOT EXISTS store_host_tokens (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    host         TEXT    NOT NULL,
+    token        TEXT    NOT NULL,
+    display_name TEXT,
+    created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(host)
+);
+
+-- Signed-in user session (token stored like host tokens for now; may move to
+-- platform keychain later).
+CREATE TABLE IF NOT EXISTS store_user_sessions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    login       TEXT    NOT NULL,
+    avatar_url  TEXT,
+    token       TEXT    NOT NULL,
+    token_id    TEXT    NOT NULL UNIQUE,
+    method      TEXT    DEFAULT 'pat',
+    expires_at  DATETIME,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Download mirror configuration.
+CREATE TABLE IF NOT EXISTS store_mirrors (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    base_url   TEXT    NOT NULL,
+    enabled    INTEGER DEFAULT 1,
+    test_ms    INTEGER,
+    updated_at DATETIME
+);

@@ -41,6 +41,7 @@ import ExtensionPanel from '@/components/extension/ExtensionPanel.vue'
 import TorrentDropOverlay from '@/components/task/TorrentDropOverlay.vue'
 import UpdateDialog from '@/components/preference/UpdateDialog.vue'
 import TaskSelectionHost from '@/components/task/TaskSelectionHost.vue'
+import { reconcileStoreDownloads } from '@/composables/store/useStoreDownload'
 import { useTaskStore } from '@/stores/task'
 import { usePreferenceStore } from '@/stores/preference'
 import { useAppMessage } from '@/composables/useAppMessage'
@@ -48,6 +49,7 @@ import { NModal, NButton, NCheckbox, NProgress, NPagination, useDialog } from 'n
 
 import { useAppEvents } from '@/composables/useAppEvents'
 import { useFloatWindowRelaunch } from '@/composables/useFloatWindowRelaunch'
+import { useStoreAuthStore } from '@/stores/store/storeAuth'
 import { loadAddedAtFromRecords } from '@/composables/useTaskOrder'
 
 const { t } = useI18n()
@@ -57,6 +59,7 @@ const appStore = useAppStore()
 const engineStore = useEngineStore()
 const taskStore = useTaskStore()
 const preferenceStore = usePreferenceStore()
+const auth = useStoreAuthStore()
 
 function showDownloadsAfterSubmit() {
   if (preferenceStore.config.newTaskShowDownloading !== false) router.push({ path: '/task/all' }).catch(() => {})
@@ -76,6 +79,7 @@ watch(
   { immediate: true, flush: 'post' },
 )
 const isTaskPage = computed(() => route.path.startsWith('/task'))
+const isStorePage = computed(() => route.path.startsWith('/store'))
 const preferenceActions = providePreferenceActions()
 const activePreferenceActions = computed(() =>
   preferenceActions.value?.routeName === route.name ? preferenceActions.value : null,
@@ -92,11 +96,19 @@ function toggleSidebar() {
   preferenceStore.updateAndSave({ sidebarCollapsed: !preferenceStore.config.sidebarCollapsed })
 }
 const taskDestinations = useTaskDestinations()
-const pageTitle = computed(() =>
-  isTaskPage.value
-    ? (taskDestinations.value.find((item) => item.key === (route.params.status || 'all'))?.label ?? t('task.scope-all'))
-    : t('navigation.settings'),
-)
+const storePageTitle = computed(() => {
+  const titleKey = route.meta.titleKey
+  return typeof titleKey === 'string' ? t(titleKey) : t('store.nav-store')
+})
+const pageTitle = computed(() => {
+  if (isTaskPage.value) {
+    return (
+      taskDestinations.value.find((item) => item.key === (route.params.status || 'all'))?.label ?? t('task.scope-all')
+    )
+  }
+  if (isStorePage.value) return storePageTitle.value
+  return t('navigation.settings')
+})
 const showAbout = ref(false)
 const showExtensions = ref(false)
 function openAbout() {
@@ -256,6 +268,7 @@ let deferredSnapshot: TaskSnapshot | null = null
 function applySnapshot(snapshot: TaskSnapshot) {
   appStore.applyStat(snapshot.stat)
   taskStore.applySnapshot(snapshot.tasks)
+  void reconcileStoreDownloads(snapshot.tasks)
 }
 
 function applyDeferredSnapshot() {
@@ -487,6 +500,8 @@ async function checkShutdownCondition() {
     logger.debug('Power.checkCondition', e)
   }
 }
+
+onMounted(() => void auth.init())
 
 onMounted(async () => {
   // Platform is initialised by usePlatform() singleton — no per-component call needed.
@@ -824,6 +839,7 @@ onUnmounted(() => {
       class="sidebar-slot"
       @show-about="openAbout"
       @show-extensions="showExtensions = true"
+      @show-login="void router.push({ name: 'store-login' })"
       @toggle-collapsed="toggleSidebar"
     />
     <header class="page-header" data-tauri-drag-region>
@@ -843,7 +859,10 @@ onUnmounted(() => {
     <main class="content">
       <router-view v-slot="{ Component, route: viewRoute }">
         <Transition name="fade" mode="out-in" appear>
-          <component :is="Component" :key="isTaskPage ? viewRoute.path : 'preferences'" />
+          <component
+            :is="Component"
+            :key="isTaskPage ? viewRoute.path : isStorePage ? 'store-' + viewRoute.path : 'preferences'"
+          />
         </Transition>
       </router-view>
     </main>
@@ -857,15 +876,7 @@ onUnmounted(() => {
     />
     <footer class="content-footer">
       <Transition name="fade" mode="out-in" appear>
-        <div v-if="!isTaskPage" id="preference-actions" key="preferences" :inert="isTaskPage">
-          <PreferenceActionBar
-            :is-dirty="activePreferenceActions?.isDirty ?? false"
-            :is-valid="activePreferenceActions?.isValid ?? false"
-            @save="activePreferenceActions?.save()"
-            @discard="activePreferenceActions?.discard()"
-          />
-        </div>
-        <div v-else key="tasks" class="task-pagination-control" :inert="!isTaskPage">
+        <div v-if="isTaskPage" key="tasks" class="task-pagination-control" :inert="!isTaskPage">
           <NPagination
             :page="taskPaginationPage"
             :page-size="taskPaginationPageSize"
@@ -877,6 +888,14 @@ onUnmounted(() => {
             :show-size-picker="!compactNavigation"
             @update:page="taskStore.setCurrentTaskPage"
             @update:page-size="taskStore.setTaskPageSize"
+          />
+        </div>
+        <div v-else-if="!isStorePage" id="preference-actions" key="preferences" :inert="isTaskPage">
+          <PreferenceActionBar
+            :is-dirty="activePreferenceActions?.isDirty ?? false"
+            :is-valid="activePreferenceActions?.isValid ?? false"
+            @save="activePreferenceActions?.save()"
+            @discard="activePreferenceActions?.discard()"
           />
         </div>
       </Transition>

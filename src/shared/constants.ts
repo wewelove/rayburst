@@ -407,6 +407,11 @@ export const DEFAULT_APP_CONFIG = {
   // ── Task Sorting ─────────────────────────────────────────────
   taskSort: DEFAULT_TASK_SORT,
   taskManualOrder: DEFAULT_TASK_MANUAL_ORDER,
+
+  // ── Store ────────────────────────────────────────────────────
+  storeDownloadDir: 'Rayburst Store',
+  storeAutoOpenInstaller: true,
+  storeNotifyOnComplete: true,
 }
 
 export const FILE_ALLOCATION_OPTIONS = ['none', 'trunc', 'prealloc', 'falloc'] as const

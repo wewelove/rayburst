@@ -117,3 +117,22 @@ export const convertCommaToLine = (text = ''): string => {
 export const convertLineToComma = (text = ''): string => {
   return text.trim().replace(/(?:\r\n|\r|\n)/g, ',')
 }
+
+/** Formats a large count compactly (e.g. 24900 → "24.9k"). */
+export const compactNumber = (value: number): string => {
+  const n = Math.trunc(Number(value) || 0)
+  if (n < 1_000) return String(n)
+  const units = ['k', 'M', 'B', 'T'] as const
+  let scaled = n
+  let unitIndex = -1
+  while (Math.abs(scaled) >= 1_000 && unitIndex < units.length - 1) {
+    scaled /= 1_000
+    unitIndex += 1
+  }
+  // Round to one decimal, carrying into the next unit when the result hits 1000.
+  const rounded = scaled >= 1000 ? Math.round(scaled) : Math.round(scaled * 10) / 10
+  if (rounded >= 1_000 && unitIndex < units.length - 1) {
+    return `1${units[unitIndex + 1]}`
+  }
+  return `${rounded}${units[unitIndex]}`
+}

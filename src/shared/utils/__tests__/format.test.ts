@@ -9,6 +9,7 @@ import {
   timeFormat,
   localeDateTimeFormat,
   ellipsis,
+  compactNumber,
   convertCommaToLine,
   convertLineToComma,
 } from '../format'
@@ -162,5 +163,29 @@ describe('convertCommaToLine / convertLineToComma', () => {
   it('handles empty string for both', () => {
     expect(convertCommaToLine('')).toBe('')
     expect(convertLineToComma('')).toBe('')
+  })
+})
+
+describe('compactNumber', () => {
+  it('keeps small values as-is', () => {
+    expect(compactNumber(0)).toBe('0')
+    expect(compactNumber(999)).toBe('999')
+  })
+
+  it('suffixes thousands, millions and billions', () => {
+    expect(compactNumber(1_000)).toBe('1k')
+    expect(compactNumber(24_900)).toBe('24.9k')
+    expect(compactNumber(2_500_000)).toBe('2.5M')
+    expect(compactNumber(1_200_000_000)).toBe('1.2B')
+  })
+
+  it('rounds large values to integers and carries units', () => {
+    expect(compactNumber(999_400)).toBe('999.4k')
+    expect(compactNumber(999_950)).toBe('1M') // carries into the next unit
+    expect(compactNumber(999_999)).toBe('1M')
+    expect(compactNumber(100_000_000)).toBe('100M')
+  })
+  it('normalizes invalid input to zero', () => {
+    expect(compactNumber(Number.NaN)).toBe('0')
   })
 })

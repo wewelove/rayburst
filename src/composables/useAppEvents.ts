@@ -448,6 +448,21 @@ export function useAppEvents(deps: AppEventsDeps): AppEventsReturn {
       result: 'start',
     })
     try {
+      // ── Store deep-link navigation ──────────────────────────────
+      // `rayburst://store/repo/owner/name` opens the store details page.
+      // These are not download inputs, so they are excluded from
+      // handleDeepLinkUrls (which ignores rayburst: scheme URLs).
+      for (const url of urls) {
+        const match = url.match(/^rayburst:\/\/store\/repo\/([^/]+)\/([^/?]+)(\?.*)?$/i)
+        if (match) {
+          const [, owner, name] = match
+          void router.push({
+            name: 'store-repo',
+            params: { owner: decodeURIComponent(owner), name: decodeURIComponent(name) },
+          })
+        }
+      }
+
       const handlingResult = appStore.handleDeepLinkUrls(urls)
       logger.info('ExternalInput', 'download_routing_completed', {
         trace_id: traceId,

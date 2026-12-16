@@ -616,6 +616,14 @@ export interface AppConfig {
   keepAwake: boolean
   /** Maximum number of retries per download (0 = unlimited). Maps to aria2 --max-tries. */
   maxTries: number
+
+  // ── Store ────────────────────────────────────────────────────────
+  /** Default subdirectory under the download dir for store-acquired assets. */
+  storeDownloadDir: string
+  /** Auto-open the downloaded installer after a store download completes. */
+  storeAutoOpenInstaller: boolean
+  /** Send a native notification when a store download completes. */
+  storeNotifyOnComplete: boolean
   /** Seconds to wait between retries after HTTP 503 or similar errors. Maps to aria2 --retry-wait. */
   retryWait: number
   /** Seconds to wait when establishing a connection. Maps to aria2 --connect-timeout. */

@@ -10,19 +10,30 @@ import {
   ChevronForwardOutline,
   ExtensionPuzzleOutline,
   InformationCircleOutline,
+  LogOutOutline,
+  PersonOutline,
   SettingsOutline,
+  StorefrontOutline,
 } from '@vicons/ionicons5'
 import { useTaskStore } from '@/stores/task'
 import { usePreferenceStore } from '@/stores/preference'
 import SidebarCount from './SidebarCount.vue'
-import { useTaskDestinations } from './navigation'
+import { useStoreDestinations, useTaskDestinations } from './navigation'
+import { useStoreAuthStore } from '@/stores/store/storeAuth'
 
 const props = defineProps<{ compact?: boolean; collapsible?: boolean; extensionsOpen?: boolean }>()
 
-const emit = defineEmits<{ 'show-about': []; 'show-extensions': []; 'toggle-collapsed': [] }>()
+const emit = defineEmits<{
+  'show-about': []
+  'show-extensions': []
+  'show-login': []
+  'toggle-collapsed': []
+}>()
 const { t } = useI18n()
 const route = useRoute()
 const taskDestinations = useTaskDestinations()
+const storeDestinations = useStoreDestinations()
+const auth = useStoreAuthStore()
 const collapseLabel = computed(() =>
   props.compact ? t('navigation.expand-sidebar') : t('navigation.collapse-sidebar'),
 )
@@ -53,6 +64,32 @@ const isSettings = computed(() => route.matched.some((record) => record.name ===
             <Transition name="sidebar-count">
               <SidebarCount v-if="preferences.config.sidebarTaskCounts" :value="tasks.taskCounts[item.key]" />
             </Transition>
+          </RouterLink>
+        </template>
+        {{ item.label }}
+      </MTooltip>
+    </div>
+    <div class="sidebar-divider" aria-hidden="true"></div>
+    <div class="sidebar-scopes sidebar-store" aria-label="Store">
+      <MTooltip placement="right" :disabled="!compact">
+        <template #trigger>
+          <RouterLink
+            :to="{ name: 'store-home' }"
+            class="sidebar-item"
+            active-class="active"
+            :aria-label="t('store.nav-store')"
+          >
+            <NIcon :size="18" aria-hidden="true"><StorefrontOutline /></NIcon>
+            <span class="sidebar-label">{{ t('store.nav-store') }}</span>
+          </RouterLink>
+        </template>
+        {{ t('store.nav-store') }}
+      </MTooltip>
+      <MTooltip v-for="item in storeDestinations" :key="item.key" placement="right" :disabled="!compact">
+        <template #trigger>
+          <RouterLink :to="item.to" class="sidebar-item" active-class="active" :aria-label="item.label">
+            <NIcon :size="18" aria-hidden="true"><component :is="item.icon" /></NIcon>
+            <span class="sidebar-label">{{ item.label }}</span>
           </RouterLink>
         </template>
         {{ item.label }}
@@ -100,6 +137,25 @@ const isSettings = computed(() => route.matched.some((record) => record.name ===
         </template>
         {{ t('navigation.about') }}
       </MTooltip>
+      <MTooltip placement="right" :disabled="!compact">
+        <template #trigger>
+          <button
+            v-if="!auth.isSignedIn"
+            type="button"
+            class="sidebar-item"
+            :aria-label="t('store.sign-in')"
+            @click="emit('show-login')"
+          >
+            <NIcon :size="18" aria-hidden="true"><PersonOutline /></NIcon>
+            <span class="sidebar-label">{{ t('store.sign-in') }}</span>
+          </button>
+          <button v-else type="button" class="sidebar-item" :aria-label="t('store.sign-out')" @click="auth.logout">
+            <NIcon :size="18" aria-hidden="true"><LogOutOutline /></NIcon>
+            <span class="sidebar-label">{{ auth.session?.login }}</span>
+          </button>
+        </template>
+        {{ auth.isSignedIn ? auth.session?.login : t('store.sign-in') }}
+      </MTooltip>
       <MTooltip v-if="collapsible" placement="right" :disabled="!compact">
         <template #trigger>
           <button
@@ -135,6 +191,17 @@ const isSettings = computed(() => route.matched.some((record) => record.name ===
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+.sidebar-divider {
+  flex-shrink: 0;
+  height: 1px;
+  margin: 2px 8px;
+  background: var(--m3-outline-variant);
+  opacity: 0.6;
+}
+.sidebar-store {
+  flex: none;
+  max-height: 40%;
 }
 .sidebar-bottom {
   flex-shrink: 0;
