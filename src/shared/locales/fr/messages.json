@@ -1113,13 +1113,24 @@
     "rate-as": "Noter avec {stars} étoiles",
     "signed-in-as": "Connecté en tant que",
     "starred-repos": "Dépôts favoris",
-    "starred-empty-hint": "Aucun dépôt favori pour le moment.",
     "sign-in-to-view-profile": "Connectez-vous pour voir votre profil.",
     "profile": "Profil",
     "developer-profile": "Profil développeur",
     "developer-empty-hint": "Aucun dépôt pour ce développeur pour le moment.",
     "rating": "Note",
     "rating-requires-signin": "Connectez-vous pour noter.",
-    "read-more": "En savoir plus"
+    "read-more": "En savoir plus",
+    "library-per-page": "par page",
+    "following": "Abonnements",
+    "followers": "Abonnés",
+    "media-library": "Médiathèque",
+    "collections": "Collections",
+    "recently-viewed": "Récemment consulté",
+    "updates": "Mises à jour",
+    "release-notes": "Notes de version",
+    "announcements": "Annonces",
+    "apps": "Applications",
+    "settings": "Paramètres",
+    "about": "À propos"
   }
 }

@@ -1113,13 +1113,24 @@
     "rate-as": "使用 {stars} 顆星評分",
     "signed-in-as": "目前用戶",
     "starred-repos": "Starred 倉庫",
-    "starred-empty-hint": "尚無 Starred 倉庫。",
     "sign-in-to-view-profile": "登入以檢視個人資料。",
     "profile": "個人資料",
     "developer-profile": "開發者主頁",
     "developer-empty-hint": "尚無該開發者的倉庫。",
     "rating": "評分",
     "rating-requires-signin": "登入以評分。",
-    "read-more": "閱讀更多"
+    "read-more": "閱讀更多",
+    "library-per-page": "每頁",
+    "following": "關注中",
+    "followers": "粉絲",
+    "media-library": "媒體庫",
+    "collections": "收藏夾",
+    "recently-viewed": "最近查看",
+    "updates": "更新",
+    "release-notes": "發行說明",
+    "announcements": "公告",
+    "apps": "應用",
+    "settings": "設定",
+    "about": "關於"
   }
 }

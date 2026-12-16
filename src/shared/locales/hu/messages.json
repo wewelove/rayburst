@@ -1113,13 +1113,24 @@
     "rate-as": "Értékelje {stars} csillaggal",
     "signed-in-as": "Bejelentkezve mint",
     "starred-repos": "Kedvenc tárolók",
-    "starred-empty-hint": "Még nincsenek kedvenc tárolók.",
     "sign-in-to-view-profile": "Jelentkezz be a profil megtekintéséhez.",
     "profile": "Profil",
     "developer-profile": "Fejlesztői profil",
     "developer-empty-hint": "Még nincsenek tárolók ehhez a fejlesztőhöz.",
     "rating": "Értékelés",
     "rating-requires-signin": "Jelentkezz be az értékeléshez.",
-    "read-more": "Tovább olvas"
+    "read-more": "Tovább olvas",
+    "library-per-page": "oldalonként",
+    "following": "Követett",
+    "followers": "Követők",
+    "media-library": "Médiatár",
+    "collections": "Gyűjtemények",
+    "recently-viewed": "Legutóbb megtekintett",
+    "updates": "Frissítések",
+    "release-notes": "Kiadási megjegyzések",
+    "announcements": "Hirdetések",
+    "apps": "Alkalmazások",
+    "settings": "Beállítások",
+    "about": "Névjegy"
   }
 }

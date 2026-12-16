@@ -1113,13 +1113,24 @@
     "rate-as": "{stars} 별점으로 평가",
     "signed-in-as": "로그인된 사용자",
     "starred-repos": "즐겨찾기 저장소",
-    "starred-empty-hint": "아직 즐겨찾기 저장소가 없습니다.",
     "sign-in-to-view-profile": "프로필을 보려면 로그인하세요.",
     "profile": "프로필",
     "developer-profile": "개발자 프로필",
     "developer-empty-hint": "아직 이 개발자의 저장소가 없습니다.",
     "rating": "평가",
     "rating-requires-signin": "평가하려면 로그인하세요.",
-    "read-more": "더 읽어보기"
+    "read-more": "더 읽어보기",
+    "library-per-page": "페이지당",
+    "following": "팔로잉",
+    "followers": "팔로워",
+    "media-library": "미디어 라이브러리",
+    "collections": "컬렉션",
+    "recently-viewed": "최근 본 항목",
+    "updates": "업데이트",
+    "release-notes": "릴리스 노트",
+    "announcements": "공지사항",
+    "apps": "앱",
+    "settings": "설정",
+    "about": "정보"
   }
 }

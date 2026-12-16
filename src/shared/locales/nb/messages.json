@@ -1113,13 +1113,24 @@
     "rate-as": "Sett {stars} stjerner",
     "signed-in-as": "Innlogget som",
     "starred-repos": "Favoritt-arkiver",
-    "starred-empty-hint": "Ingen favoritt-arkiver ennå.",
     "sign-in-to-view-profile": "Logg inn for å se profilen din.",
     "profile": "Profil",
     "developer-profile": "Utviklerprofil",
     "developer-empty-hint": "Ingen arkiver for denne utvikleren ennå.",
     "rating": "Vurdering",
     "rating-requires-signin": "Logg inn for å vurdere.",
-    "read-more": "Les mer"
+    "read-more": "Les mer",
+    "library-per-page": "per side",
+    "following": "Følger",
+    "followers": "Følgere",
+    "media-library": "Mediebibliotek",
+    "collections": "Samlinger",
+    "recently-viewed": "Sist sett",
+    "updates": "Oppdateringer",
+    "release-notes": "Utgivelsesnotater",
+    "announcements": "Kunngjøringer",
+    "apps": "Apper",
+    "settings": "Innstillinger",
+    "about": "Om"
   }
 }

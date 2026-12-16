@@ -1113,13 +1113,24 @@
     "rate-as": "ارزیابی با {stars} ستاره",
     "signed-in-as": "ورود به عنوان",
     "starred-repos": "مخازن مورد علاقت",
-    "starred-empty-hint": "هنوز مخزنی مورد علاقت وجود ندارد.",
     "sign-in-to-view-profile": "برای مشاهده پروفایل، وارد شوید.",
     "profile": "پروفایل",
     "developer-profile": "پروفایل توسعه‌دهنده",
     "developer-empty-hint": "هنوز مخزنی برای این توسعه‌دهنده وجود ندارد.",
     "rating": "امتیاز",
     "rating-requires-signin": "برای ارزیابی، وارد شوید.",
-    "read-more": "بیشتر بخوانید"
+    "read-more": "بیشتر بخوانید",
+    "library-per-page": "در هر صفحه",
+    "following": "دنباله",
+    "followers": "سرانجام",
+    "media-library": "کتابخانه multimédia",
+    "collections": "مجموعه‌ها",
+    "recently-viewed": "مشاهده شده اخیراً",
+    "updates": "به‌روزرسانی‌ها",
+    "release-notes": "نوت‌های انتشار",
+    "announcements": "آگهی‌ها",
+    "apps": "برنامه‌ها",
+    "settings": "تنظیمات",
+    "about": "درباره"
   }
 }

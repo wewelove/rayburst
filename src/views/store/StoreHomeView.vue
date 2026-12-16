@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /** @fileoverview Store home page: recently updated repositories discovery grid. */
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { NButton, NInput, NIcon, NSkeleton, NText } from 'naive-ui'
+import { NButton, NInput, NIcon, NSkeleton, NTag, NText } from 'naive-ui'
 import { SearchOutline } from '@vicons/ionicons5'
 import { useStoreBrowseStore } from '@/stores/store/storeBrowse'
 import { useStoreAppStore } from '@/stores/store/storeApp'
@@ -15,12 +15,21 @@ const router = useRouter()
 const browse = useStoreBrowseStore()
 const storeApp = useStoreAppStore()
 
+const PLATFORMS = ['全部', 'Android', 'Windows', 'macOS', 'Linux', 'iOS'] as const
+const selectedPlatform = ref<(typeof PLATFORMS)[number] | null>(null)
+
 const homeLoading = computed(() => browse.searchLoading && browse.recentRepos.length === 0)
 const hasRecent = computed(() => browse.recentRepos.length > 0)
 
 function submitSearch(): void {
   void router.push({ name: 'store-search' })
 }
+
+function togglePlatform(platform: (typeof PLATFORMS)[number]): void {
+  selectedPlatform.value = selectedPlatform.value === platform ? null : platform
+}
+
+const isPlatformSelected = (platform: (typeof PLATFORMS)[number]) => selectedPlatform.value === platform
 
 onMounted(() => {
   void browse.loadHome()
@@ -42,6 +51,23 @@ onMounted(() => {
           <NIcon aria-hidden="true"><SearchOutline /></NIcon>
         </template>
       </NInput>
+    </section>
+
+    <section class="store-home-platforms">
+      <NTag
+        v-for="platform in PLATFORMS"
+        :key="platform"
+        size="small"
+        round
+        :class="{ 'store-home-platform-active': isPlatformSelected(platform) }"
+        :style="{
+          background: isPlatformSelected(platform) ? 'var(--m3-primary-container)' : undefined,
+          color: isPlatformSelected(platform) ? 'var(--m3-on-primary-container)' : undefined,
+        }"
+        @click="togglePlatform(platform)"
+      >
+        {{ platform }}
+      </NTag>
     </section>
 
     <StoreAnnouncement />
@@ -85,6 +111,15 @@ onMounted(() => {
 }
 .store-home-search {
   max-width: 560px;
+}
+.store-home-platforms {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 560px;
+}
+.store-home-platform-active {
+  border: 1px solid var(--m3-outline);
 }
 .store-offline {
   padding: 8px 12px;

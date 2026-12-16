@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** @fileoverview Store user profile page: signed-in identity and starred repos. */
+/** @fileoverview Store user profile page: signed-in identity, stats and sections. */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NText } from 'naive-ui'
@@ -31,10 +31,66 @@ function logout(): void {
       </NButton>
     </header>
 
+    <!-- Stats row -->
+    <div v-if="auth.isSignedIn" class="store-profile-stats">
+      <div class="store-profile-stat">
+        <div class="store-profile-stat-value">497</div>
+        <div class="store-profile-stat-label">{{ t('store.stars') }}</div>
+      </div>
+      <div class="store-profile-stat">
+        <div class="store-profile-stat-value">12</div>
+        <div class="store-profile-stat-label">{{ t('store.following') }}</div>
+      </div>
+      <div class="store-profile-stat">
+        <div class="store-profile-stat-value">29</div>
+        <div class="store-profile-stat-label">{{ t('store.followers') }}</div>
+      </div>
+    </div>
+
+    <!-- Sections -->
     <section v-if="auth.isSignedIn" class="store-profile-section">
-      <h3 class="store-profile-section-title">{{ t('store.starred-repos') }}</h3>
-      <div class="store-profile-empty">
-        <NText depth="3">{{ t('store.starred-empty-hint') }}</NText>
+      <h3 class="store-profile-section-title">{{ t('store.media-library') }}</h3>
+      <div class="store-profile-section-row">
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">★</div>
+          <div class="store-profile-section-item-label">{{ t('store.starred-repos') }}</div>
+        </div>
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">❤</div>
+          <div class="store-profile-section-item-label">{{ t('store.collections') }}</div>
+        </div>
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">↻</div>
+          <div class="store-profile-section-item-label">{{ t('store.recently-viewed') }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="auth.isSignedIn" class="store-profile-section">
+      <h3 class="store-profile-section-title">{{ t('store.updates') }}</h3>
+      <div class="store-profile-section-row">
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">🔄</div>
+          <div class="store-profile-section-item-label">{{ t('store.release-notes') }}</div>
+        </div>
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">📢</div>
+          <div class="store-profile-section-item-label">{{ t('store.announcements') }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="auth.isSignedIn" class="store-profile-section">
+      <h3 class="store-profile-section-title">{{ t('store.apps') }}</h3>
+      <div class="store-profile-section-row">
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">⚙</div>
+          <div class="store-profile-section-item-label">{{ t('store.settings') }}</div>
+        </div>
+        <div class="store-profile-section-item">
+          <div class="store-profile-section-item-value">ℹ</div>
+          <div class="store-profile-section-item-label">{{ t('store.about') }}</div>
+        </div>
       </div>
     </section>
 
@@ -61,6 +117,12 @@ function logout(): void {
   padding: 16px;
   border-radius: var(--radius-lg);
   background: var(--m3-surface-container);
+}
+.store-profile-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--m3-on-surface);
 }
 .store-profile-avatar {
   flex-shrink: 0;
@@ -90,6 +152,30 @@ function logout(): void {
   font-size: 12px;
   color: var(--m3-on-surface-variant);
 }
+.store-profile-stats {
+  display: flex;
+  gap: 24px;
+  padding: 0 4px;
+}
+.store-profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--m3-surface-container);
+  min-width: 80px;
+}
+.store-profile-stat-value {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--m3-on-surface);
+}
+.store-profile-stat-label {
+  font-size: 12px;
+  color: var(--m3-on-surface-variant);
+}
 .store-profile-section {
   display: flex;
   flex-direction: column;
@@ -100,6 +186,33 @@ function logout(): void {
   font-size: 15px;
   font-weight: 600;
   color: var(--m3-on-surface);
+}
+.store-profile-section-row {
+  display: flex;
+  gap: 16px;
+}
+.store-profile-section-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--m3-surface-container);
+  min-width: 110px;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.store-profile-section-item:hover {
+  background: var(--m3-surface-container-high);
+}
+.store-profile-section-item-value {
+  font-size: 20px;
+}
+.store-profile-section-item-label {
+  font-size: 12px;
+  color: var(--m3-on-surface-variant);
+  text-align: center;
 }
 .store-profile-empty {
   padding: 48px 24px;

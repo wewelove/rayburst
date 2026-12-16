@@ -1113,13 +1113,24 @@
     "rate-as": "Βαθμολογήστε με {stars} αστέρια",
     "signed-in-as": "Σύνδεση ως",
     "starred-repos": "Αγαπημένα αποθετήρια",
-    "starred-empty-hint": "Δεν υπάρχουν αγαπημένα αποθετήρια.",
     "sign-in-to-view-profile": "Συνδεθείτε για να δείτε το προφίλ σας.",
     "profile": "Προφίλ",
     "developer-profile": "Προφίλ προγραμματιστή",
     "developer-empty-hint": "Δεν υπάρχουν αποθετήρια για αυτόν τον προγραμματιστή.",
     "rating": "Βαθμολόγηση",
     "rating-requires-signin": "Συνδεθείτε για να βαθμολογήσετε.",
-    "read-more": "Διαβάστε περισσότερα"
+    "read-more": "Διαβάστε περισσότερα",
+    "library-per-page": "σε σελίδα",
+    "following": "Ακολουθούμενοι",
+    "followers": "Ακόλουθοι",
+    "media-library": "Μεσα βιβλιοθήκη",
+    "collections": "Συλλογές",
+    "recently-viewed": "Πρόσφατα προβολήθηκαν",
+    "updates": "Ενημερώσεις",
+    "release-notes": "Σημειώσεις εκδόσεως",
+    "announcements": "Ανακοινώσεις",
+    "apps": "Εφαρμογές",
+    "settings": "Ρυθμίσεις",
+    "about": "Σχετικά"
   }
 }

@@ -1113,13 +1113,24 @@
     "rate-as": "Valora con {stars} estrellas",
     "signed-in-as": "Sesión iniciada como",
     "starred-repos": "Repositorios destacados",
-    "starred-empty-hint": "Aún no hay repositorios destacados.",
     "sign-in-to-view-profile": "Inicia sesión para ver tu perfil.",
     "profile": "Perfil",
     "developer-profile": "Perfil del desarrollador",
     "developer-empty-hint": "Aún no hay repositorios para este desarrollador.",
     "rating": "Valoración",
     "rating-requires-signin": "Inicia sesión para valorar.",
-    "read-more": "Leer más"
+    "read-more": "Leer más",
+    "library-per-page": "por página",
+    "following": "Siguiendo",
+    "followers": "Seguidores",
+    "media-library": "Biblioteca multimedia",
+    "collections": "Colecciones",
+    "recently-viewed": "Visto recientemente",
+    "updates": "Actualizaciones",
+    "release-notes": "Notas de la versión",
+    "announcements": "Anuncios",
+    "apps": "Aplicaciones",
+    "settings": "Configuración",
+    "about": "Acerca de"
   }
 }

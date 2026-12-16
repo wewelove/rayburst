@@ -1113,13 +1113,24 @@
     "rate-as": "Evaluare cu {stars} stele",
     "signed-in-as": "Autentificat ca",
     "starred-repos": "Depozite favorite",
-    "starred-empty-hint": "Încă nu există depozite favorite.",
     "sign-in-to-view-profile": "Autentificați-vă pentru a vedea profilul.",
     "profile": "Profil",
     "developer-profile": "Profil dezvoltator",
     "developer-empty-hint": "Încă nu există depozite pentru acest dezvoltator.",
     "rating": "Evaluare",
     "rating-requires-signin": "Autentificați-vă pentru a evalua.",
-    "read-more": "Cititeți mai mult"
+    "read-more": "Cititeți mai mult",
+    "library-per-page": "pe pagină",
+    "following": "Urmărit",
+    "followers": "Urmăritori",
+    "media-library": "Bibliotecă media",
+    "collections": "Colecții",
+    "recently-viewed": "Vizualizat recent",
+    "updates": "Actualizări",
+    "release-notes": "Note de lansare",
+    "announcements": "Anunțuri",
+    "apps": "Aplicații",
+    "settings": "Setări",
+    "about": "Despre"
   }
 }

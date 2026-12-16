@@ -1113,13 +1113,24 @@
     "rate-as": "Оценете с {stars} звезди",
     "signed-in-as": "Влезте като",
     "starred-repos": "Любими хранилища",
-    "starred-empty-hint": "Няма любими хранилища.",
     "sign-in-to-view-profile": "Влезте, за да видите профила си.",
     "profile": "Профил",
     "developer-profile": "Профил на разработчика",
     "developer-empty-hint": "Няма хранилища за този разработчик.",
     "rating": "Оценка",
     "rating-requires-signin": "Влезте, за да оцените.",
-    "read-more": "Прочетете повече"
+    "read-more": "Прочетете повече",
+    "library-per-page": "на страница",
+    "following": "Заени",
+    "followers": "Последователи",
+    "media-library": "Медийна библиотека",
+    "collections": "Колекции",
+    "recently-viewed": "Последно преглеждани",
+    "updates": "Актуализации",
+    "release-notes": "Бележки за изданието",
+    "announcements": "Обяви",
+    "apps": "Приложения",
+    "settings": "Настройки",
+    "about": "За"
   }
 }

@@ -1113,13 +1113,24 @@
     "rate-as": "Beoordeel met {stars} sterren",
     "signed-in-as": "Ingelogd als",
     "starred-repos": "Favoriete repositories",
-    "starred-empty-hint": "Nog geen favoriete repositories.",
     "sign-in-to-view-profile": "Log in om je profiel te bekijken.",
     "profile": "Profiel",
     "developer-profile": "Ontwikkelaarsprofiel",
     "developer-empty-hint": "Nog geen repositories voor deze ontwikkelaar.",
     "rating": "Beoordeling",
     "rating-requires-signin": "Log in om te beoordelen.",
-    "read-more": "Lees meer"
+    "read-more": "Lees meer",
+    "library-per-page": "per pagina",
+    "following": "Volgend",
+    "followers": "Volgers",
+    "media-library": "Mediebibliotheek",
+    "collections": "Collecties",
+    "recently-viewed": "Onlangs bekeken",
+    "updates": "Updates",
+    "release-notes": "Release-opmerkingen",
+    "announcements": "Aankondigingen",
+    "apps": "Apps",
+    "settings": "Instellingen",
+    "about": "Over"
   }
 }

@@ -1113,13 +1113,24 @@
     "rate-as": "{stars} yıldızla derecelendirin",
     "signed-in-as": "Olarak giriş yapıldı",
     "starred-repos": "Favori depolar",
-    "starred-empty-hint": "Henüz favori depo yok.",
     "sign-in-to-view-profile": "Profilinizi görmek için giriş yapın.",
     "profile": "Profil",
     "developer-profile": "Geliştirici profili",
     "developer-empty-hint": "Henüz bu geliştirici için depo yok.",
     "rating": "Değerlendirme",
     "rating-requires-signin": "Derecelendirmek için giriş yapın.",
-    "read-more": "Daha fazla oku"
+    "read-more": "Daha fazla oku",
+    "library-per-page": "sayfa başına",
+    "following": "Takip edilen",
+    "followers": "Takipçiler",
+    "media-library": "Medya kütüphanesi",
+    "collections": "Koleksiyonlar",
+    "recently-viewed": "Son görüntülenenler",
+    "updates": "Güncellemeler",
+    "release-notes": "Sürüm notları",
+    "announcements": "Duyurular",
+    "apps": "Uygulamalar",
+    "settings": "Ayarlar",
+    "about": "Hakkında"
   }
 }

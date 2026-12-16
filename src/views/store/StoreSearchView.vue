@@ -1,8 +1,8 @@
 <script setup lang="ts">
-/** @fileoverview Store search page: query input and repository results grid. */
+/** @fileoverview Store search page: query input, platform filter chips and repository results grid. */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NButton, NInput, NIcon, NSkeleton, NText } from 'naive-ui'
+import { NButton, NInput, NIcon, NSkeleton, NTag, NText } from 'naive-ui'
 import { SearchOutline, CloseOutline } from '@vicons/ionicons5'
 import { useStoreBrowseStore } from '@/stores/store/storeBrowse'
 import StoreRepoCard from '@/components/store/StoreRepoCard.vue'
@@ -11,6 +11,9 @@ const { t } = useI18n()
 const browse = useStoreBrowseStore()
 const query = ref('')
 const submitted = ref(false)
+
+const PLATFORMS = ['全部', 'Android', 'Windows', 'macOS', 'Linux', 'iOS'] as const
+const selectedPlatform = ref<(typeof PLATFORMS)[number] | null>(null)
 
 const isEmpty = computed(() => !submitted.value)
 const isSearching = computed(() => browse.searchLoading && browse.searchResults.length === 0)
@@ -28,6 +31,12 @@ function clearQuery(): void {
   submitted.value = false
   browse.clearSearch()
 }
+
+function togglePlatform(platform: (typeof PLATFORMS)[number]): void {
+  selectedPlatform.value = selectedPlatform.value === platform ? null : platform
+}
+
+const isPlatformSelected = (platform: (typeof PLATFORMS)[number]) => selectedPlatform.value === platform
 
 onMounted(() => {
   // Restore the last query if the user navigated back.
@@ -72,6 +81,23 @@ onMounted(() => {
       <NButton type="primary" size="large" @click="runSearch">{{ t('store.search-button') }}</NButton>
     </section>
 
+    <section class="store-search-platforms">
+      <NTag
+        v-for="platform in PLATFORMS"
+        :key="platform"
+        size="small"
+        round
+        :class="{ 'store-search-platform-active': isPlatformSelected(platform) }"
+        :style="{
+          background: isPlatformSelected(platform) ? 'var(--m3-primary-container)' : undefined,
+          color: isPlatformSelected(platform) ? 'var(--m3-on-primary-container)' : undefined,
+        }"
+        @click="togglePlatform(platform)"
+      >
+        {{ platform }}
+      </NTag>
+    </section>
+
     <div v-if="isEmpty" class="store-search-empty">
       <NText depth="3">{{ t('store.search-empty-hint') }}</NText>
     </div>
@@ -108,6 +134,15 @@ onMounted(() => {
   display: flex;
   gap: 10px;
   max-width: 640px;
+}
+.store-search-platforms {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 640px;
+}
+.store-search-platform-active {
+  border: 1px solid var(--m3-outline);
 }
 .store-search-empty {
   padding: 48px 24px;

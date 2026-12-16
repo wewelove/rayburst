@@ -1113,13 +1113,24 @@
     "rate-as": "Оцените в {stars} звёзд",
     "signed-in-as": "Вход выполнен от имени",
     "starred-repos": "Избранные репозитории",
-    "starred-empty-hint": "Избранных репозиториев пока нет.",
     "sign-in-to-view-profile": "Войдите, чтобы просмотреть профиль.",
     "profile": "Профиль",
     "developer-profile": "Профиль разработчика",
     "developer-empty-hint": "Репозиториев для этого разработчика пока нет.",
     "rating": "Оценка",
     "rating-requires-signin": "Войдите, чтобы оценить.",
-    "read-more": "Читать дальше"
+    "read-more": "Читать дальше",
+    "library-per-page": "на страницу",
+    "following": "Подписки",
+    "followers": "Подписчики",
+    "media-library": "Медиатека",
+    "collections": "Коллекции",
+    "recently-viewed": "Недавно просмотренное",
+    "updates": "Обновления",
+    "release-notes": "Заметки к выпуску",
+    "announcements": "Объявления",
+    "apps": "Приложения",
+    "settings": "Настройки",
+    "about": "О нас"
   }
 }

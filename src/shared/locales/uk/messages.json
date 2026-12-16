@@ -1113,13 +1113,24 @@
     "rate-as": "Оцініть у {stars} зірках",
     "signed-in-as": "Увійшли як",
     "starred-repos": "Обрані репозиторії",
-    "starred-empty-hint": "Обраних репозиторіїв ще немає.",
     "sign-in-to-view-profile": "Увійдіть, щоб переглянути профіль.",
     "profile": "Профіль",
     "developer-profile": "Профіль розробника",
     "developer-empty-hint": "Репозиторіїв для цього розробника ще немає.",
     "rating": "Оцінка",
     "rating-requires-signin": "Увійдіть, щоб оцінити.",
-    "read-more": "Читати далі"
+    "read-more": "Читати далі",
+    "library-per-page": "на сторінку",
+    "following": "Підписки",
+    "followers": "Підписники",
+    "media-library": "Медіатека",
+    "collections": "Колекції",
+    "recently-viewed": "Недавно переглянуте",
+    "updates": "Оновлення",
+    "release-notes": "Примітки до випуску",
+    "announcements": "Оголошення",
+    "apps": "Додатки",
+    "settings": "Налаштування",
+    "about": "Про"
   }
 }

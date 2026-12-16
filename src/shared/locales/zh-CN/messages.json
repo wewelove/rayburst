@@ -1113,13 +1113,24 @@
     "rate-as": "使用 {stars} 颗星评分",
     "signed-in-as": "当前用户",
     "starred-repos": "Starred 仓库",
-    "starred-empty-hint": "暂无 Starred 仓库。",
     "sign-in-to-view-profile": "登录以查看个人资料。",
     "profile": "个人资料",
     "developer-profile": "开发者主页",
     "developer-empty-hint": "暂无该开发者的仓库。",
     "rating": "评分",
     "rating-requires-signin": "登录以评分。",
-    "read-more": "阅读更多"
+    "read-more": "阅读更多",
+    "library-per-page": "每页",
+    "following": "关注中",
+    "followers": "粉丝",
+    "media-library": "媒体库",
+    "collections": "收藏夹",
+    "recently-viewed": "最近查看",
+    "updates": "更新",
+    "release-notes": "发行说明",
+    "announcements": "公告",
+    "apps": "应用",
+    "settings": "设置",
+    "about": "关于"
   }
 }

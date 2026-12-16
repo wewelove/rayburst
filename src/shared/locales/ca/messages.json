@@ -1113,13 +1113,24 @@
     "rate-as": "Valora amb {stars} estrelles",
     "signed-in-as": "Sessió iniciada com",
     "starred-repos": "Repositoris favorits",
-    "starred-empty-hint": "Sense repositoris favorits.",
     "sign-in-to-view-profile": "Inicia sessió per veure el perfil.",
     "profile": "Perfil",
     "developer-profile": "Perfil del desenvolupador",
     "developer-empty-hint": "Sense repositoris per a aquest desenvolupador.",
     "rating": "Valoració",
     "rating-requires-signin": "Inicia sessió per valorar.",
-    "read-more": "Llegeix més"
+    "read-more": "Llegeix més",
+    "library-per-page": "per pàgina",
+    "following": "Seguints",
+    "followers": "Seguidors",
+    "media-library": "Biblioteca multimedia",
+    "collections": "Col·leccions",
+    "recently-viewed": "Vist recentment",
+    "updates": "Actualitzacions",
+    "release-notes": "Notes de la versió",
+    "announcements": "Anuncis",
+    "apps": "Aplicacions",
+    "settings": "Configuració",
+    "about": "Quant a"
   }
 }

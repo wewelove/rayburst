@@ -2,7 +2,7 @@
 /** @fileoverview Repository summary card used across store listing surfaces. */
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { NCard, NTag } from 'naive-ui'
+import { NCard, NTag, NIcon } from 'naive-ui'
 import { StarOutline, GitBranchOutline } from '@vicons/ionicons5'
 import type { StoreRepoSummary } from '@shared/store/types'
 import { compactNumber } from '@shared/utils/format'
@@ -11,6 +11,24 @@ const props = defineProps<{ repo: StoreRepoSummary }>()
 
 const { t } = useI18n()
 const target = () => ({ name: 'store-repo', params: { owner: props.repo.owner, name: props.repo.name } })
+
+/** Platform tag color by name. */
+const platformColor = (platform: string): string => {
+  switch (platform.toLowerCase()) {
+    case 'windows':
+      return '#0078D4'
+    case 'macos':
+      return '#000000'
+    case 'linux':
+      return '#FCC624'
+    case 'android':
+      return '#A4C639'
+    case 'ios':
+      return '#A2AAAD'
+    default:
+      return 'var(--m3-outline-variant)'
+  }
+}
 </script>
 
 <template>
@@ -24,8 +42,24 @@ const target = () => ({ name: 'store-repo', params: { owner: props.repo.owner, n
           <div class="repo-card-name" :title="`${repo.owner}/${repo.name}`">{{ repo.name }}</div>
           <div class="repo-card-owner">{{ repo.owner }}</div>
         </div>
+        <NTag v-if="repo.isNew" size="small" type="info" class="repo-card-new"> New </NTag>
       </div>
       <p v-if="repo.description" class="repo-card-desc">{{ repo.description }}</p>
+
+      <!-- Platform badges -->
+      <div v-if="repo.platforms?.length" class="repo-card-platforms">
+        <NTag
+          v-for="platform in repo.platforms"
+          :key="platform"
+          size="tiny"
+          round
+          class="repo-card-platform"
+          :style="{ color: platformColor(platform) }"
+        >
+          {{ platform }}
+        </NTag>
+      </div>
+
       <div class="repo-card-foot">
         <span class="repo-card-stat" :aria-label="t('store.stars')">
           <NIcon aria-hidden="true"><StarOutline /></NIcon>
@@ -64,6 +98,7 @@ const target = () => ({ name: 'store-repo', params: { owner: props.repo.owner, n
   display: flex;
   align-items: center;
   gap: 10px;
+  position: relative;
 }
 .repo-card-avatar {
   flex-shrink: 0;
@@ -80,6 +115,7 @@ const target = () => ({ name: 'store-repo', params: { owner: props.repo.owner, n
 }
 .repo-card-meta {
   min-width: 0;
+  flex: 1;
 }
 .repo-card-name {
   font-weight: 600;
@@ -96,8 +132,14 @@ const target = () => ({ name: 'store-repo', params: { owner: props.repo.owner, n
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.repo-card-new {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
 .repo-card-desc {
-  margin: 10px 0 0;
+  margin: 10px 0 8px;
   font-size: 13px;
   line-height: 1.45;
   color: var(--m3-on-surface-variant);
@@ -106,11 +148,21 @@ const target = () => ({ name: 'store-repo', params: { owner: props.repo.owner, n
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.repo-card-platforms {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.repo-card-platform {
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid;
+}
 .repo-card-foot {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .repo-card-stat {
   display: inline-flex;

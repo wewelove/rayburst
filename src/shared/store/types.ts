@@ -12,6 +12,10 @@ export interface StoreRepoSummary {
   tags?: string[]
   ratingSummary?: StoreRatingSummary
   updatedAt?: string
+  /** Platforms the release supports (e.g. Windows, macOS, Linux, Android, iOS). */
+  platforms?: string[]
+  /** Whether the latest release is newly published. */
+  isNew?: boolean
 }
 
 /** Persisted repository cache row (matches Rust `store_repos`). */

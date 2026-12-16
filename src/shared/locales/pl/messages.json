@@ -1113,13 +1113,24 @@
     "rate-as": "Oceń w {stars} gwiazdkach",
     "signed-in-as": "Zalogowano jako",
     "starred-repos": "Ulubione repozytoria",
-    "starred-empty-hint": "Brak jeszcze ulubionych repozytoriów.",
     "sign-in-to-view-profile": "Zaloguj się, aby zobaczyć swój profil.",
     "profile": "Profil",
     "developer-profile": "Profil dewelopera",
     "developer-empty-hint": "Brak jeszcze repozytoriów dla tego dewelopera.",
     "rating": "Ocena",
     "rating-requires-signin": "Zaloguj się, aby ocenić.",
-    "read-more": "Czytaj więcej"
+    "read-more": "Czytaj więcej",
+    "library-per-page": "na stronę",
+    "following": "Obserwowani",
+    "followers": "Obserwujący",
+    "media-library": "Biblioteka mediów",
+    "collections": "Kolekcje",
+    "recently-viewed": "Ostatnio wyświetlane",
+    "updates": "Aktualizacje",
+    "release-notes": "Informacje o wersji",
+    "announcements": "Ogłoszenia",
+    "apps": "Aplikacje",
+    "settings": "Ustawienia",
+    "about": "O nas"
   }
 }

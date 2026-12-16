@@ -1113,13 +1113,24 @@
     "rate-as": "Đánh giá với {stars} sao",
     "signed-in-as": "Đã đăng nhập với tư cách là",
     "starred-repos": "Kho lưu trữ đã yêu thích",
-    "starred-empty-hint": "Chưa có kho lưu trữ yêu thích nào.",
     "sign-in-to-view-profile": "Đăng nhập để xem hồ sơ của bạn.",
     "profile": "Hồ sơ",
     "developer-profile": "Hồ sơ nhà phát triển",
     "developer-empty-hint": "Chưa có kho lưu trữ nào cho nhà phát triển này.",
     "rating": "Đánh giá",
     "rating-requires-signin": "Đăng nhập để đánh giá.",
-    "read-more": "Đọc thêm"
+    "read-more": "Đọc thêm",
+    "library-per-page": "trang mỗi",
+    "following": "Đang theo dõi",
+    "followers": "Người theo dõi",
+    "media-library": "Thư viện phương tiện",
+    "collections": "Bộ sưu tập",
+    "recently-viewed": "Xem gần đây",
+    "updates": "Cập nhật",
+    "release-notes": "Ghi chú phát hành",
+    "announcements": "Thông báo",
+    "apps": "Ứng dụng",
+    "settings": "Cài đặt",
+    "about": "Về chúng tôi"
   }
 }

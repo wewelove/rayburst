@@ -1113,13 +1113,24 @@
     "rate-as": "{stars} つ星で評価",
     "signed-in-as": "ログインユーザー",
     "starred-repos": "スター付きリポジトリ",
-    "starred-empty-hint": "スター付きリポジトリはまだありません。",
     "sign-in-to-view-profile": "プロフィールを表示するにはサインインしてください。",
     "profile": "プロフィール",
     "developer-profile": "開発者プロフィール",
     "developer-empty-hint": "この開発者のリポジトリはまだありません。",
     "rating": "評価",
     "rating-requires-signin": "評価するにはサインインしてください。",
-    "read-more": "続きを読む"
+    "read-more": "続きを読む",
+    "library-per-page": "ページあたり",
+    "following": "フォロー中",
+    "followers": "フォロワー",
+    "media-library": "メディアライブラリ",
+    "collections": "コレクション",
+    "recently-viewed": "最近表示",
+    "updates": "アップデート",
+    "release-notes": "リリースノート",
+    "announcements": "お知らせ",
+    "apps": "アプリ",
+    "settings": "設定",
+    "about": "について"
   }
 }

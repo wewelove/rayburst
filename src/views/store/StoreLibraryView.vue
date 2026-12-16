@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /** @fileoverview Store library page: acquired apps with download progress and records. */
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { NButton, NEmpty, NSkeleton, NTag, NText, useDialog } from 'naive-ui'
-import { TrashOutline } from '@vicons/ionicons5'
+import { NButton, NEmpty, NIcon, NSelect, NSkeleton, NTag, NText, useDialog } from 'naive-ui'
+import { ChevronBackOutline, ChevronForwardOutline, TrashOutline } from '@vicons/ionicons5'
 import { useStoreLibraryStore } from '@/stores/store/storeLibrary'
 import { useStoreDownloadStore } from '@/stores/store/storeDownload'
 import LinearProgress from '@/components/common/LinearProgress.vue'
@@ -15,7 +15,20 @@ const library = useStoreLibraryStore()
 const storeDownloads = useStoreDownloadStore()
 const dialog = useDialog()
 
+const page = ref(1)
+const pageSize = ref('10')
+
+const pageSizeOptions: { label: string; value: string }[] = [
+  { label: '10', value: '10' },
+  { label: '20', value: '20' },
+  { label: '50', value: '50' },
+]
+
 const isLoading = computed(() => library.loading && !library.loaded)
+const installedPage = computed(() =>
+  library.installed.slice((page.value - 1) * Number(pageSize.value), page.value * Number(pageSize.value)),
+)
+const pageCount = computed(() => Math.ceil(library.installed.length / Number(pageSize.value)) || 1)
 const isEmpty = computed(() => library.loaded && library.installedCount === 0 && storeDownloads.activeCount === 0)
 
 function confirmRemove(id: number, label: string): void {
@@ -26,6 +39,14 @@ function confirmRemove(id: number, label: string): void {
     negativeText: t('app.cancel'),
     onPositiveClick: () => void library.remove(id),
   })
+}
+
+function prevPage(): void {
+  if (page.value > 1) page.value--
+}
+
+function nextPage(): void {
+  if (page.value < pageCount.value) page.value++
 }
 
 onMounted(() => {
@@ -73,8 +94,8 @@ onMounted(() => {
         </div>
       </div>
 
-      <!-- Acquired records -->
-      <div v-for="item in library.installed" :key="item.id" class="store-library-row">
+      <!-- Acquired records (paginated) -->
+      <div v-for="item in installedPage" :key="item.id" class="store-library-row">
         <div class="store-library-row-main">
           <div class="store-library-row-title">
             <RouterLink :to="{ name: 'store-repo', params: { owner: item.owner, name: item.name } }">
@@ -100,6 +121,29 @@ onMounted(() => {
             <template #icon><TrashOutline /></template>
           </NButton>
         </div>
+      </div>
+
+      <!-- Pagination -->
+      <div v-if="library.installed.length > Number(pageSize)" class="store-library-pagination">
+        <NButton quaternary size="small" :disabled="page === 1" @click="prevPage">
+          <template #icon
+            ><NIcon><ChevronBackOutline /></NIcon
+          ></template>
+        </NButton>
+        <span class="store-library-pagination-label">{{ page }} / {{ pageCount }}</span>
+        <NButton quaternary size="small" :disabled="page >= pageCount" @click="nextPage">
+          <template #icon
+            ><NIcon><ChevronForwardOutline /></NIcon
+          ></template>
+        </NButton>
+        <NSelect
+          v-model:value="pageSize"
+          :options="pageSizeOptions"
+          size="small"
+          :show-label="false"
+          style="width: 70px"
+        />
+        <span class="store-library-pagination-unit">{{ t('store.library-per-page') }}</span>
       </div>
     </div>
   </div>
@@ -186,5 +230,24 @@ onMounted(() => {
 .store-library-status {
   font-size: 12px;
   text-transform: capitalize;
+}
+.store-library-pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--m3-outline-variant);
+}
+.store-library-pagination-label {
+  font-size: 12px;
+  color: var(--m3-on-surface-variant);
+  min-width: 44px;
+  text-align: center;
+}
+.store-library-pagination-unit {
+  font-size: 12px;
+  color: var(--m3-on-surface-variant);
+  margin-left: 6px;
 }
 </style>

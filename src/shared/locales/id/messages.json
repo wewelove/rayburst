@@ -1113,13 +1113,24 @@
     "rate-as": "Berikan rating {stars} bintang",
     "signed-in-as": "Masuk sebagai",
     "starred-repos": "Repositori favorit",
-    "starred-empty-hint": "Belum ada repositori favorit.",
     "sign-in-to-view-profile": "Masuk untuk melihat profil Anda.",
     "profile": "Profil",
     "developer-profile": "Profil pengembang",
     "developer-empty-hint": "Belum ada repositori untuk pengembang ini.",
     "rating": "Penilaian",
     "rating-requires-signin": "Masuk untuk memberikan nilai.",
-    "read-more": "Baca selengkapnya"
+    "read-more": "Baca selengkapnya",
+    "library-per-page": "per halaman",
+    "following": "Mengikuti",
+    "followers": "Pengikut",
+    "media-library": "Perpustakaan media",
+    "collections": "Koleksi",
+    "recently-viewed": "Terlihat terakhir",
+    "updates": "Pembaruan",
+    "release-notes": "Catatan rilis",
+    "announcements": "Pengumuman",
+    "apps": "Aplikasi",
+    "settings": "Pengaturan",
+    "about": "Tentang"
   }
 }

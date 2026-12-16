@@ -1113,13 +1113,24 @@
     "rate-as": "ให้คะแนน {stars} ดาว",
     "signed-in-as": "ลงชื่อเข้าใช้ในฐานะ",
     "starred-repos": "ที่เก็บที่ถูกใจ",
-    "starred-empty-hint": "ยังไม่มีที่เก็บที่ถูกใจ",
     "sign-in-to-view-profile": "ลงชื่อเข้าใช้เพื่อดูโปรไฟล์ของคุณ",
     "profile": "โปรไฟล์",
     "developer-profile": "โปรไฟล์นักพัฒนา",
     "developer-empty-hint": "ยังไม่มีที่เก็บสำหรับนักพัฒนานี้",
     "rating": "การให้คะแนน",
     "rating-requires-signin": "ลงชื่อเข้าใช้เพื่อให้คะแนน",
-    "read-more": "อ่านเพิ่มเติม"
+    "read-more": "อ่านเพิ่มเติม",
+    "library-per-page": "ต่อหน้า",
+    "following": "กำลังติดตาม",
+    "followers": "ผู้ติดตาม",
+    "media-library": "ห้องสมุดสื่อ",
+    "collections": "คอลเลกชัน",
+    "recently-viewed": "ที่ดูเมื่อเร็วๆ นี้",
+    "updates": "อัปเดต",
+    "release-notes": "บันทึกการเปิดตัว",
+    "announcements": "ประกาศ",
+    "apps": "แอป",
+    "settings": "การตั้งค่า",
+    "about": "เกี่ยวกับ"
   }
 }
