@@ -1075,6 +1075,8 @@
     "nav-store-home": "ホーム",
     "nav-store-search": "検索",
     "nav-store-library": "ライブラリ",
+    "nav-app": "アプリ",
+    "nav-store-ranking": "ランキング",
     "home-empty-hint": "アプリを閲覧・発見できます。",
     "search-empty-hint": "アプリやリポジトリを検索できます。",
     "library-empty-hint": "取得したアプリがここに表示されます。",

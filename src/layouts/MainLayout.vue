@@ -839,7 +839,6 @@ onUnmounted(() => {
       class="sidebar-slot"
       @show-about="openAbout"
       @show-extensions="showExtensions = true"
-      @show-login="void router.push({ name: 'store-login' })"
       @toggle-collapsed="toggleSidebar"
     />
     <header class="page-header" data-tauri-drag-region>

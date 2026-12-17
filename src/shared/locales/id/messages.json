@@ -1075,6 +1075,8 @@
     "nav-store-home": "Beranda",
     "nav-store-search": "Cari",
     "nav-store-library": "Perpustakaan",
+    "nav-app": "Aplikasi",
+    "nav-store-ranking": "Peringkat",
     "home-empty-hint": "Jelajahi dan temukan aplikasi.",
     "search-empty-hint": "Cari aplikasi dan repositori.",
     "library-empty-hint": "Aplikasi yang Anda peroleh akan muncul di sini.",

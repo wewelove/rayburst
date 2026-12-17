@@ -1075,6 +1075,8 @@
     "nav-store-home": "首页",
     "nav-store-search": "搜索",
     "nav-store-library": "应用库",
+    "nav-app": "应用",
+    "nav-store-ranking": "排行榜",
     "home-empty-hint": "浏览并发现应用。",
     "search-empty-hint": "搜索应用和仓库。",
     "library-empty-hint": "您获取的应用将显示在此。",

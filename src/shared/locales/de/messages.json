@@ -1075,6 +1075,8 @@
     "nav-store-home": "Start",
     "nav-store-search": "Suche",
     "nav-store-library": "Bibliothek",
+    "nav-app": "App",
+    "nav-store-ranking": "Rangliste",
     "home-empty-hint": "Entdecke und stöbere in Apps.",
     "search-empty-hint": "Suche nach Apps und Repositories.",
     "library-empty-hint": "Deine erworbenen Apps erscheinen hier.",

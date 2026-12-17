@@ -1075,6 +1075,8 @@
     "nav-store-home": "Hjem",
     "nav-store-search": "Søk",
     "nav-store-library": "Bibliotek",
+    "nav-app": "App",
+    "nav-store-ranking": "Rangering",
     "home-empty-hint": "Bla gjennom og oppdag apper.",
     "search-empty-hint": "Søk etter apper og arkiver.",
     "library-empty-hint": "Apper du har hentet vises her.",

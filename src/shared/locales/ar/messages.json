@@ -1075,6 +1075,8 @@
     "nav-store-home": "الرئيسية",
     "nav-store-search": "البحث",
     "nav-store-library": "المكتبة",
+    "nav-app": "تطبيق",
+    "nav-store-ranking": "تصنيف",
     "home-empty-hint": "تصفح واكشف التطبيقات.",
     "search-empty-hint": "ابحث عن التطبيقات والمستودعات.",
     "library-empty-hint": "ستظهر هنا التطبيقات التي حصلت عليها.",

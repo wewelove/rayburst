@@ -1075,6 +1075,8 @@
     "nav-store-home": "Start",
     "nav-store-search": "Zoeken",
     "nav-store-library": "Bibliotheek",
+    "nav-app": "App",
+    "nav-store-ranking": "Ranglijst",
     "home-empty-hint": "Blader door en ontdek apps.",
     "search-empty-hint": "Zoek naar apps en repositories.",
     "library-empty-hint": "Apps die je ophaalt verschijnen hier.",

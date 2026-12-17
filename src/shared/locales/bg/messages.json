@@ -1075,6 +1075,8 @@
     "nav-store-home": "Начало",
     "nav-store-search": "Търсене",
     "nav-store-library": "Библиотека",
+    "nav-app": "Приложение",
+    "nav-store-ranking": "Ранг",
     "home-empty-hint": "Разглеждайте и откривайте приложения.",
     "search-empty-hint": "Търсете приложения и хранилища.",
     "library-empty-hint": "Приложенията, които сте получили, ще се показват тук.",

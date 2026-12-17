@@ -1075,6 +1075,8 @@
     "nav-store-home": "Kezdőlap",
     "nav-store-search": "Keresés",
     "nav-store-library": "Könyvtár",
+    "nav-app": "App",
+    "nav-store-ranking": "Ranglista",
     "home-empty-hint": "Böngésszen és fedezzen fel alkalmazásokat.",
     "search-empty-hint": "Keressen alkalmazásokat és tárolókat.",
     "library-empty-hint": "A megszerzett alkalmazások itt jelennek meg.",

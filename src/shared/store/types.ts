@@ -74,6 +74,8 @@ export interface StoreInstalledRecord {
   checksum_ok?: boolean | null
   acquired_at?: string | null
   source?: string | null
+  /** Platforms the acquired app supports (e.g. Windows, macOS, Linux, Android, iOS). */
+  platforms?: string[]
 }
 
 /** Rating summary aggregated across users. */

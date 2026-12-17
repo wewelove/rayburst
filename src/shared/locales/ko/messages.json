@@ -1075,6 +1075,8 @@
     "nav-store-home": "홈",
     "nav-store-search": "검색",
     "nav-store-library": "라이브러리",
+    "nav-app": "앱",
+    "nav-store-ranking": "순위",
     "home-empty-hint": "앱을 둘러보고 발견하세요.",
     "search-empty-hint": "앱과 저장소를 검색하세요.",
     "library-empty-hint": "획득한 앱이 여기에 표시됩니다.",

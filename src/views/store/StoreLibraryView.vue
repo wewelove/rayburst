@@ -24,12 +24,29 @@ const pageSizeOptions: { label: string; value: string }[] = [
   { label: '50', value: '50' },
 ]
 
+const PLATFORMS = ['全部', 'Android', 'Windows', 'macOS', 'Linux', 'iOS'] as const
+const selectedPlatform = ref<(typeof PLATFORMS)[number] | null>(null)
+
 const isLoading = computed(() => library.loading && !library.loaded)
+const filteredInstalled = computed(() => {
+  const platform = selectedPlatform.value
+  if (!platform || platform === '全部') return library.installed
+  return library.installed.filter((item) => item.platforms?.includes(platform))
+})
 const installedPage = computed(() =>
-  library.installed.slice((page.value - 1) * Number(pageSize.value), page.value * Number(pageSize.value)),
+  filteredInstalled.value.slice((page.value - 1) * Number(pageSize.value), page.value * Number(pageSize.value)),
 )
-const pageCount = computed(() => Math.ceil(library.installed.length / Number(pageSize.value)) || 1)
-const isEmpty = computed(() => library.loaded && library.installedCount === 0 && storeDownloads.activeCount === 0)
+const pageCount = computed(() => Math.ceil(filteredInstalled.value.length / Number(pageSize.value)) || 1)
+const isEmpty = computed(
+  () => library.loaded && filteredInstalled.value.length === 0 && storeDownloads.activeCount === 0,
+)
+
+function togglePlatform(platform: (typeof PLATFORMS)[number]): void {
+  selectedPlatform.value = selectedPlatform.value === platform ? null : platform
+  page.value = 1
+}
+
+const isPlatformSelected = (platform: (typeof PLATFORMS)[number]) => selectedPlatform.value === platform
 
 function confirmRemove(id: number, label: string): void {
   dialog.warning({
@@ -59,6 +76,23 @@ onMounted(() => {
     <header v-if="!isEmpty" class="store-library-head">
       <NText depth="3"> {{ library.installedCount }} {{ t('store.acquired') }} </NText>
     </header>
+
+    <section class="store-library-platforms">
+      <NTag
+        v-for="platform in PLATFORMS"
+        :key="platform"
+        size="small"
+        round
+        :class="{ 'store-library-platform-active': isPlatformSelected(platform) }"
+        :style="{
+          background: isPlatformSelected(platform) ? 'var(--m3-primary-container)' : undefined,
+          color: isPlatformSelected(platform) ? 'var(--m3-on-primary-container)' : undefined,
+        }"
+        @click="togglePlatform(platform)"
+      >
+        {{ platform }}
+      </NTag>
+    </section>
 
     <div v-if="isLoading" class="store-library-loading" aria-busy="true">
       <NSkeleton v-for="i in 4" :key="i" height="56px" class="store-library-skeleton" />
@@ -124,7 +158,7 @@ onMounted(() => {
       </div>
 
       <!-- Pagination -->
-      <div v-if="library.installed.length > Number(pageSize)" class="store-library-pagination">
+      <div v-if="filteredInstalled.length > Number(pageSize)" class="store-library-pagination">
         <NButton quaternary size="small" :disabled="page === 1" @click="prevPage">
           <template #icon
             ><NIcon><ChevronBackOutline /></NIcon
@@ -161,6 +195,15 @@ onMounted(() => {
 }
 .store-library-head {
   font-size: 13px;
+}
+.store-library-platforms {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.store-library-platform-active {
+  border: 1px solid var(--m3-outline);
 }
 .store-library-loading {
   display: flex;

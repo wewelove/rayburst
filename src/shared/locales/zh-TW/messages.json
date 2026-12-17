@@ -1075,6 +1075,8 @@
     "nav-store-home": "首頁",
     "nav-store-search": "搜尋",
     "nav-store-library": "應用庫",
+    "nav-app": "應用",
+    "nav-store-ranking": "排行榜",
     "home-empty-hint": "瀏覽並發現應用。",
     "search-empty-hint": "搜尋應用和倉庫。",
     "library-empty-hint": "您取得的應用將顯示在此。",

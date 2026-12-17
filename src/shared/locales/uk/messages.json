@@ -1075,6 +1075,8 @@
     "nav-store-home": "Головна",
     "nav-store-search": "Пошук",
     "nav-store-library": "Бібліотека",
+    "nav-app": "Додаток",
+    "nav-store-ranking": "Рейтинг",
     "home-empty-hint": "Переглядайте та відкривайте застосунки.",
     "search-empty-hint": "Шукайте застосунки та репозиторії.",
     "library-empty-hint": "Отримані застосунки з'являться тут.",

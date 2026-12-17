@@ -64,9 +64,35 @@ const router = createRouter({
         },
         {
           path: '/store',
-          name: 'store-home',
-          component: () => import('@/views/store/StoreHomeView.vue'),
-          meta: { titleKey: 'store.nav-store-home' },
+          name: 'store',
+          component: () => import('@/views/store/StoreView.vue'),
+          meta: { titleKey: 'store.nav-store' },
+          children: [
+            {
+              path: '',
+              name: 'store-home',
+              component: () => import('@/views/store/StoreHomeView.vue'),
+              meta: { titleKey: 'store.nav-store-home' },
+            },
+            {
+              path: 'ranking',
+              name: 'store-ranking',
+              component: () => import('@/views/store/StoreRankingView.vue'),
+              meta: { titleKey: 'store.nav-store-ranking' },
+            },
+            {
+              path: 'library',
+              name: 'store-library',
+              component: () => import('@/views/store/StoreLibraryView.vue'),
+              meta: { titleKey: 'store.nav-store-library' },
+            },
+            {
+              path: 'profile',
+              name: 'store-profile',
+              component: () => import('@/views/store/StoreProfileView.vue'),
+              meta: { titleKey: 'store.profile' },
+            },
+          ],
         },
         {
           path: '/store/login',
@@ -75,28 +101,16 @@ const router = createRouter({
           meta: { titleKey: 'store.sign-in' },
         },
         {
-          path: '/store/profile',
-          name: 'store-profile',
-          component: () => import('@/views/store/StoreProfileView.vue'),
-          meta: { titleKey: 'store.profile' },
-        },
-        {
-          path: '/store/developer/:login',
-          name: 'store-developer',
-          component: () => import('@/views/store/StoreDeveloperView.vue'),
-          meta: { titleKey: 'store.developer-profile' },
-        },
-        {
           path: '/store/search',
           name: 'store-search',
           component: () => import('@/views/store/StoreSearchView.vue'),
           meta: { titleKey: 'store.nav-store-search' },
         },
         {
-          path: '/store/library',
-          name: 'store-library',
-          component: () => import('@/views/store/StoreLibraryView.vue'),
-          meta: { titleKey: 'store.nav-store-library' },
+          path: '/store/developer/:login',
+          name: 'store-developer',
+          component: () => import('@/views/store/StoreDeveloperView.vue'),
+          meta: { titleKey: 'store.developer-profile' },
         },
         {
           path: '/store/repo/:owner/:name',

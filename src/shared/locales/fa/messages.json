@@ -1075,6 +1075,8 @@
     "nav-store-home": "خانه",
     "nav-store-search": "جستجو",
     "nav-store-library": "کتابخانه",
+    "nav-app": "برنامه",
+    "nav-store-ranking": "رتبه‌بندی",
     "home-empty-hint": "مرور کنید و اپلیکیشنها را کشف کنید.",
     "search-empty-hint": "برای اپلیکیشنها و مخزنها جستجو کنید.",
     "library-empty-hint": "برنامههایی که دریافت میکنید اینجا ظاهر میشوند.",

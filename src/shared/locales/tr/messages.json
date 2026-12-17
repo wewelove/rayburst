@@ -1075,6 +1075,8 @@
     "nav-store-home": "Ana sayfa",
     "nav-store-search": "Ara",
     "nav-store-library": "Kütüphane",
+    "nav-app": "Uygulama",
+    "nav-store-ranking": "Sıralama",
     "home-empty-hint": "Uygulamalara göz atın ve keşfedin.",
     "search-empty-hint": "Uygulama ve depo arayın.",
     "library-empty-hint": "Aldığınız uygulamalar burada görünecek.",
