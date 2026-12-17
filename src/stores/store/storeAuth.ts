@@ -20,18 +20,18 @@ async function persistSession(params: {
 }): Promise<void> {
   await invoke('store_save_user_session', {
     login: params.login,
-    avatar_url: params.avatarUrl ?? null,
+    avatarUrl: params.avatarUrl ?? null,
     token: params.token,
-    token_id: params.tokenId,
+    tokenId: params.tokenId,
     method: params.method,
-    expires_at: params.expiresAt ?? null,
+    expiresAt: params.expiresAt ?? null,
   })
 }
 
 /** Reads the current session from native storage (without the token). */
 async function loadSession(): Promise<StoreUserSession | null> {
   const row = await invoke<[string, string, string, string, string, number | null] | null>('store_user_session', {
-    include_token: false,
+    includeToken: false,
   })
   if (!row) return null
   const [login, avatarUrl, , tokenId, method, expiresAt] = row
