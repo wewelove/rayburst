@@ -1133,6 +1133,8 @@
     "announcements": "Thông báo",
     "apps": "Ứng dụng",
     "settings": "Cài đặt",
-    "about": "Về chúng tôi"
+    "about": "Về chúng tôi",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

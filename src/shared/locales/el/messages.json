@@ -1133,6 +1133,8 @@
     "announcements": "Ανακοινώσεις",
     "apps": "Εφαρμογές",
     "settings": "Ρυθμίσεις",
-    "about": "Σχετικά"
+    "about": "Σχετικά",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

@@ -1133,6 +1133,8 @@
     "announcements": "공지사항",
     "apps": "앱",
     "settings": "설정",
-    "about": "정보"
+    "about": "정보",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

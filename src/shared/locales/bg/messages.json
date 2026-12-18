@@ -1133,6 +1133,8 @@
     "announcements": "Обяви",
     "apps": "Приложения",
     "settings": "Настройки",
-    "about": "За"
+    "about": "За",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

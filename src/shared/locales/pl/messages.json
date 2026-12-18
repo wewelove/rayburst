@@ -1133,6 +1133,8 @@
     "announcements": "Ogłoszenia",
     "apps": "Aplikacje",
     "settings": "Ustawienia",
-    "about": "O nas"
+    "about": "O nas",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

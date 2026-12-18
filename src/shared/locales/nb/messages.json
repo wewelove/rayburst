@@ -1133,6 +1133,8 @@
     "announcements": "Kunngjøringer",
     "apps": "Apper",
     "settings": "Innstillinger",
-    "about": "Om"
+    "about": "Om",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

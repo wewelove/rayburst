@@ -1133,6 +1133,8 @@
     "announcements": "Anuncis",
     "apps": "Aplicacions",
     "settings": "Configuració",
-    "about": "Quant a"
+    "about": "Quant a",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

@@ -4,6 +4,7 @@
  */
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { invoke } from '@tauri-apps/api/core'
 import { createGithubClient, type GithubSearchResult } from '@/api/store/github'
 import type { StoreApiError } from '@/api/store/client'
 import { useStoreAppStore } from '@/stores/store/storeApp'
@@ -19,6 +20,9 @@ export const useStoreBrowseStore = defineStore('storeBrowse', () => {
 
   /** Recently updated repositories shown on the home page. */
   const recentRepos = ref<StoreRepoSummary[]>([])
+  /** Home page pagination state. */
+  const homePage = ref(1)
+  const homeTotal = ref(0)
   /** Search results for the current query. */
   const searchResults = ref<StoreRepoSummary[]>([])
   const searchTotal = ref(0)
@@ -26,12 +30,16 @@ export const useStoreBrowseStore = defineStore('storeBrowse', () => {
   const searchPage = ref(1)
   const searchLoading = ref(false)
   const searchError = ref<StoreApiError | null>(null)
+  /** Recent search history persisted via native SQLite (store_search_history). */
+  const searchHistory = ref<string[]>([])
 
   const hasSearchResults = computed(() => searchResults.value.length > 0)
+  const homePageCount = computed(() => Math.ceil(homeTotal.value / SECTION_SIZE) || 1)
 
-  /** Loads the home discovery sections. */
-  async function loadHome(): Promise<void> {
-    if (searchLoading.value || recentRepos.value.length > 0) return
+  /** Loads the home discovery sections for the given page. */
+  async function loadHome(page = 1): Promise<void> {
+    if (searchLoading.value) return
+    homePage.value = page
     searchLoading.value = true
     searchError.value = null
     storeApp.browsing = true
@@ -39,16 +47,30 @@ export const useStoreBrowseStore = defineStore('storeBrowse', () => {
       const result = await github.searchRepos({
         query: 'stars:>5000',
         sort: 'updated',
+        page,
         perPage: SECTION_SIZE,
       })
       recentRepos.value = result.items
+      homeTotal.value = result.totalCount
     } catch (error) {
       searchError.value = error as StoreApiError
-      if ((error as StoreApiError).kind === 'rate-limit') storeApp.markBackendUnavailable()
+      logger.warn('storeBrowse.loadHome', error)
     } finally {
       searchLoading.value = false
       storeApp.browsing = false
     }
+  }
+
+  /** Loads the next page of home discovery repos. */
+  async function loadMoreHome(): Promise<void> {
+    if (searchLoading.value || homePage.value >= homePageCount.value) return
+    await loadHome(homePage.value + 1)
+  }
+
+  /** Loads the previous page of home discovery repos. */
+  async function loadPrevHome(): Promise<void> {
+    if (searchLoading.value || homePage.value <= 1) return
+    await loadHome(homePage.value - 1)
   }
 
   /** Searches repositories with the given query. */
@@ -68,11 +90,44 @@ export const useStoreBrowseStore = defineStore('storeBrowse', () => {
       })
       searchResults.value = page === 1 ? result.items : [...searchResults.value, ...result.items]
       searchTotal.value = result.totalCount
+      // Persist the search term to native history (best-effort, never blocks search).
+      void addSearchHistory(trimmed)
     } catch (error) {
       searchError.value = error as StoreApiError
       logger.warn('storeBrowse.searchRepos', error)
     } finally {
       searchLoading.value = false
+    }
+  }
+
+  /** Loads recent search history from native storage (newest first). */
+  async function loadSearchHistory(): Promise<void> {
+    try {
+      searchHistory.value = await invoke<string[]>('store_list_search_history', { limit: 20 })
+    } catch (error) {
+      logger.warn('storeBrowse.loadSearchHistory', error)
+    }
+  }
+
+  /** Persists a search term to native history and refreshes the list. */
+  async function addSearchHistory(query: string): Promise<void> {
+    const trimmed = query.trim()
+    if (!trimmed) return
+    try {
+      await invoke('store_add_search_history', { query: trimmed })
+      await loadSearchHistory()
+    } catch (error) {
+      logger.warn('storeBrowse.addSearchHistory', error)
+    }
+  }
+
+  /** Clears all search history from native storage. */
+  async function clearSearchHistory(): Promise<void> {
+    try {
+      await invoke('store_clear_search_history')
+      searchHistory.value = []
+    } catch (error) {
+      logger.warn('storeBrowse.clearSearchHistory', error)
     }
   }
 
@@ -93,16 +148,25 @@ export const useStoreBrowseStore = defineStore('storeBrowse', () => {
 
   return {
     recentRepos,
+    homePage,
+    homeTotal,
+    homePageCount,
     searchResults,
     searchTotal,
     searchQuery,
     searchPage,
     searchLoading,
     searchError,
+    searchHistory,
     hasSearchResults,
     loadHome,
+    loadMoreHome,
+    loadPrevHome,
     searchRepos,
     loadMore,
     clearSearch,
+    loadSearchHistory,
+    addSearchHistory,
+    clearSearchHistory,
   }
 })

@@ -1133,6 +1133,8 @@
     "announcements": "Annonces",
     "apps": "Applications",
     "settings": "Paramètres",
-    "about": "À propos"
+    "about": "À propos",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

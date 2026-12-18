@@ -1,10 +1,13 @@
 /**
- * @fileoverview Pinia store for store reviews/ratings. Reading ratings is
- * backend-optional; writing requires a signed-in session and the Komi backend
- * (deferred until M3.3, so writes degrade gracefully until then).
+ * @fileoverview Pinia store for store reviews/ratings. Reading ratings uses the
+ * Komi backend `/v1/reviews/summaries` endpoint (public read, no token required)
+ * and degrades gracefully when the backend is unavailable. Writing requires a
+ * signed-in session and is deferred until the backend write path is wired in;
+ * writes degrade gracefully until then.
  */
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { createKomiBackendClient } from '@/api/store/backendClient'
 import { logger } from '@shared/logger'
 import type { StoreRatingSummary } from '@shared/store/types'
 
@@ -27,6 +30,8 @@ export const useStoreReviewsStore = defineStore('storeReviews', () => {
   /** Last submit error, if any. */
   const error = ref<string | null>(null)
 
+  const backend = createKomiBackendClient()
+
   /** Returns the cached rating summary for a repository, if any. */
   function summaryFor(key: RepoKey): StoreRatingSummary | null {
     return byRepo.value.get(key) ?? null
@@ -35,6 +40,27 @@ export const useStoreReviewsStore = defineStore('storeReviews', () => {
   /** Caches a rating summary returned by the backend/API. */
   function setSummary(key: RepoKey, summary: StoreRatingSummary): void {
     byRepo.value.set(key, summary)
+  }
+
+  /**
+   * Fetches rating summaries for the given repository keys from the Komi backend
+   * (`GET /v1/reviews/summaries`). Degrades gracefully: on failure the caller
+   * sees no rating for those repositories.
+   */
+  async function fetchSummaries(keys: string[]): Promise<void> {
+    if (keys.length === 0) return
+    try {
+      const response = await backend.reviewSummaries(keys)
+      for (const [key, summary] of Object.entries(response.summaries)) {
+        setSummary(key, {
+          average: summary.average ?? 0,
+          count: summary.count,
+          distribution: undefined,
+        })
+      }
+    } catch (err) {
+      logger.warn('storeReviews.fetchSummaries', err)
+    }
   }
 
   /** Begins composing a rating for a repository. */
@@ -92,6 +118,7 @@ export const useStoreReviewsStore = defineStore('storeReviews', () => {
     submitting,
     error,
     setSummary,
+    fetchSummaries,
     startDraft,
     updateDraft,
     cancelDraft,

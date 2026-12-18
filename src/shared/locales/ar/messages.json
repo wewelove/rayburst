@@ -1133,6 +1133,8 @@
     "announcements": "الإعلانات",
     "apps": "التطبيقات",
     "settings": "الإعدادات",
-    "about": "حول"
+    "about": "حول",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

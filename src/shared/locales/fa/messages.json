@@ -1133,6 +1133,8 @@
     "announcements": "آگهی‌ها",
     "apps": "برنامه‌ها",
     "settings": "تنظیمات",
-    "about": "درباره"
+    "about": "درباره",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

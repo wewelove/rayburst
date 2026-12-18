@@ -32,6 +32,10 @@ function clearQuery(): void {
   browse.clearSearch()
 }
 
+async function clearHistory(): Promise<void> {
+  await browse.clearSearchHistory()
+}
+
 function togglePlatform(platform: (typeof PLATFORMS)[number]): void {
   selectedPlatform.value = selectedPlatform.value === platform ? null : platform
 }
@@ -44,6 +48,7 @@ onMounted(() => {
     query.value = browse.searchQuery
     submitted.value = true
   }
+  void browse.loadSearchHistory()
 })
 </script>
 
@@ -99,7 +104,30 @@ onMounted(() => {
     </section>
 
     <div v-if="isEmpty" class="store-search-empty">
-      <NText depth="3">{{ t('store.search-empty-hint') }}</NText>
+      <div v-if="browse.searchHistory.length" class="store-search-history">
+        <div class="store-search-history-head">
+          <NText depth="3">{{ t('store.search-history') }}</NText>
+          <NButton size="small" @click="clearHistory">{{ t('store.clear-history') }}</NButton>
+        </div>
+        <div class="store-search-history-list">
+          <NButton
+            v-for="term in browse.searchHistory"
+            :key="term"
+            quaternary
+            size="small"
+            circle
+            @click="
+              () => {
+                query = term
+                runSearch()
+              }
+            "
+          >
+            {{ term }}
+          </NButton>
+        </div>
+      </div>
+      <NText v-else depth="3">{{ t('store.search-empty-hint') }}</NText>
     </div>
 
     <div v-else-if="isSearching" class="store-search-grid" aria-busy="true">
@@ -147,6 +175,29 @@ onMounted(() => {
 .store-search-empty {
   padding: 48px 24px;
   text-align: center;
+}
+.store-search-history {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  text-align: center;
+}
+.store-search-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 640px;
+  gap: 12px;
+}
+.store-search-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
 }
 .store-search-grid {
   display: grid;

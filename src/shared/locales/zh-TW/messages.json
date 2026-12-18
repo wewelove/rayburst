@@ -1133,6 +1133,8 @@
     "announcements": "公告",
     "apps": "應用",
     "settings": "設定",
-    "about": "關於"
+    "about": "關於",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

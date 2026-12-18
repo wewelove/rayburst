@@ -1133,6 +1133,8 @@
     "announcements": "Pengumuman",
     "apps": "Aplikasi",
     "settings": "Pengaturan",
-    "about": "Tentang"
+    "about": "Tentang",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

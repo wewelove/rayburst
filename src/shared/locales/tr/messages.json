@@ -1133,6 +1133,8 @@
     "announcements": "Duyurular",
     "apps": "Uygulamalar",
     "settings": "Ayarlar",
-    "about": "Hakkında"
+    "about": "Hakkında",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

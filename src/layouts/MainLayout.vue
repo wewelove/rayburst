@@ -43,6 +43,7 @@ import UpdateDialog from '@/components/preference/UpdateDialog.vue'
 import TaskSelectionHost from '@/components/task/TaskSelectionHost.vue'
 import { reconcileStoreDownloads } from '@/composables/store/useStoreDownload'
 import { useTaskStore } from '@/stores/task'
+import { useStoreBrowseStore } from '@/stores/store/storeBrowse'
 import { usePreferenceStore } from '@/stores/preference'
 import { useAppMessage } from '@/composables/useAppMessage'
 import { NModal, NButton, NCheckbox, NProgress, NPagination, useDialog } from 'naive-ui'
@@ -60,9 +61,13 @@ const engineStore = useEngineStore()
 const taskStore = useTaskStore()
 const preferenceStore = usePreferenceStore()
 const auth = useStoreAuthStore()
+const browse = useStoreBrowseStore()
 
 function showDownloadsAfterSubmit() {
   if (preferenceStore.config.newTaskShowDownloading !== false) router.push({ path: '/task/all' }).catch(() => {})
+}
+function handleStorePageChange(page: number): void {
+  void browse.loadHome(page)
 }
 const navDialog = useDialog()
 const message = useAppMessage()
@@ -80,6 +85,8 @@ watch(
 )
 const isTaskPage = computed(() => route.path.startsWith('/task'))
 const isStorePage = computed(() => route.path.startsWith('/store'))
+const isStoreDiscoveryPage = computed(() => ['store-home', 'store-ranking'].includes(String(route.name ?? '')))
+const isStoreHomePage = computed(() => route.name === 'store-home')
 const preferenceActions = providePreferenceActions()
 const activePreferenceActions = computed(() =>
   preferenceActions.value?.routeName === route.name ? preferenceActions.value : null,
@@ -889,6 +896,20 @@ onUnmounted(() => {
             @update:page-size="taskStore.setTaskPageSize"
           />
         </div>
+        <div
+          v-else-if="isStoreHomePage"
+          key="store-home-pagination"
+          class="task-pagination-control"
+          :inert="!isStoreHomePage"
+        >
+          <NPagination
+            :page="browse.homePage"
+            :page-count="browse.homePageCount"
+            size="small"
+            :simple="false"
+            @update:page="handleStorePageChange"
+          />
+        </div>
         <div v-else-if="!isStorePage" id="preference-actions" key="preferences" :inert="isTaskPage">
           <PreferenceActionBar
             :is-dirty="activePreferenceActions?.isDirty ?? false"
@@ -898,7 +919,7 @@ onUnmounted(() => {
           />
         </div>
       </Transition>
-      <Speedometer />
+      <Speedometer v-if="!isStoreDiscoveryPage" />
     </footer>
     <AboutPanel :show="showAbout" @close="showAbout = false" />
     <ExtensionPanel :show="showExtensions" @close="showExtensions = false" />

@@ -1133,6 +1133,8 @@
     "announcements": "Aankondigingen",
     "apps": "Apps",
     "settings": "Instellingen",
-    "about": "Over"
+    "about": "Over",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

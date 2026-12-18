@@ -1133,6 +1133,8 @@
     "announcements": "Hirdetések",
     "apps": "Alkalmazások",
     "settings": "Beállítások",
-    "about": "Névjegy"
+    "about": "Névjegy",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }

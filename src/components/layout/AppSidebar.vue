@@ -66,8 +66,7 @@ const isStorePage = computed(() =>
         {{ item.label }}
       </MTooltip>
     </div>
-    <div class="sidebar-divider" aria-hidden="true"></div>
-    <div class="sidebar-scopes sidebar-store" aria-label="Store">
+    <div class="sidebar-bottom">
       <MTooltip placement="right" :disabled="!compact">
         <template #trigger>
           <RouterLink
@@ -82,8 +81,6 @@ const isStorePage = computed(() =>
         </template>
         {{ t('store.nav-app') }}
       </MTooltip>
-    </div>
-    <div class="sidebar-bottom">
       <MTooltip placement="right" :disabled="!compact">
         <template #trigger>
           <RouterLink
@@ -160,17 +157,6 @@ const isStorePage = computed(() =>
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-}
-.sidebar-divider {
-  flex-shrink: 0;
-  height: 1px;
-  margin: 2px 8px;
-  background: var(--m3-outline-variant);
-  opacity: 0.6;
-}
-.sidebar-store {
-  flex: none;
-  max-height: 40%;
 }
 .sidebar-bottom {
   flex-shrink: 0;

@@ -1133,6 +1133,8 @@
     "announcements": "ประกาศ",
     "apps": "แอป",
     "settings": "การตั้งค่า",
-    "about": "เกี่ยวกับ"
+    "about": "เกี่ยวกับ",
+    "search-history": "Search history",
+    "clear-history": "Clear history"
   }
 }
