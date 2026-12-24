@@ -9,6 +9,14 @@
 //! - Windows ZIP / macOS ZIP：解压 staging 后移动到安装目录
 //! - Linux AppImage：复制可执行文件并设置执行权限
 //!
+//! 第二阶段扩展原生安装包（涉及系统级操作，需明确用户授权）：
+//! - Windows MSI / 已识别策略的 EXE
+//! - macOS PKG
+//! - Linux DEB / RPM
+//!
+//! 所有写入前都经过路径安全校验（防止路径穿越、绝对路径、
+//! 软链接逃逸、压缩炸弹），安装失败仅清理 staging，不删除用户数据。
+//!
 //! 所有写入前都经过路径安全校验（防止路径穿越、绝对路径、
 //! 软链接逃逸、压缩炸弹），安装失败仅清理 staging，不删除用户数据。
 
@@ -112,10 +120,20 @@ impl Default for InstallerRegistry {
         let mut registry = Self::new();
         #[cfg(target_os = "windows")]
         registry.register(crate::services::apphub::installer::windows::WindowsZipInstaller);
+        #[cfg(target_os = "windows")]
+        registry.register(crate::services::apphub::installer::windows::WindowsMsiInstaller);
+        #[cfg(target_os = "windows")]
+        registry.register(crate::services::apphub::installer::windows::WindowsExeInstaller);
         #[cfg(target_os = "macos")]
         registry.register(crate::services::apphub::installer::macos::MacOSZipInstaller);
+        #[cfg(target_os = "macos")]
+        registry.register(crate::services::apphub::installer::macos::MacOSPkgInstaller);
         #[cfg(target_os = "linux")]
         registry.register(crate::services::apphub::installer::linux::LinuxAppImageInstaller);
+        #[cfg(target_os = "linux")]
+        registry.register(crate::services::apphub::installer::linux::LinuxDebInstaller);
+        #[cfg(target_os = "linux")]
+        registry.register(crate::services::apphub::installer::linux::LinuxRpmInstaller);
         registry
     }
 }
@@ -127,5 +145,7 @@ pub mod portable;
 pub mod windows;
 #[cfg(target_os = "macos")]
 pub mod macos;
+#[cfg(target_os = "macos")]
+pub mod pkg;
 #[cfg(target_os = "linux")]
 pub mod linux;
