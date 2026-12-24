@@ -32,6 +32,7 @@ pub mod post_download;
 pub mod power;
 pub mod pump;
 pub mod speed;
+pub mod apphub;
 pub mod stat;
 
 use crate::engine::{non_hot_reloadable_keys, supported_engine_keys};

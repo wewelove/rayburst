@@ -967,6 +967,23 @@ pub fn run() {
             commands::float_panel_start_drag,
             commands::clipboard_baseline_wanted,
             commands::clipboard_offer,
+            // ── AppHub：开源软件发现、下载、安装、更新、卸载 ──
+            commands::apphub_search_repositories,
+            commands::apphub_get_repository,
+            commands::apphub_get_releases,
+            commands::apphub_get_release_assets,
+            commands::apphub_add_app,
+            commands::apphub_remove_app,
+            commands::apphub_toggle_favorite,
+            commands::apphub_list_library,
+            commands::apphub_match_assets,
+            commands::apphub_start_download,
+            commands::apphub_cancel_download,
+            commands::apphub_pause_download,
+            commands::apphub_resume_download,
+            commands::apphub_get_downloads,
+            commands::apphub_install,
+            commands::apphub_uninstall,
         ])
         // ── Window event interception ─────────────────────────────────
         //

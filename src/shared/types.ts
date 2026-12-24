@@ -558,6 +558,8 @@ export interface AppConfig {
   siteRules: SiteRule[]
   /** DNS-over-HTTPS resolver URL for downloads; empty uses the system resolver. */
   dnsOverHttps: string
+  /** GitHub personal access token for the AppHub GitHub API client (optional). */
+  githubToken: string
   /** Verify TLS certificates of download servers. */
   checkCertificate: boolean
   /** Program run on every finished download, e.g. a virus scanner. Empty runs nothing. */

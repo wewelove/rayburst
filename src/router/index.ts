@@ -54,7 +54,39 @@ const router = createRouter({
               name: 'preference-advanced',
               component: () => import('@/components/preference/Advanced.vue'),
             },
+            {
+              path: 'apphub',
+              name: 'preference-apphub',
+              component: () => import('@/components/preference/AppHub.vue'),
+            },
           ],
+        },
+      ],
+    },
+    {
+      path: '/apphub',
+      component: () => import('@/layouts/MainLayout.vue'),
+      children: [
+        {
+          path: 'discover',
+          name: 'apphub-discover',
+          component: () => import('@/views/apphub/DiscoverView.vue'),
+        },
+        {
+          path: 'detail/:owner/:repo',
+          name: 'apphub-detail',
+          component: () => import('@/views/apphub/AppDetailView.vue'),
+          props: true,
+        },
+        {
+          path: 'library',
+          name: 'apphub-library',
+          component: () => import('@/views/apphub/LibraryView.vue'),
+        },
+        {
+          path: 'downloads',
+          name: 'apphub-downloads',
+          component: () => import('@/views/apphub/DownloadsView.vue'),
         },
       ],
     },

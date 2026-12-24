@@ -11,7 +11,7 @@ pub use selection::{MagnetSelectionPolicy, SelectionIntent};
 use std::{path::Path, sync::Arc};
 use tokio::sync::{MappedMutexGuard, Mutex, MutexGuard};
 
-pub const SCHEMA_VERSION: u32 = 7;
+pub const SCHEMA_VERSION: u32 = 8;
 // Connection is Send but not Sync; one owner serializes access and transactions.
 pub struct Database {
     conn: Mutex<Option<Connection>>,
@@ -41,7 +41,7 @@ impl Database {
     pub async fn close(&self) {
         self.conn.lock().await.take();
     }
-    async fn connection(&self) -> Result<MappedMutexGuard<'_, Connection>, AppError> {
+    pub async fn connection(&self) -> Result<MappedMutexGuard<'_, Connection>, AppError> {
         MutexGuard::try_map(self.conn.lock().await, Option::as_mut)
             .map_err(|_| AppError::Database("Database is unavailable".into()))
     }
@@ -60,6 +60,12 @@ impl Database {
         transaction.prepare("SELECT gid, added_at, meta FROM download_history LIMIT 0")?;
         transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
         transaction.commit()?;
+    // Back-compat: ensure the `url` column exists on apphub_downloads for databases
+    // created before the column was added (Schema 8 rollout).  Ignore the error if
+    // the column is already present.
+    let _ = conn.execute_batch(
+        "ALTER TABLE apphub_downloads ADD COLUMN url TEXT NOT NULL DEFAULT '';",
+    );
         Self::recover_file_renames(&mut conn)?;
         Ok(Self {
             conn: Mutex::new(Some(conn)),

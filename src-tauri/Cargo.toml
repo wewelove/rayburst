@@ -56,7 +56,7 @@ futures-util = "0.3"
 tauri-plugin-log = "2.8.0"
 dirs = "6"
 zip = { version = "2", default-features = false, features = ["deflate"] }
-chrono = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
 trash = "5"
 notify = "8.1"
 dunce = "1"

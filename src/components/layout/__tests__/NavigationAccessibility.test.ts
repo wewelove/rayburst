@@ -42,6 +42,17 @@ async function setup(path: string) {
           { path: 'advanced', name: 'preference-advanced', component: page },
         ],
       },
+      {
+        path: '/apphub',
+        name: 'apphub-root',
+        component: page,
+        children: [
+          { path: 'discover', name: 'apphub-discover', component: page },
+          { path: 'library', name: 'apphub-library', component: page },
+          { path: 'downloads', name: 'apphub-downloads', component: page },
+          { path: 'detail/:owner/:repo', name: 'apphub-detail', component: page },
+        ],
+      },
     ],
   })
   await router.push(path)

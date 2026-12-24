@@ -11,6 +11,9 @@ import {
   ExtensionPuzzleOutline,
   InformationCircleOutline,
   SettingsOutline,
+  FolderOutline,
+  CloudDownloadOutline,
+  SearchOutline,
 } from '@vicons/ionicons5'
 import { useTaskStore } from '@/stores/task'
 import { usePreferenceStore } from '@/stores/preference'
@@ -29,6 +32,10 @@ const collapseLabel = computed(() =>
 const tasks = useTaskStore()
 const preferences = usePreferenceStore()
 const isSettings = computed(() => route.matched.some((record) => record.name === 'preference'))
+const isAppHub = computed(() => route.matched.some((record) => String(record.name ?? '').startsWith('apphub-')))
+const isAppHubLibrary = computed(() => route.name === 'apphub-library')
+const isAppHubDiscover = computed(() => route.name === 'apphub-discover')
+const isAppHubDownloads = computed(() => route.name === 'apphub-downloads')
 </script>
 
 <template>
@@ -56,6 +63,53 @@ const isSettings = computed(() => route.matched.some((record) => record.name ===
           </RouterLink>
         </template>
         {{ item.label }}
+      </MTooltip>
+    </div>
+    <div class="sidebar-apphub">
+      <MTooltip placement="right" :disabled="!compact">
+        <template #trigger>
+          <RouterLink
+            :to="{ name: 'apphub-library' }"
+            class="sidebar-item"
+            :class="{ active: isAppHub }"
+            :aria-label="t('apphub.my-apps')"
+            :aria-current="isAppHubLibrary ? 'page' : undefined"
+          >
+            <NIcon :size="18" aria-hidden="true"><FolderOutline /></NIcon>
+            <span class="sidebar-label">{{ t('apphub.my-apps') }}</span>
+          </RouterLink>
+        </template>
+        {{ t('apphub.my-apps') }}
+      </MTooltip>
+      <MTooltip placement="right" :disabled="!compact">
+        <template #trigger>
+          <RouterLink
+            :to="{ name: 'apphub-discover' }"
+            class="sidebar-item"
+            :class="{ active: isAppHub }"
+            :aria-label="t('apphub.discover-apps')"
+            :aria-current="isAppHubDiscover ? 'page' : undefined"
+          >
+            <NIcon :size="18" aria-hidden="true"><SearchOutline></SearchOutline></NIcon>
+            <span class="sidebar-label">{{ t('apphub.discover-apps') }}</span>
+          </RouterLink>
+        </template>
+        {{ t('apphub.discover-apps') }}
+      </MTooltip>
+      <MTooltip placement="right" :disabled="!compact">
+        <template #trigger>
+          <RouterLink
+            :to="{ name: 'apphub-downloads' }"
+            class="sidebar-item"
+            :class="{ active: isAppHub }"
+            :aria-label="t('apphub.download-center')"
+            :aria-current="isAppHubDownloads ? 'page' : undefined"
+          >
+            <NIcon :size="18" aria-hidden="true"><CloudDownloadOutline /></NIcon>
+            <span class="sidebar-label">{{ t('apphub.download-center') }}</span>
+          </RouterLink>
+        </template>
+        {{ t('apphub.download-center') }}
       </MTooltip>
     </div>
     <div class="sidebar-bottom">
