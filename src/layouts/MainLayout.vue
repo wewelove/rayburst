@@ -95,7 +95,13 @@ const taskDestinations = useTaskDestinations()
 const pageTitle = computed(() =>
   isTaskPage.value
     ? (taskDestinations.value.find((item) => item.key === (route.params.status || 'all'))?.label ?? t('task.scope-all'))
-    : t('navigation.settings'),
+    : route.name === 'apphub-library'
+      ? t('apphub.my-apps')
+      : route.name === 'apphub-discover'
+        ? t('apphub.discover-apps')
+        : route.name === 'apphub-downloads'
+          ? t('apphub.download-center')
+          : t('navigation.settings'),
 )
 const showAbout = ref(false)
 const showExtensions = ref(false)

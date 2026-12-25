@@ -32,7 +32,6 @@ const collapseLabel = computed(() =>
 const tasks = useTaskStore()
 const preferences = usePreferenceStore()
 const isSettings = computed(() => route.matched.some((record) => record.name === 'preference'))
-const isAppHub = computed(() => route.matched.some((record) => String(record.name ?? '').startsWith('apphub-')))
 const isAppHubLibrary = computed(() => route.name === 'apphub-library')
 const isAppHubDiscover = computed(() => route.name === 'apphub-discover')
 const isAppHubDownloads = computed(() => route.name === 'apphub-downloads')
@@ -71,7 +70,7 @@ const isAppHubDownloads = computed(() => route.name === 'apphub-downloads')
           <RouterLink
             :to="{ name: 'apphub-library' }"
             class="sidebar-item"
-            :class="{ active: isAppHub }"
+            :class="{ active: isAppHubLibrary }"
             :aria-label="t('apphub.my-apps')"
             :aria-current="isAppHubLibrary ? 'page' : undefined"
           >
@@ -86,7 +85,7 @@ const isAppHubDownloads = computed(() => route.name === 'apphub-downloads')
           <RouterLink
             :to="{ name: 'apphub-discover' }"
             class="sidebar-item"
-            :class="{ active: isAppHub }"
+            :class="{ active: isAppHubDiscover }"
             :aria-label="t('apphub.discover-apps')"
             :aria-current="isAppHubDiscover ? 'page' : undefined"
           >
@@ -101,7 +100,7 @@ const isAppHubDownloads = computed(() => route.name === 'apphub-downloads')
           <RouterLink
             :to="{ name: 'apphub-downloads' }"
             class="sidebar-item"
-            :class="{ active: isAppHub }"
+            :class="{ active: isAppHubDownloads }"
             :aria-label="t('apphub.download-center')"
             :aria-current="isAppHubDownloads ? 'page' : undefined"
           >
