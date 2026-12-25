@@ -205,6 +205,12 @@ export const useAppHubStore = defineStore('apphub', () => {
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       logger.error('AppHubStore.loadAppDetail', e)
+      // 从本地库中兜底：已添加的应用无需再依赖 GitHub API 即可查看详情。
+      const found = library.value.find((item) => item.app.owner === owner && item.app.repo === repo)
+      if (found) {
+        currentApp.value = found.app
+        return found.app
+      }
       detailError.value = msg
       throw e
     } finally {

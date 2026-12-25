@@ -39,7 +39,7 @@ watch(
         <div class="apphub-pref-desc">{{ t('apphub.github-token-desc') }}</div>
         <NFormItem :label="t('apphub.github-token')">
           <NInput
-            v-model="form.githubToken"
+            v-model:value="form.githubToken"
             type="password"
             show-password
             :placeholder="t('apphub.github-token-placeholder')"

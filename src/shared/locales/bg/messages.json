@@ -1126,6 +1126,8 @@
     "remove": "Премахване",
     "remove-confirm": "Премахване на {name} от biblioteca ви?",
     "unknown-date": "Неизвестна дата",
-    "select-asset": "Избиране на ресурс"
+    "select-asset": "Избиране на ресурс",
+    "remove-failed": "Грешка при премахване: {error}",
+    "add-to-library-failed": "Грешка при добавяне в библиотеката: {error}"
   }
 }

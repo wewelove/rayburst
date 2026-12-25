@@ -1126,6 +1126,8 @@
     "remove": "Fjern",
     "remove-confirm": "Fjern {name} fra biblioteket ditt?",
     "unknown-date": "Ukjent dato",
-    "select-asset": "Velg ressurs"
+    "select-asset": "Velg ressurs",
+    "remove-failed": "Fjerning mislyktes: {error}",
+    "add-to-library-failed": "Legg til i bibliotek mislyktes: {error}"
   }
 }

@@ -1126,6 +1126,8 @@
     "remove": "นำออก",
     "remove-confirm": "นำออก {name} จากไลบรารีของคุณหรือไม่?",
     "unknown-date": "วันที่ไม่ทราบ",
-    "select-asset": "เลือกทรัพยากร"
+    "select-asset": "เลือกทรัพยากร",
+    "remove-failed": "ลบไม่สำเร็จ: {error}",
+    "add-to-library-failed": "เพิ่มไปยังไลบรารีไม่สำเร็จ: {error}"
   }
 }

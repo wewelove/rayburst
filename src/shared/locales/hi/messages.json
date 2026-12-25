@@ -1126,6 +1126,8 @@
     "remove": "हटाएं",
     "remove-confirm": "अपनी लाइब्रेरी से {name} हटाएं?",
     "unknown-date": "अज्ञात तिथि",
-    "select-asset": "एसेट चुनें"
+    "select-asset": "एसेट चुनें",
+    "remove-failed": "हटाने में विफल: {error}",
+    "add-to-library-failed": "लाइब्रेरी में जोड़ने में विफल: {error}"
   }
 }

@@ -1126,6 +1126,8 @@
     "remove": "Κατάργηση",
     "remove-confirm": "Αφαίρεση του {name} από την βιβλιοθήκη σας;",
     "unknown-date": "Αγνóstη ημερομηνία",
-    "select-asset": "Επιλογή πόρου"
+    "select-asset": "Επιλογή πόρου",
+    "remove-failed": "Αποτυχία κατάργησης: {error}",
+    "add-to-library-failed": "Αποτυχία προσθήκης στη βιβλιοθήκη: {error}"
   }
 }

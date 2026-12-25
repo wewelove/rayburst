@@ -1126,6 +1126,8 @@
     "remove": "Verwijderen",
     "remove-confirm": "{name} uit je bibliotheek verwijderen?",
     "unknown-date": "Onbekende datum",
-    "select-asset": "Asset selecteren"
+    "select-asset": "Asset selecteren",
+    "remove-failed": "Verwijderen mislukt: {error}",
+    "add-to-library-failed": "Toevoegen aan bibliotheek mislukt: {error}"
   }
 }

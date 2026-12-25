@@ -1126,6 +1126,8 @@
     "remove": "移除",
     "remove-confirm": "從資料庫中移除 {name}？",
     "unknown-date": "未知日期",
-    "select-asset": "選擇資源"
+    "select-asset": "選擇資源",
+    "remove-failed": "移除失敗: {error}",
+    "add-to-library-failed": "添加到資料庫失敗: {error}"
   }
 }

@@ -1126,6 +1126,8 @@
     "remove": "Remove",
     "remove-confirm": "Remove {name} from your library?",
     "unknown-date": "Unknown date",
-    "select-asset": "Select asset"
+    "select-asset": "Select asset",
+    "remove-failed": "Failed to remove: {error}",
+    "add-to-library-failed": "Failed to add to library: {error}"
   }
 }

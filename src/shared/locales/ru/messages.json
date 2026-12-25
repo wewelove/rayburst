@@ -1126,6 +1126,8 @@
     "remove": "Удалить",
     "remove-confirm": "Удалить {name} из вашей библиотеки?",
     "unknown-date": "Неизвестная дата",
-    "select-asset": "Выбрать ресурс"
+    "select-asset": "Выбрать ресурс",
+    "remove-failed": "Ошибка удаления: {error}",
+    "add-to-library-failed": "Ошибка добавления в библиотеку: {error}"
   }
 }

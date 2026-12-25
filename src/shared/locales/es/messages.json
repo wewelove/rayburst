@@ -1126,6 +1126,8 @@
     "remove": "Eliminar",
     "remove-confirm": "Eliminar {name} de tu biblioteca?",
     "unknown-date": "Fecha desconocida",
-    "select-asset": "Seleccionar recurso"
+    "select-asset": "Seleccionar recurso",
+    "remove-failed": "Error al eliminar: {error}",
+    "add-to-library-failed": "Error al agregar a la biblioteca: {error}"
   }
 }

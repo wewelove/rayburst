@@ -1126,6 +1126,8 @@
     "remove": "Kaldır",
     "remove-confirm": "Kitaplıktan {name} çıkarılsın mı?",
     "unknown-date": "Bilinmeyen tarih",
-    "select-asset": "Varlık seç"
+    "select-asset": "Varlık seç",
+    "remove-failed": "Kaldırma başarısız: {error}",
+    "add-to-library-failed": "Kütüphaneye ekleme başarısız: {error}"
   }
 }

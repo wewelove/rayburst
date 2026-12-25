@@ -1126,6 +1126,8 @@
     "remove": "Loại bỏ",
     "remove-confirm": "Loại bỏ {name} khỏi thư viện của bạn?",
     "unknown-date": "Ngày không xác định",
-    "select-asset": "Chọn tài sản"
+    "select-asset": "Chọn tài sản",
+    "remove-failed": "Xóa thất bại: {error}",
+    "add-to-library-failed": "Thêm vào thư viện thất bại: {error}"
   }
 }

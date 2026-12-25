@@ -1126,6 +1126,8 @@
     "remove": "Rimuovi",
     "remove-confirm": "Rimuovere {name} dalla tua libreria?",
     "unknown-date": "Data sconosciuta",
-    "select-asset": "Seleziona elemento"
+    "select-asset": "Seleziona elemento",
+    "remove-failed": "Rimozione fallita: {error}",
+    "add-to-library-failed": "Aggiunta alla libreria fallita: {error}"
   }
 }

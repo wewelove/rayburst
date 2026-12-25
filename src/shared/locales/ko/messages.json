@@ -1126,6 +1126,8 @@
     "remove": "제거",
     "remove-confirm": "라이브러리에서 {name}을(를) 제거하시겠습니까?",
     "unknown-date": "알 수 없는 날짜",
-    "select-asset": "에셋 선택"
+    "select-asset": "에셋 선택",
+    "remove-failed": "제거 실패: {error}",
+    "add-to-library-failed": "라이브러리 추가 실패: {error}"
   }
 }

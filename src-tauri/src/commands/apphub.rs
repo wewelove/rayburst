@@ -109,15 +109,23 @@ pub async fn apphub_search_repositories(
 #[tauri::command]
 pub async fn apphub_get_repository(
     app: AppHandle,
-    _state: State<'_, crate::database::DatabaseState>,
+    state: State<'_, crate::database::DatabaseState>,
     owner: String,
     repo: String,
 ) -> Result<AppHubApp, AppError> {
     let (token, proxy) = read_github_credentials(&app)?;
     let mut client = GitHubClient::new(token, proxy, None)?;
     let (r, _etag, _nm) = client.get_repository(&owner, &repo).await?;
+    let github_repo_id = r.id as i64;
+
+    // 从本地库读取是否已收藏及数据库行 ID（用于删除等操作）。
+    let db_row = {
+        let mut conn = state.0.connection().await?;
+        find_app_by_github_id(&mut conn, github_repo_id)?
+    };
+
     Ok(AppHubApp {
-        id: r.id as i64,
+        id: db_row.as_ref().map_or(github_repo_id, |a| a.id),
         github_repo_id: r.id as i64,
         owner: r.owner.login,
         repo: r.name,
@@ -128,7 +136,7 @@ pub async fn apphub_get_repository(
         default_branch: r.default_branch,
         stars: r.stargazers_count as i32,
         forks: r.forks_count as i32,
-        is_favorite: false,
+        is_favorite: db_row.as_ref().is_some_and(|a| a.is_favorite),
         created_at: r
             .updated_at
             .as_ref()

@@ -72,7 +72,7 @@ watch(
     <div class="discover-header">
       <NSpace class="search-row">
         <NInput
-          v-model="query"
+          v-model:value="query"
           :placeholder="t('apphub.search-placeholder')"
           allow-clear
           show-count

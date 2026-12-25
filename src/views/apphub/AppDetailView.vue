@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppHubStore } from '@/stores/apphub'
+import { useAppMessage } from '@/composables/useAppMessage'
 import { NCard, NTag, NButton, NSpace, NEmpty, NIcon } from 'naive-ui'
 import { CloudDownloadOutline, ArrowBackOutline } from '@vicons/ionicons5'
 import type { AppHubAsset } from '@shared/apphub/types'
@@ -12,6 +13,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useAppHubStore()
+const message = useAppMessage()
 
 const owner = ref<string>('')
 const repo = ref<string>('')
@@ -39,9 +41,14 @@ const openExternal = (url: string) => {
 }
 
 const addToLibrary = async () => {
-  void t('apphub.added-to-library')
   const app = store.currentApp
   if (!app) return
+  // 已在库中则不再重复添加。
+  if (store.library.some((item) => item.app.github_repo_id === app.github_repo_id)) {
+    message.info(t('apphub.added-to-library'))
+    void router.push({ name: 'apphub-library' })
+    return
+  }
   try {
     await store.addToLibrary({
       githubRepoId: app.github_repo_id,
@@ -57,7 +64,8 @@ const addToLibrary = async () => {
     })
     void router.push({ name: 'apphub-library' })
   } catch (e) {
-    console.error('addToLibrary failed', e)
+    const msg = e instanceof Error ? e.message : String(e)
+    message.error(t('apphub.add-to-library-failed', { error: msg }))
   }
 }
 

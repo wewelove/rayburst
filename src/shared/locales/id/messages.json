@@ -1126,6 +1126,8 @@
     "remove": "Hapus",
     "remove-confirm": "Hapus {name} dari perpustakaan Anda?",
     "unknown-date": "Tanggal tidak diketahui",
-    "select-asset": "Pilih aset"
+    "select-asset": "Pilih aset",
+    "remove-failed": "Gagal menghapus: {error}",
+    "add-to-library-failed": "Gagal menambahkan ke perpustakaan: {error}"
   }
 }

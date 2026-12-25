@@ -1126,6 +1126,8 @@
     "remove": "Entfernen",
     "remove-confirm": "{name} aus Ihrer Bibliothek entfernen?",
     "unknown-date": "Unbekanntes Datum",
-    "select-asset": "Asset auswählen"
+    "select-asset": "Asset auswählen",
+    "remove-failed": "Entfernen fehlgeschlagen: {error}",
+    "add-to-library-failed": "Hinzufügen zur Bibliothek fehlgeschlagen: {error}"
   }
 }

@@ -1126,6 +1126,8 @@
     "remove": "Elimină",
     "remove-confirm": "Eliminare {name} din biblioteca dvs.?",
     "unknown-date": "Dată necunoscută",
-    "select-asset": "Selectează resursa"
+    "select-asset": "Selectează resursa",
+    "remove-failed": "Eșec la eliminare: {error}",
+    "add-to-library-failed": "Eșec la adăugare în bibliotecă: {error}"
   }
 }

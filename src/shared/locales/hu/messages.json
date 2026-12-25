@@ -1126,6 +1126,8 @@
     "remove": "Eltávolítás",
     "remove-confirm": "Eltávolítja {name} a könyvtárból?",
     "unknown-date": "Ismeretlen dátum",
-    "select-asset": "Eszköz kiválasztása"
+    "select-asset": "Eszköz kiválasztása",
+    "remove-failed": "Eltávolítás sikertelen: {error}",
+    "add-to-library-failed": "Könyvtárhoz adás sikertelen: {error}"
   }
 }

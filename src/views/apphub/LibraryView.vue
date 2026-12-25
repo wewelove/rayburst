@@ -6,11 +6,13 @@ import { useAppHubStore } from '@/stores/apphub'
 import { useRouter } from 'vue-router'
 import { NButton, NSelect, NCard, NTag, NEmpty, NIcon } from 'naive-ui'
 import { CloudDownloadOutline, TrashOutline } from '@vicons/ionicons5'
+import { useAppMessage } from '@/composables/useAppMessage'
 import type { LibraryItem } from '@shared/apphub/types'
 
 const { t } = useI18n()
 const store = useAppHubStore()
 const router = useRouter()
+const message = useAppMessage()
 
 const libraryFilter = ref<'all' | 'installed' | 'updatable' | 'favorite'>('all')
 
@@ -44,11 +46,15 @@ watch(
   },
 )
 
-const handleRemove = (item: LibraryItem) => {
-  if (window.confirm(t('apphub.remove-confirm', { name: item.app.name }))) {
-    void store.removeFromLibrary(item.app.id)
+const handleRemove = async (item: LibraryItem) => {
+  if (!window.confirm(t('apphub.remove-confirm', { name: item.app.name }))) return
+  try {
+    await store.removeFromLibrary(item.app.id)
+    message.success(t('apphub.remove'))
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e)
+    message.error(t('apphub.remove-failed', { error: msg }))
   }
-  void t('apphub.remove')
 }
 </script>
 

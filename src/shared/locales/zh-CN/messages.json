@@ -1126,6 +1126,8 @@
     "remove": "移除",
     "remove-confirm": "从资料库中移除 {name}？",
     "unknown-date": "未知日期",
-    "select-asset": "选择资源"
+    "select-asset": "选择资源",
+    "remove-failed": "移除失败: {error}",
+    "add-to-library-failed": "添加到资料库失败: {error}"
   }
 }

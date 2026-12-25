@@ -1126,6 +1126,8 @@
     "remove": "حذف",
     "remove-confirm": "حذف {name} از کتابخانه شما؟",
     "unknown-date": "تاریخ ناشناخته",
-    "select-asset": "انتخاب موجودیت"
+    "select-asset": "انتخاب موجودیت",
+    "remove-failed": "حذف ناموفق: {error}",
+    "add-to-library-failed": "افزودن به کتابخانه ناموفق: {error}"
   }
 }

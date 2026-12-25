@@ -1126,6 +1126,8 @@
     "remove": "إزالة",
     "remove-confirm": "إزالة {name} من مكتبتك؟",
     "unknown-date": "تاريخ غير معروف",
-    "select-asset": "تحديد أصل"
+    "select-asset": "تحديد أصل",
+    "remove-failed": "فشل الإزالة: {error}",
+    "add-to-library-failed": "فشل الإضافة إلى المكتبة: {error}"
   }
 }
