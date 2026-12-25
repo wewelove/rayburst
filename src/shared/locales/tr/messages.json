@@ -655,7 +655,8 @@
     "task-actions-section": "Görev eylemleri",
     "request-section": "İstekler",
     "connection-section": "Bağlantı",
-    "bt-protocol-section": "Protokol"
+    "bt-protocol-section": "Protokol",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "Tümü",

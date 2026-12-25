@@ -1,29 +1,29 @@
 <script setup lang="ts">
 /** @fileoverview AppHub preference tab: GitHub access token for the AppHub API client. */
-import { ref, watch } from 'vue'
+import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePreferenceStore } from '@/stores/preference'
-import { NInput, NButton, NCard } from 'naive-ui'
+import { usePreferenceForm } from '@/composables/usePreferenceForm'
+import { useAppMessage } from '@/composables/useAppMessage'
+import { NCard, NFormItem, NIcon, NInput } from 'naive-ui'
 import { KeyOutline } from '@vicons/ionicons5'
+import PreferenceActionRegistration from './PreferenceActionRegistration.vue'
 
 const { t } = useI18n()
 const preferenceStore = usePreferenceStore()
+const message = useAppMessage()
 
-const token = ref(preferenceStore.config.githubToken ?? '')
-
-const saveToken = async () => {
-  const ok = await preferenceStore.updateAndSave({ githubToken: token.value })
-  if (ok) {
-    console.warn(t('apphub.token-saved'))
-  } else {
-    console.warn(t('apphub.token-save-failed'))
-  }
-}
+const { form, isDirty, handleSave, handleReset } = usePreferenceForm({
+  buildForm: () => ({ githubToken: preferenceStore.config.githubToken ?? '' }),
+  afterSave: () => {
+    message.success(t('apphub.token-saved'))
+  },
+})
 
 watch(
   () => preferenceStore.config.githubToken,
   (val) => {
-    if (val != null) token.value = val
+    if (val != null) form.value.githubToken = val
   },
 )
 </script>
@@ -37,19 +37,19 @@ watch(
           <span>{{ t('apphub.github-token') }}</span>
         </div>
         <div class="apphub-pref-desc">{{ t('apphub.github-token-desc') }}</div>
-        <NInput
-          v-model="token"
-          type="password"
-          show-password
-          :placeholder="t('apphub.github-token-placeholder')"
-          class="apphub-token-input"
-        />
-        <NButton type="primary" size="small" @click="saveToken">
-          {{ t('apphub.save') }}
-        </NButton>
+        <NFormItem :label="t('apphub.github-token')">
+          <NInput
+            v-model="form.githubToken"
+            type="password"
+            show-password
+            :placeholder="t('apphub.github-token-placeholder')"
+            class="apphub-token-input"
+          />
+        </NFormItem>
         <div class="apphub-pref-note">{{ t('apphub.github-token-note') }}</div>
       </div>
     </NCard>
+    <PreferenceActionRegistration :is-dirty="isDirty" @save="handleSave" @discard="handleReset" />
   </div>
 </template>
 

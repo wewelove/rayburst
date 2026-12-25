@@ -655,7 +655,8 @@
     "task-actions-section": "Действия със задачи",
     "request-section": "Заявки",
     "connection-section": "Връзка",
-    "bt-protocol-section": "Протокол"
+    "bt-protocol-section": "Протокол",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "Всички",

@@ -655,7 +655,8 @@
     "task-actions-section": "Acțiuni pentru sarcini",
     "request-section": "Cereri",
     "connection-section": "Conexiune",
-    "bt-protocol-section": "Protocol"
+    "bt-protocol-section": "Protocol",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "Toate",

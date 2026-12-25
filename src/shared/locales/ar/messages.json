@@ -655,7 +655,8 @@
     "task-actions-section": "إجراءات المهام",
     "request-section": "الطلبات",
     "connection-section": "الاتصال",
-    "bt-protocol-section": "البروتوكول"
+    "bt-protocol-section": "البروتوكول",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "الكل",

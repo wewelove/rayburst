@@ -655,7 +655,8 @@
     "task-actions-section": "Tindakan tugas",
     "request-section": "Permintaan",
     "connection-section": "Koneksi",
-    "bt-protocol-section": "Protokol"
+    "bt-protocol-section": "Protokol",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "Semua",

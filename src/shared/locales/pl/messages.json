@@ -655,7 +655,8 @@
     "task-actions-section": "Akcje zadań",
     "request-section": "Żądania",
     "connection-section": "Połączenie",
-    "bt-protocol-section": "Protokół"
+    "bt-protocol-section": "Protokół",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "Wszystkie",

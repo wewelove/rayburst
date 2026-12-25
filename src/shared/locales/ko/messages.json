@@ -655,7 +655,8 @@
     "task-actions-section": "작업 동작",
     "request-section": "요청",
     "connection-section": "연결",
-    "bt-protocol-section": "프로토콜"
+    "bt-protocol-section": "프로토콜",
+    "apphub": "앱허브"
   },
   "task": {
     "scope-all": "전체",

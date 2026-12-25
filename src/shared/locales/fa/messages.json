@@ -655,7 +655,8 @@
     "task-actions-section": "اقدامات وظیفه",
     "request-section": "درخواست‌ها",
     "connection-section": "اتصال",
-    "bt-protocol-section": "پروتکل"
+    "bt-protocol-section": "پروتکل",
+    "apphub": "AppHub"
   },
   "task": {
     "scope-all": "همه",
