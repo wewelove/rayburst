@@ -1,12 +1,12 @@
 use crate::error::AppError;
-use reqwest::{Client, header, StatusCode};
-use std::time::Duration;
-use url::Url;
 use crate::services::apphub::models::{
-    GitHubRepository, GitHubRelease, GitHubAsset, SearchRepositoriesParams,
+    GitHubAsset, GitHubRelease, GitHubRepository, SearchRepositoriesParams,
     SearchRepositoriesResponse,
 };
-use log::{debug, warn, info};
+use log::{debug, info};
+use reqwest::{header, Client, StatusCode};
+use std::time::Duration;
+use url::Url;
 
 /// GitHub REST API 根端点。
 const GITHUB_API_BASE: &str = "https://api.github.com";
@@ -19,6 +19,7 @@ const UNAUTHENTICATED_RATE_LIMIT_PER_HOUR: u32 = 60;
 
 /// 解析自 GitHub 响应头的速率限制信息。
 #[derive(Debug, Clone, Default)]
+#[allow(dead_code)]
 pub struct RateLimitInfo {
     pub limit: Option<u32>,
     pub remaining: Option<u32>,
@@ -27,6 +28,7 @@ pub struct RateLimitInfo {
 }
 
 /// GitHub API 客户端。所有请求均经 Rust 发出，前端 WebView 不直接连 api.github.com。
+#[allow(dead_code)]
 pub struct GitHubClient {
     client: Client,
     base_url: String,
@@ -41,7 +43,11 @@ impl GitHubClient {
     /// - `token`: 可选 GitHub 访问令牌，未提供时按未认证配额（60 req/h）工作。
     /// - `proxy_uri`: 可选代理地址，与现有系统代理复用。
     /// - `etag`: 可用于 If-None-Match 条件请求的上一次 ETag。
-    pub fn new(token: Option<String>, proxy_uri: Option<String>, etag: Option<String>) -> Result<Self, AppError> {
+    pub fn new(
+        token: Option<String>,
+        proxy_uri: Option<String>,
+        etag: Option<String>,
+    ) -> Result<Self, AppError> {
         let mut headers = header::HeaderMap::new();
         headers.insert(
             header::ACCEPT,
@@ -74,7 +80,8 @@ impl GitHubClient {
             builder = builder.proxy(proxy);
         }
 
-        let client = builder.build()
+        let client = builder
+            .build()
             .map_err(|e| AppError::Io(format!("failed to build http client: {e}")))?;
 
         Ok(Self {
@@ -92,45 +99,56 @@ impl GitHubClient {
     }
 
     /// 更新 ETag（在收到 304 / 200 响应后由调用方持久化）。
+    #[allow(dead_code)]
     pub fn set_etag(&mut self, etag: Option<String>) {
         self.etag = etag;
     }
 
     /// 构建完整 API 路径。
     fn api_url(&self, path: &str) -> Result<Url, AppError> {
-        let mut url = Url::parse(&format!("{}{}", self.base_url, path))
+        let url = Url::parse(&format!("{}{}", self.base_url, path))
             .map_err(|e| AppError::InvalidInput(format!("invalid api path {path}: {e}")))?;
         Ok(url)
     }
 
     /// 解析速率限制响应头。
     fn parse_rate_limit(response: &reqwest::Response) -> RateLimitInfo {
-        let mut info = RateLimitInfo::default();
-        info.limit = response.headers()
-            .get(header::HeaderName::from_static("x-ratelimit-limit"))
-            .and_then(|v| v.to_str().ok())
-            .and_then(|s| s.parse().ok());
-        info.remaining = response.headers()
-            .get(header::HeaderName::from_static("x-ratelimit-remaining"))
-            .and_then(|v| v.to_str().ok())
-            .and_then(|s| s.parse().ok());
-        info.reset = response.headers()
-            .get(header::HeaderName::from_static("x-ratelimit-reset"))
-            .and_then(|v| v.to_str().ok())
-            .and_then(|s| s.parse().ok());
-        info.retry_after_secs = response.headers()
-            .get(reqwest::header::RETRY_AFTER)
-            .and_then(|v| v.to_str().ok())
-            .and_then(|s| s.parse().ok());
+        let info = RateLimitInfo {
+            limit: response
+                .headers()
+                .get(header::HeaderName::from_static("x-ratelimit-limit"))
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse().ok()),
+            remaining: response
+                .headers()
+                .get(header::HeaderName::from_static("x-ratelimit-remaining"))
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse().ok()),
+            reset: response
+                .headers()
+                .get(header::HeaderName::from_static("x-ratelimit-reset"))
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse().ok()),
+            retry_after_secs: response
+                .headers()
+                .get(reqwest::header::RETRY_AFTER)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse().ok()),
+        };
         info
     }
 
     /// 将 reqwest / HTTP 错误转换为 AppError，并附带速率限制上下文。
     fn to_app_error(&self, status: Option<StatusCode>, rate: &RateLimitInfo) -> AppError {
         match status {
-            Some(StatusCode::NOT_FOUND) => AppError::NotFound("github resource not found".to_string()),
+            Some(StatusCode::NOT_FOUND) => {
+                AppError::NotFound("github resource not found".to_string())
+            }
             Some(StatusCode::FORBIDDEN) | Some(StatusCode::TOO_MANY_REQUESTS) => {
-                let reset_msg = rate.reset.map(|r| format!(" reset_at={r}")).unwrap_or_default();
+                let reset_msg = rate
+                    .reset
+                    .map(|r| format!(" reset_at={r}"))
+                    .unwrap_or_default();
                 let remaining = rate.remaining.unwrap_or(0);
                 AppError::Io(format!(
                     "github rate limited or forbidden (remaining={remaining}{reset_msg}); consider adding a GitHub token (unauthenticated limit ~{}/h)",
@@ -184,18 +202,18 @@ impl GitHubClient {
         }
 
         if !status.is_success() {
-            return Err(self.to_app_error(
-                Some(status),
-                &rate,
-            ));
+            return Err(self.to_app_error(Some(status), &rate));
         }
 
-        let etag_header = response.headers()
+        let etag_header = response
+            .headers()
             .get(header::ETAG)
             .and_then(|v| v.to_str().ok())
             .map(String::from);
 
-        let body: T = response.json().await
+        let body: T = response
+            .json()
+            .await
             .map_err(|e| AppError::Io(format!("failed to parse github response: {e}")))?;
 
         Ok((Some(body), etag_header, false))
@@ -227,7 +245,11 @@ impl GitHubClient {
     }
 
     /// 获取仓库详情。
-    pub async fn get_repository(&mut self, owner: &str, repo: &str) -> Result<(GitHubRepository, Option<String>, bool), AppError> {
+    pub async fn get_repository(
+        &mut self,
+        owner: &str,
+        repo: &str,
+    ) -> Result<(GitHubRepository, Option<String>, bool), AppError> {
         let path = format!("/repos/{owner}/{repo}");
         let (resp, etag, not_modified) = self.get_json(&path, &[]).await?;
         let resp = resp.ok_or_else(|| AppError::NotFound("repository not found".to_string()))?;
@@ -235,7 +257,11 @@ impl GitHubClient {
     }
 
     /// 列出仓库的所有 Release（含预发布与草稿）。
-    pub async fn get_releases(&mut self, owner: &str, repo: &str) -> Result<(Vec<GitHubRelease>, Option<String>, bool), AppError> {
+    pub async fn get_releases(
+        &mut self,
+        owner: &str,
+        repo: &str,
+    ) -> Result<(Vec<GitHubRelease>, Option<String>, bool), AppError> {
         let path = format!("/repos/{owner}/{repo}/releases");
         let (resp, etag, not_modified) = self.get_json::<Vec<GitHubRelease>>(&path, &[]).await?;
         match resp {
@@ -245,7 +271,10 @@ impl GitHubClient {
     }
 
     /// 获取单个 Release 的资产列表。
-    pub async fn get_release_assets(&mut self, release_id: u64) -> Result<(Vec<GitHubAsset>, Option<String>, bool), AppError> {
+    pub async fn get_release_assets(
+        &mut self,
+        release_id: u64,
+    ) -> Result<(Vec<GitHubAsset>, Option<String>, bool), AppError> {
         let path = format!("/releases/{release_id}/assets");
         let (resp, etag, not_modified) = self.get_json::<Vec<GitHubAsset>>(&path, &[]).await?;
         match resp {
@@ -256,9 +285,10 @@ impl GitHubClient {
 }
 
 /// 针对搜索接口的分页迭代辅助：根据 total_count 计算可请求的最大页数（GitHub 最多 1000 条）。
+#[allow(dead_code)]
 pub fn max_search_pages(total_count: i32, per_page: u32) -> u32 {
     let capped = total_count.min(1000);
-    (capped as u32 + per_page - 1) / per_page
+    (capped as u32).div_ceil(per_page)
 }
 
 #[cfg(test)]

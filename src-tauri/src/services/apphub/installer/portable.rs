@@ -1,12 +1,12 @@
 //! 通用便携安装逻辑：创建安装目录、原子移动文件、写入安装清单、
 //! 失败时仅清理 staging、不删除用户数据。
+use super::{InstallPlan, InstallResult, UninstallResult};
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
-use zip::read::ZipArchive;
-use super::{InstallPlan, InstallResult, UninstallResult};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use zip::read::ZipArchive;
 
 /// 安装清单文件名（置于安装版本目录根，记录所有相对安装路径）。
 const MANIFEST_FILE: &str = ".apphub_install.json";
@@ -25,7 +25,10 @@ pub struct InstallManifest {
 /// 将源文件/目录移动到安装目录。同一文件系统内用 rename（原子），
 /// 跨文件系统则递归复制后删除源。
 fn move_into(source: &Path, destination: &Path) -> Result<(), AppError> {
-    if std::fs::metadata(source).map_err(|e| AppError::Io(e.to_string()))?.is_dir() {
+    if std::fs::metadata(source)
+        .map_err(|e| AppError::Io(e.to_string()))?
+        .is_dir()
+    {
         copy_dir_recursive(source, destination)?;
         fs::remove_dir_all(source).map_err(|e| AppError::Io(e.to_string()))?;
     } else {
@@ -63,12 +66,14 @@ fn copy_dir_recursive(source: &Path, destination: &Path) -> Result<(), AppError>
 }
 
 /// 收集目录下所有文件的相对路径（用于安装清单）。
+#[allow(dead_code)]
 fn collect_relative_files(root: &Path) -> Result<Vec<PathBuf>, AppError> {
     let mut files: BTreeSet<PathBuf> = BTreeSet::new();
     collect_files_recursive(root, root, &mut files)?;
     Ok(files.into_iter().collect())
 }
 
+#[allow(dead_code)]
 fn collect_files_recursive(
     root: &Path,
     dir: &Path,
@@ -80,7 +85,7 @@ fn collect_files_recursive(
         if path.is_dir() {
             collect_files_recursive(root, &path, files)?;
         } else {
-            if let Some(rel) = path.strip_prefix(root).ok() {
+            if let Ok(rel) = path.strip_prefix(root) {
                 files.insert(rel.to_path_buf());
             }
         }
@@ -89,7 +94,10 @@ fn collect_files_recursive(
 }
 
 /// 写入安装清单。
-pub(crate) fn write_manifest(install_dir: &Path, manifest: &InstallManifest) -> Result<(), AppError> {
+pub(crate) fn write_manifest(
+    install_dir: &Path,
+    manifest: &InstallManifest,
+) -> Result<(), AppError> {
     let manifest_path = install_dir.join(MANIFEST_FILE);
     let json = serde_json::to_string_pretty(manifest)
         .map_err(|e| AppError::Io(format!("serialize install manifest: {e}")))?;
@@ -115,8 +123,8 @@ pub fn cleanup_staging(staging_dir: &Path) -> Result<(), AppError> {
 
 /// 安装目录根：<data>/Rayburst/AppHub/apps
 pub fn app_install_root() -> Result<PathBuf, AppError> {
-    let base = dirs::data_dir()
-        .ok_or_else(|| AppError::Io("cannot locate user data dir".to_string()))?;
+    let base =
+        dirs::data_dir().ok_or_else(|| AppError::Io("cannot locate user data dir".to_string()))?;
     Ok(base.join("Rayburst").join("AppHub").join("apps"))
 }
 
@@ -139,27 +147,25 @@ pub fn extract_zip_to_staging(
     std::fs::create_dir_all(staging_dir).map_err(|e| AppError::Io(e.to_string()))?;
     let file = std::fs::File::open(source_file)
         .map_err(|e| AppError::Io(format!("open source zip: {e}")))?;
-    let mut archive = ZipArchive::new(file).map_err(|e| {
-        AppError::Io(format!("failed to open zip archive: {e}"))
-    })?;
+    let mut archive = ZipArchive::new(file)
+        .map_err(|e| AppError::Io(format!("failed to open zip archive: {e}")))?;
 
     let len = archive.len();
     let mut total_uncompressed: u64 = 0;
     let mut entries: Vec<PathBuf> = Vec::new();
 
     for i in 0..len {
-        let mut entry = archive.by_index(i).map_err(|e| {
-            AppError::Io(format!("read zip entry {i}: {e}"))
-        })?;
+        let mut entry = archive
+            .by_index(i)
+            .map_err(|e| AppError::Io(format!("read zip entry {i}: {e}")))?;
         let rel = entry
             .enclosed_name()
-            .ok_or_else(|| {
-                AppError::InvalidInput(format!("zip entry {} has invalid path", i))
-            })?
+            .ok_or_else(|| AppError::InvalidInput(format!("zip entry {} has invalid path", i)))?
             .to_string_lossy()
             .to_string();
 
-        let safe_rel = crate::services::apphub::installer::path_safety::validate_entry_rel_path(&rel)?;
+        let safe_rel =
+            crate::services::apphub::installer::path_safety::validate_entry_rel_path(&rel)?;
 
         let is_dir = entry.is_dir();
         if !is_dir {
@@ -167,25 +173,24 @@ pub fn extract_zip_to_staging(
             crate::services::apphub::installer::path_safety::validate_entry_size(size)?;
             total_uncompressed += size;
             crate::services::apphub::installer::path_safety::validate_archive_budget(
-                len as usize,
+                len,
                 total_uncompressed,
             )?;
 
             let dst = staging_dir.join(&safe_rel);
-            let canonical_dst = crate::services::apphub::installer::path_safety::ensure_within_staging(
-                staging_dir,
-                &dst,
-            )?;
+            let canonical_dst =
+                crate::services::apphub::installer::path_safety::ensure_within_staging(
+                    staging_dir,
+                    &dst,
+                )?;
             if let Some(parent) = canonical_dst.parent() {
-                std::fs::create_dir_all(parent).map_err(|e| {
-                    AppError::Io(format!("create staging dir: {e}"))
-                })?;
+                std::fs::create_dir_all(parent)
+                    .map_err(|e| AppError::Io(format!("create staging dir: {e}")))?;
             }
             let mut out = std::fs::File::create(&canonical_dst)
                 .map_err(|e| AppError::Io(format!("create staging file: {e}")))?;
-            std::io::copy(&mut entry, &mut out).map_err(|e| {
-                AppError::Io(format!("extract zip entry {i}: {e}"))
-            })?;
+            std::io::copy(&mut entry, &mut out)
+                .map_err(|e| AppError::Io(format!("extract zip entry {i}: {e}")))?;
         }
         entries.push(safe_rel);
     }
@@ -284,7 +289,12 @@ pub fn uninstall_install_dir(
             for entry in entries.flatten() {
                 let path = entry.path();
                 if path.is_dir() {
-                    let _ = remove_empty_dirs_recursive(install_dir, &path, preserve_user_data, &mut removed_dirs);
+                    let _ = remove_empty_dirs_recursive(
+                        install_dir,
+                        &path,
+                        preserve_user_data,
+                        &mut removed_dirs,
+                    );
                 }
             }
         }
@@ -313,7 +323,7 @@ fn remove_empty_dirs_recursive(
     }
     let entries: Vec<_> = fs::read_dir(dir)
         .map_err(|e| AppError::Io(e.to_string()))?
-        .filter_map(|e| e.ok())
+        .filter_map(std::result::Result::ok)
         .collect();
     let mut has_non_empty_child = false;
     for entry in &entries {
@@ -334,11 +344,12 @@ fn remove_empty_dirs_recursive(
             }
         }
     }
-    if !has_non_empty_child && dir != root {
-        if fs::read_dir(dir).map(|rd| rd.count() == 0).unwrap_or(false) {
-            fs::remove_dir(dir).map_err(|e| AppError::Io(e.to_string()))?;
-            removed_dirs.push(dir.to_path_buf());
-        }
+    if !has_non_empty_child
+        && dir != root
+        && fs::read_dir(dir).map(|rd| rd.count() == 0).unwrap_or(false)
+    {
+        fs::remove_dir(dir).map_err(|e| AppError::Io(e.to_string()))?;
+        removed_dirs.push(dir.to_path_buf());
     }
     Ok(())
 }
@@ -346,9 +357,9 @@ fn remove_empty_dirs_recursive(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Write;
 
     fn tmp_root() -> PathBuf {
+        #[allow(deprecated)]
         tempfile::tempdir().expect("temp dir").into_path()
     }
 
@@ -416,7 +427,11 @@ mod tests {
         // 卸载：保留 user_data
         let uninstall_result = uninstall_install_dir(&result.install_dir, true).unwrap();
         assert!(uninstall_result.user_data_preserved);
-        assert!(result.install_dir.join("user_data").join("config.cfg").exists());
+        assert!(result
+            .install_dir
+            .join("user_data")
+            .join("config.cfg")
+            .exists());
         assert!(!result.install_dir.join("app.exe").exists());
         assert!(!result.install_dir.join("sub").exists());
 

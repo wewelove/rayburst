@@ -8,12 +8,10 @@
 pub mod asset_matcher;
 pub mod downloads;
 pub mod github;
-pub mod models;
 pub mod installer;
+pub mod models;
 
-pub use asset_matcher::{AssetMatcher, infer_package_format};
+pub use asset_matcher::AssetMatcher;
 pub use downloads::AppHubDownloadService;
 pub use downloads::{download_gid, mark_status};
-pub use installer::{InstallPlan, InstallResult, Installer, InstallerRegistry, UninstallResult};
 pub use github::GitHubClient;
-pub use models::*;

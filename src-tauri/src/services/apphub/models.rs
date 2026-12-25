@@ -1,10 +1,11 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use chrono::{DateTime, Utc};
 
 /// AppHub 下载/安装/更新/卸载操作的类型。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[allow(dead_code)]
 pub enum OperationType {
     Add,
     Download,
@@ -17,7 +18,10 @@ pub enum OperationType {
 /// 操作执行状态。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[derive(Default)]
+#[allow(dead_code)]
 pub enum OperationStatus {
+    #[default]
     Pending,
     Running,
     Completed,
@@ -29,7 +33,9 @@ pub enum OperationStatus {
 /// 下载任务状态。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[derive(Default)]
 pub enum DownloadStatus {
+    #[default]
     Pending,
     Downloading,
     Paused,
@@ -94,6 +100,7 @@ pub enum TargetArchitecture {
 /// AppHub 库中应用的显示状态（与操作进度分开建模）。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[allow(dead_code)]
 pub enum AppLibraryStatus {
     NotInstalled,
     Installed,
@@ -253,6 +260,7 @@ pub struct AppHubInstalledApp {
 
 /// AppHub 操作记录（来自 apphub_operations）。
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct AppHubOperation {
     pub id: Uuid,
     pub app_id: i64,
@@ -282,11 +290,12 @@ pub struct AssetMatchResult {
 }
 
 /// 匹配置信度。
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub enum MatchConfidence {
     High,
     Medium,
     Low,
+    #[default]
     None,
 }
 
@@ -310,6 +319,7 @@ pub struct SearchRepositoriesResponse {
 
 /// 校验结果枚举，区分“仅计算”与“可信验证”。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum HashVerdict {
     Matched,
     Mismatch,
@@ -319,6 +329,7 @@ pub enum HashVerdict {
 
 /// 签名验证结果。
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[allow(dead_code)]
 pub enum SignatureVerdict {
     Verified,
     Unsupported,
@@ -327,6 +338,7 @@ pub enum SignatureVerdict {
 
 /// 下载完成后的安全验证汇总。
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct VerificationResult {
     pub hash: HashVerdict,
     pub signature: SignatureVerdict,
@@ -336,24 +348,6 @@ pub struct VerificationResult {
     pub size_matched: bool,
 }
 
-impl Default for MatchConfidence {
-    fn default() -> Self {
-        MatchConfidence::None
-    }
-}
-
-impl Default for OperationStatus {
-    fn default() -> Self {
-        OperationStatus::Pending
-    }
-}
-
-impl Default for DownloadStatus {
-    fn default() -> Self {
-        DownloadStatus::Pending
-    }
-}
-
 impl AppHubDownload {
     pub fn new_id() -> Uuid {
         Uuid::new_v4()
@@ -361,6 +355,7 @@ impl AppHubDownload {
 }
 
 impl AppHubOperation {
+    #[allow(dead_code)]
     pub fn new_id() -> Uuid {
         Uuid::new_v4()
     }

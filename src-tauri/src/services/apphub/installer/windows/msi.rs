@@ -3,9 +3,7 @@
 //! 使用 msiexec.exe 静默安装 MSI 包。此操作涉及系统级更改，
 //! 必须在用户明确授权后执行（前端已有确认对话框）。
 use crate::error::AppError;
-use crate::services::apphub::installer::{
-    Installer, InstallPlan, InstallResult, UninstallResult,
-};
+use crate::services::apphub::installer::{InstallPlan, InstallResult, Installer, UninstallResult};
 use crate::services::apphub::models::{
     AppHubAsset, AppHubInstalledApp, PackageFormat, TargetArchitecture, TargetPlatform,
 };
@@ -61,9 +59,9 @@ impl Installer for WindowsMsiInstaller {
             .arg("/norestart")
             .arg(format!("INSTALLDIR=\"{}\"", plan.install_dir.display()));
 
-        let status = cmd.status().map_err(|e| {
-            AppError::Io(format!("failed to execute msiexec: {e}"))
-        })?;
+        let status = cmd
+            .status()
+            .map_err(|e| AppError::Io(format!("failed to execute msiexec: {e}")))?;
 
         if !status.success() {
             return Err(AppError::Io(format!(
@@ -102,10 +100,8 @@ impl Installer for WindowsMsiInstaller {
             for entry in std::fs::read_dir(&install_dir).map_err(|e| AppError::Io(e.to_string()))? {
                 let entry = entry.map_err(|e| AppError::Io(e.to_string()))?;
                 let path = entry.path();
-                if path.is_dir() {
-                    if std::fs::remove_dir(&path).is_ok() {
-                        removed_dirs.push(path.to_path_buf());
-                    }
+                if path.is_dir() && std::fs::remove_dir(&path).is_ok() {
+                    removed_dirs.push(path.to_path_buf());
                 }
             }
             std::fs::remove_dir(&install_dir).map_err(|e| AppError::Io(e.to_string()))?;

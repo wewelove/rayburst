@@ -3,9 +3,7 @@
 //! 使用 rpm 命令静默安装 RPM 包。此操作涉及系统级更改，
 //! 必须在用户明确授权后执行（前端已有确认对话框）。
 use crate::error::AppError;
-use crate::services::apphub::installer::{
-    Installer, InstallPlan, InstallResult, UninstallResult,
-};
+use crate::services::apphub::installer::{InstallPlan, InstallResult, Installer, UninstallResult};
 use crate::services::apphub::models::{
     AppHubAsset, AppHubInstalledApp, PackageFormat, TargetArchitecture, TargetPlatform,
 };

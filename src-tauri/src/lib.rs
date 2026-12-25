@@ -1,3 +1,4 @@
+#![allow(non_local_definitions)]
 rust_i18n::i18n!("locales", fallback = "en-US");
 
 pub(crate) const APP_ID: &str = env!("DESKTOP_APP_ID");

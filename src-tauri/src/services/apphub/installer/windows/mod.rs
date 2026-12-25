@@ -1,21 +1,19 @@
 //! Windows 安装器子模块。
 use crate::error::AppError;
-use crate::services::apphub::installer::{
-    Installer, InstallPlan, InstallResult, UninstallResult,
-};
 use crate::services::apphub::installer::portable::{
-    app_install_root, cleanup_staging, extract_zip_to_staging, install_staging_entries,
-    uninstall_install_dir, version_install_dir,
+    cleanup_staging, extract_zip_to_staging, install_staging_entries, uninstall_install_dir,
+    version_install_dir,
 };
+use crate::services::apphub::installer::{InstallPlan, InstallResult, Installer, UninstallResult};
 use crate::services::apphub::models::{
     AppHubAsset, AppHubInstalledApp, PackageFormat, TargetArchitecture, TargetPlatform,
 };
 use std::path::{Path, PathBuf};
 
-pub mod msi;
 pub mod exe;
-pub use msi::WindowsMsiInstaller;
+pub mod msi;
 pub use exe::WindowsExeInstaller;
+pub use msi::WindowsMsiInstaller;
 
 // Windows ZIP 安装器。
 pub struct WindowsZipInstaller;

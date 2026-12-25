@@ -1,16 +1,16 @@
+use crate::database::DatabaseState;
 use crate::error::AppError;
 use crate::services::apphub::models::{AppHubDownload, DownloadStatus};
 use crate::services::tasks::TaskService;
-use crate::database::DatabaseState;
 use log::warn;
-use rusqlite::{Connection, OptionalExtension};
+use rusqlite::Connection;
 use std::path::PathBuf;
 use uuid::Uuid;
 
 /// AppHub 专用下载目录，位于应用数据目录下，与原有下载目录隔离。
 pub fn apphub_download_dir() -> Result<PathBuf, AppError> {
-    let base = dirs::data_dir()
-        .ok_or_else(|| AppError::Io("cannot locate user data dir".to_string()))?;
+    let base =
+        dirs::data_dir().ok_or_else(|| AppError::Io("cannot locate user data dir".to_string()))?;
     Ok(base.join("Rayburst").join("AppHub").join("downloads"))
 }
 
@@ -18,6 +18,7 @@ pub fn apphub_download_dir() -> Result<PathBuf, AppError> {
 pub struct AppHubDownloadService;
 
 impl AppHubDownloadService {
+    #[allow(dead_code)]
     /// 将下载意图写入数据库（status=pending），此时尚无 Aria2 GID。
     pub fn insert_download_intent(
         conn: &Connection,
@@ -26,7 +27,7 @@ impl AppHubDownloadService {
         asset_id: Option<i64>,
         url: &str,
         file_name: &str,
-        save_dir: &str,
+        _save_dir: &str,
     ) -> Result<AppHubDownload, AppError> {
         let id = AppHubDownload::new_id();
         conn.execute(
@@ -61,11 +62,7 @@ impl AppHubDownloadService {
     }
 
     /// 原子关联已返回的 Aria2 GID 与下载记录。
-    pub fn associate_gid(
-        conn: &Connection,
-        download_id: Uuid,
-        gid: &str,
-    ) -> Result<(), AppError> {
+    pub fn associate_gid(conn: &Connection, download_id: Uuid, gid: &str) -> Result<(), AppError> {
         let rows = conn.execute(
             "UPDATE apphub_downloads SET aria2_gid = ?1, status = 'downloading', updated_at = CURRENT_TIMESTAMP WHERE id = ?2 AND aria2_gid IS NULL",
             rusqlite::params![gid, download_id.to_string()],
@@ -80,6 +77,7 @@ impl AppHubDownloadService {
 
     /// 提交一条 AppHub 下载：先写意图，再提交 Aria2，再原子关联 GID。
     /// 选项中不设置任何 media/* 字段，确保不触发媒体探测与媒体选择 UI。
+    #[allow(clippy::too_many_arguments)]
     pub async fn submit_download(
         db: &DatabaseState,
         task_service: &TaskService,
@@ -92,13 +90,15 @@ impl AppHubDownloadService {
     ) -> Result<AppHubDownload, AppError> {
         // 1. 写入下载意图（pending，无 GID）。
         let intent = {
-            let mut conn = db.0.connection().await?;
-            Self::insert_download_intent(&mut *conn, app_id, release_id, asset_id, url, file_name, save_dir)?
+            let conn = db.0.connection().await?;
+            Self::insert_download_intent(
+                &conn, app_id, release_id, asset_id, url, file_name, save_dir,
+            )?
         };
 
         // 2. 提交到 Aria2。显式 file 模式：不设 media / media-format / 文件分类，
         //    绕过 services/downloads/native.rs 的媒体处理路径。
-        let mut opts = serde_json::json!({
+        let opts = serde_json::json!({
             "dir": save_dir,
             "out": file_name,
             "max-connection": 16,
@@ -109,8 +109,8 @@ impl AppHubDownloadService {
 
         // 3. 原子关联 GID（仅当仍为 pending 时写入，避免重复关联）。
         {
-            let mut conn = db.0.connection().await?;
-            Self::associate_gid(&mut *conn, intent.id, &gid)?;
+            let conn = db.0.connection().await?;
+            Self::associate_gid(&conn, intent.id, &gid)?;
         }
 
         Ok(AppHubDownload {
@@ -134,9 +134,20 @@ impl AppHubDownloadService {
     /// 读取一条下载记录。
     /// query_row 闭包的错误类型必须是 rusqlite::Error，因此把 uuid/状态解析放到闭包外。
     pub fn get_download(conn: &Connection, download_id: Uuid) -> Result<AppHubDownload, AppError> {
-        let (id_str, app_id, release_id, asset_id, aria2_gid, url, file_path, status_str, downloaded_bytes, total_bytes, error_message): (
-            String, i64, Option<i64>, Option<i64>, Option<String>, String, Option<String>, String, i64, i64, Option<String>,
-        ) = conn.query_row(
+        type DownloadRow = (
+            String,
+            i64,
+            Option<i64>,
+            Option<i64>,
+            Option<String>,
+            String,
+            Option<String>,
+            String,
+            i64,
+            i64,
+            Option<String>,
+        );
+        let (id_str, app_id, release_id, asset_id, aria2_gid, url, file_path, status_str, downloaded_bytes, total_bytes, error_message): DownloadRow = conn.query_row(
             "SELECT id, app_id, release_id, asset_id, aria2_gid, url, file_path, status, downloaded_bytes, total_bytes, error_message FROM apphub_downloads WHERE id = ?1",
             rusqlite::params![download_id.to_string()],
             |row| {
@@ -155,7 +166,9 @@ impl AppHubDownloadService {
                 ))
             },
         )?;
-        let id = id_str.parse().map_err(|_| AppError::InvalidInput("bad uuid".to_string()))?;
+        let id = id_str
+            .parse()
+            .map_err(|_| AppError::InvalidInput("bad uuid".to_string()))?;
         let status = parse_download_status(&status_str)?;
         Ok(AppHubDownload {
             id,
@@ -200,8 +213,22 @@ impl AppHubDownloadService {
         })?;
         let mut out = Vec::new();
         for r in rows {
-            let (id_str, app_id, release_id, asset_id, aria2_gid, url, file_path, status_str, downloaded_bytes, total_bytes, error_message) = r?;
-            let id = id_str.parse().map_err(|_| AppError::InvalidInput("bad uuid".to_string()))?;
+            let (
+                id_str,
+                app_id,
+                release_id,
+                asset_id,
+                aria2_gid,
+                url,
+                file_path,
+                status_str,
+                downloaded_bytes,
+                total_bytes,
+                error_message,
+            ) = r?;
+            let id = id_str
+                .parse()
+                .map_err(|_| AppError::InvalidInput("bad uuid".to_string()))?;
             let status = parse_download_status(&status_str)?;
             out.push(AppHubDownload {
                 id,
@@ -224,6 +251,7 @@ impl AppHubDownloadService {
     }
 
     /// 更新下载进度（由 Aria2 事件监听器调用）。
+    #[allow(dead_code)]
     pub fn update_progress(
         conn: &Connection,
         gid: &str,
@@ -241,11 +269,8 @@ impl AppHubDownloadService {
     }
 
     /// 标记下载完成。
-    pub fn mark_completed(
-        conn: &Connection,
-        gid: &str,
-        file_path: &str,
-    ) -> Result<(), AppError> {
+    #[allow(dead_code)]
+    pub fn mark_completed(conn: &Connection, gid: &str, file_path: &str) -> Result<(), AppError> {
         conn.execute(
             "UPDATE apphub_downloads SET status = 'completed', file_path = ?1, downloaded_bytes = total_bytes, updated_at = CURRENT_TIMESTAMP, completed_at = CURRENT_TIMESTAMP WHERE aria2_gid = ?2",
             rusqlite::params![file_path, gid],
@@ -254,11 +279,8 @@ impl AppHubDownloadService {
     }
 
     /// 标记下载失败。
-    pub fn mark_failed(
-        conn: &Connection,
-        gid: &str,
-        error_message: &str,
-    ) -> Result<(), AppError> {
+    #[allow(dead_code)]
+    pub fn mark_failed(conn: &Connection, gid: &str, error_message: &str) -> Result<(), AppError> {
         conn.execute(
             "UPDATE apphub_downloads SET status = 'failed', error_message = ?1, updated_at = CURRENT_TIMESTAMP WHERE aria2_gid = ?2",
             rusqlite::params![error_message, gid],
@@ -276,7 +298,9 @@ fn parse_download_status(s: &str) -> Result<DownloadStatus, AppError> {
         "completed" => Ok(DownloadStatus::Completed),
         "failed" => Ok(DownloadStatus::Failed),
         "cancelled" => Ok(DownloadStatus::Cancelled),
-        other => Err(AppError::InvalidInput(format!("unknown download status: {other}"))),
+        other => Err(AppError::InvalidInput(format!(
+            "unknown download status: {other}"
+        ))),
     }
 }
 
@@ -286,10 +310,15 @@ pub fn download_gid(conn: &Connection, download_id: Uuid) -> Result<Option<Strin
         "SELECT aria2_gid FROM apphub_downloads WHERE id = ?1",
         rusqlite::params![download_id.to_string()],
         |row| row.get::<_, Option<String>>(0),
-    ).map_err(|e| AppError::Database(e.to_string()))
+    )
+    .map_err(|e| AppError::Database(e.to_string()))
 }
 
-pub fn mark_status(conn: &Connection, download_id: Uuid, status: DownloadStatus) -> Result<(), AppError> {
+pub fn mark_status(
+    conn: &Connection,
+    download_id: Uuid,
+    status: DownloadStatus,
+) -> Result<(), AppError> {
     let status_str = match status {
         DownloadStatus::Pending => "pending",
         DownloadStatus::Downloading => "downloading",
@@ -307,11 +336,9 @@ pub fn mark_status(conn: &Connection, download_id: Uuid, status: DownloadStatus)
 }
 
 /// 启动时的 reconciliation：将数据库记录与 Aria2 任务状态协调。
-pub async fn reconcile(
-    conn: &Connection,
-    task_service: &TaskService,
-) -> Result<usize, AppError> {
-    let mut reconciled = 0;
+#[allow(dead_code)]
+pub async fn reconcile(conn: &Connection, task_service: &TaskService) -> Result<usize, AppError> {
+    let reconciled = 0;
     let _ = task_service;
     let mut stmt = conn.prepare(
         "SELECT id FROM apphub_downloads WHERE status = 'pending' AND aria2_gid IS NULL",
@@ -319,7 +346,9 @@ pub async fn reconcile(
     let pending = stmt.query_map([], |row| row.get::<_, String>(0))?;
     for id_str in pending {
         let _id_str = id_str?;
-        let _: Uuid = _id_str.parse().map_err(|_| AppError::InvalidInput("bad uuid".to_string()))?;
+        let _: Uuid = _id_str
+            .parse()
+            .map_err(|_| AppError::InvalidInput("bad uuid".to_string()))?;
     }
     Ok(reconciled)
 }
@@ -353,9 +382,19 @@ mod tests {
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 completed_at DATETIME
             )",
-        ).unwrap();
+        )
+        .unwrap();
 
-        let intent = AppHubDownloadService::insert_download_intent(&conn, 1, None, None, "https://example.com/app.exe", "app.exe", "/tmp/apphub").unwrap();
+        let intent = AppHubDownloadService::insert_download_intent(
+            &conn,
+            1,
+            None,
+            None,
+            "https://example.com/app.exe",
+            "app.exe",
+            "/tmp/apphub",
+        )
+        .unwrap();
         assert_eq!(intent.status, DownloadStatus::Pending);
         assert_eq!(intent.url, "https://example.com/app.exe");
         assert!(intent.aria2_gid.is_none());
@@ -387,8 +426,18 @@ mod tests {
                 updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                 completed_at DATETIME
             )",
-        ).unwrap();
-        let intent = AppHubDownloadService::insert_download_intent(&conn, 1, None, None, "https://example.com/app.exe", "app.exe", "/tmp/apphub").unwrap();
+        )
+        .unwrap();
+        let intent = AppHubDownloadService::insert_download_intent(
+            &conn,
+            1,
+            None,
+            None,
+            "https://example.com/app.exe",
+            "app.exe",
+            "/tmp/apphub",
+        )
+        .unwrap();
         AppHubDownloadService::associate_gid(&conn, intent.id, "gid-1").unwrap();
         assert!(AppHubDownloadService::associate_gid(&conn, intent.id, "gid-2").is_err());
     }

@@ -3,14 +3,14 @@
 //! AppImage 是单个可执行文件，无需解压。安装流程：将 AppImage 复制到
 //! 安装目录，设置执行权限，写入安装清单。卸载按清单删除，保留 user_data。
 use crate::error::AppError;
-use crate::services::apphub::installer::{
-    Installer, InstallPlan, InstallResult, UninstallResult,
-};
 use crate::services::apphub::installer::portable::{
     app_install_root, cleanup_staging, install_staging_entries, uninstall_install_dir,
     version_install_dir,
 };
-use crate::services::apphub::models::{AppHubAsset, PackageFormat, TargetArchitecture, TargetPlatform};
+use crate::services::apphub::installer::{InstallPlan, InstallResult, Installer, UninstallResult};
+use crate::services::apphub::models::{
+    AppHubAsset, PackageFormat, TargetArchitecture, TargetPlatform,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -60,7 +60,9 @@ impl Installer for LinuxAppImageInstaller {
         if is_fresh_install {
             fs::create_dir_all(install_dir).map_err(|e| AppError::Io(e.to_string()))?;
         } else {
-            if let Ok(manifest) = crate::services::apphub::installer::portable::read_manifest(install_dir) {
+            if let Ok(manifest) =
+                crate::services::apphub::installer::portable::read_manifest(install_dir)
+            {
                 for rel in &manifest.installed_files {
                     let target = install_dir.join(rel);
                     if target.is_dir() {
@@ -78,7 +80,8 @@ impl Installer for LinuxAppImageInstaller {
             .file_name()
             .ok_or_else(|| AppError::InvalidInput("source file has no name".to_string()))?;
         let dst = install_dir.join(file_name);
-        fs::copy(&plan.source_file, &dst).map_err(|e| AppError::Io(format!("copy appimage: {e}")))?;
+        fs::copy(&plan.source_file, &dst)
+            .map_err(|e| AppError::Io(format!("copy appimage: {e}")))?;
         #[cfg(target_os = "linux")]
         {
             use std::os::unix::fs::PermissionsExt;
@@ -108,7 +111,10 @@ impl Installer for LinuxAppImageInstaller {
         Ok(result)
     }
 
-    fn uninstall(&self, installation: &crate::services::apphub::models::AppHubInstalledApp) -> Result<UninstallResult, AppError> {
+    fn uninstall(
+        &self,
+        installation: &crate::services::apphub::models::AppHubInstalledApp,
+    ) -> Result<UninstallResult, AppError> {
         uninstall_install_dir(&PathBuf::from(&installation.install_path), true)
     }
 

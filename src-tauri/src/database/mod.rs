@@ -60,12 +60,11 @@ impl Database {
         transaction.prepare("SELECT gid, added_at, meta FROM download_history LIMIT 0")?;
         transaction.pragma_update(None, "user_version", SCHEMA_VERSION)?;
         transaction.commit()?;
-    // Back-compat: ensure the `url` column exists on apphub_downloads for databases
-    // created before the column was added (Schema 8 rollout).  Ignore the error if
-    // the column is already present.
-    let _ = conn.execute_batch(
-        "ALTER TABLE apphub_downloads ADD COLUMN url TEXT NOT NULL DEFAULT '';",
-    );
+        // Back-compat: ensure the `url` column exists on apphub_downloads for databases
+        // created before the column was added (Schema 8 rollout).  Ignore the error if
+        // the column is already present.
+        let _ = conn
+            .execute_batch("ALTER TABLE apphub_downloads ADD COLUMN url TEXT NOT NULL DEFAULT '';");
         Self::recover_file_renames(&mut conn)?;
         Ok(Self {
             conn: Mutex::new(Some(conn)),

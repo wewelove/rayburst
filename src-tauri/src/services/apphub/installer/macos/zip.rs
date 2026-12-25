@@ -3,14 +3,14 @@
 //! 流程与 Windows ZIP 一致，区别仅在于平台标识为 MacOS，架构按当前
 //! 运行系统探测（x86_64 / arm64）。
 use crate::error::AppError;
-use crate::services::apphub::installer::{
-    Installer, InstallPlan, InstallResult, UninstallResult,
-};
 use crate::services::apphub::installer::portable::{
     app_install_root, cleanup_staging, extract_zip_to_staging, install_staging_entries,
     uninstall_install_dir, version_install_dir,
 };
-use crate::services::apphub::models::{AppHubAsset, PackageFormat, TargetArchitecture, TargetPlatform};
+use crate::services::apphub::installer::{InstallPlan, InstallResult, Installer, UninstallResult};
+use crate::services::apphub::models::{
+    AppHubAsset, PackageFormat, TargetArchitecture, TargetPlatform,
+};
 use std::path::{Path, PathBuf};
 
 /// macOS ZIP 安装器（单例，无状态）。
@@ -65,7 +65,10 @@ impl Installer for MacOSZipInstaller {
         result
     }
 
-    fn uninstall(&self, installation: &crate::services::apphub::models::AppHubInstalledApp) -> Result<UninstallResult, AppError> {
+    fn uninstall(
+        &self,
+        installation: &crate::services::apphub::models::AppHubInstalledApp,
+    ) -> Result<UninstallResult, AppError> {
         uninstall_install_dir(&PathBuf::from(&installation.install_path), true)
     }
 

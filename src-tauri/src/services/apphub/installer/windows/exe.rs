@@ -7,9 +7,7 @@
 //! - 只有有可靠安装器元数据时才支持对应静默参数。
 //! - 必须向用户展示安装行为，不允许静默执行未知参数。
 use crate::error::AppError;
-use crate::services::apphub::installer::{
-    Installer, InstallPlan, InstallResult, UninstallResult,
-};
+use crate::services::apphub::installer::{InstallPlan, InstallResult, Installer, UninstallResult};
 use crate::services::apphub::models::{
     AppHubAsset, AppHubInstalledApp, PackageFormat, TargetArchitecture, TargetPlatform,
 };
@@ -61,9 +59,9 @@ impl Installer for WindowsExeInstaller {
         // 注意：EXE 安装的文件位置由安装器自行决定，无法预先知道。
         // 这里仅启动安装程序，安装完成后用户需手动确认。
         let mut cmd = Command::new(&plan.source_file);
-        let status = cmd.status().map_err(|e| {
-            AppError::Io(format!("failed to execute installer: {e}"))
-        })?;
+        let status = cmd
+            .status()
+            .map_err(|e| AppError::Io(format!("failed to execute installer: {e}")))?;
 
         if !status.success() {
             return Err(AppError::Io(format!(
@@ -101,10 +99,8 @@ impl Installer for WindowsExeInstaller {
             for entry in std::fs::read_dir(&install_dir).map_err(|e| AppError::Io(e.to_string()))? {
                 let entry = entry.map_err(|e| AppError::Io(e.to_string()))?;
                 let path = entry.path();
-                if path.is_dir() {
-                    if std::fs::remove_dir(&path).is_ok() {
-                        removed_dirs.push(path.to_path_buf());
-                    }
+                if path.is_dir() && std::fs::remove_dir(&path).is_ok() {
+                    removed_dirs.push(path.to_path_buf());
                 }
             }
             std::fs::remove_dir(&install_dir).map_err(|e| AppError::Io(e.to_string()))?;

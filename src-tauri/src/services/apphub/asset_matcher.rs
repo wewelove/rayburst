@@ -1,5 +1,6 @@
 use crate::services::apphub::models::{
-    AppHubAsset, AssetMatchResult, MatchConfidence, PackageFormat, TargetArchitecture, TargetPlatform,
+    AppHubAsset, AssetMatchResult, MatchConfidence, PackageFormat, TargetArchitecture,
+    TargetPlatform,
 };
 
 /// AssetMatcher：根据当前系统、架构、文件名与扩展名，从 Release 资产中
@@ -48,13 +49,18 @@ impl AssetMatcher {
         }
 
         // 按得分降序排序；得分相同保持原始顺序（稳定排序）。
-        scored.sort_by(|a, b| b.1.cmp(&a.1));
+        scored.sort_by_key(|a| std::cmp::Reverse(a.1));
 
         let recommended = scored.first().cloned();
         // 无匹配资产，或最高分为 0（不匹配），或最高分有并列，均需用户手动选择。
-        let recommended_score = recommended.as_ref().map(|(_, score, _)| *score).unwrap_or(0);
+        let recommended_score = recommended
+            .as_ref()
+            .map(|(_, score, _)| *score)
+            .unwrap_or(0);
         let has_tie = scored.len() > 1
-            && scored.get(1).map_or(false, |second| second.1 == scored[0].1 && scored[0].1 > 0);
+            && scored
+                .get(1)
+                .is_some_and(|second| second.1 == scored[0].1 && scored[0].1 > 0);
         let needs_manual_selection = recommended_score == 0 || has_tie;
         let recommended_asset = recommended.as_ref().map(|(asset, _, _)| asset.clone());
 
@@ -122,7 +128,9 @@ impl AssetMatcher {
         let total = platform_score + arch_score + format_score;
         let reason = format!(
             "platform={:?} arch={:?} format={:?}",
-            self.platform, self.architecture, infer_package_format(asset)
+            self.platform,
+            self.architecture,
+            infer_package_format(asset)
         );
         Some((total, reason))
     }
@@ -149,9 +157,7 @@ impl AssetMatcher {
         let matched = aliases.iter().any(|alias| name.contains(alias));
         if matched {
             30
-        } else if self.architecture == TargetArchitecture::Universal
-            || name.contains("universal")
-        {
+        } else if self.architecture == TargetArchitecture::Universal || name.contains("universal") {
             25
         } else {
             0
@@ -293,7 +299,10 @@ mod tests {
             asset("app-1.0.0-win-x64.exe"),
             asset("app-1.0.0-linux-x64.tar.gz"),
         ]);
-        assert_eq!(r.recommended.map(|a| a.name), Some("app-1.0.0-win-x64.exe".to_string()));
+        assert_eq!(
+            r.recommended.map(|a| a.name),
+            Some("app-1.0.0-win-x64.exe".to_string())
+        );
         assert_eq!(r.confidence, MatchConfidence::High);
         assert!(!r.needs_manual_selection);
     }
@@ -302,7 +311,10 @@ mod tests {
     fn linux_arm64_matches_appimage() {
         let m = AssetMatcher::for_target(TargetPlatform::Linux, TargetArchitecture::Arm64);
         let r = m.match_assets(&[asset("app-1.0.0-linux-arm64.AppImage")]);
-        assert_eq!(r.recommended.map(|a| a.name), Some("app-1.0.0-linux-arm64.AppImage".to_string()));
+        assert_eq!(
+            r.recommended.map(|a| a.name),
+            Some("app-1.0.0-linux-arm64.AppImage".to_string())
+        );
         assert_eq!(r.package_format, PackageFormat::AppImage);
     }
 
@@ -310,7 +322,10 @@ mod tests {
     fn macos_arm64_matches_dmg() {
         let m = AssetMatcher::for_target(TargetPlatform::MacOS, TargetArchitecture::Arm64);
         let r = m.match_assets(&[asset("app-1.0.0-mac-arm64.dmg")]);
-        assert_eq!(r.recommended.map(|a| a.name), Some("app-1.0.0-mac-arm64.dmg".to_string()));
+        assert_eq!(
+            r.recommended.map(|a| a.name),
+            Some("app-1.0.0-mac-arm64.dmg".to_string())
+        );
         assert_eq!(r.platform, TargetPlatform::MacOS);
     }
 
@@ -380,12 +395,21 @@ mod tests {
         assert_eq!(infer_package_format_name("foo.pkg"), PackageFormat::Pkg);
         assert_eq!(infer_package_format_name("foo.msi"), PackageFormat::Msi);
         assert_eq!(infer_package_format_name("foo.exe"), PackageFormat::Exe);
-        assert_eq!(infer_package_format_name("foo.AppImage"), PackageFormat::AppImage);
+        assert_eq!(
+            infer_package_format_name("foo.AppImage"),
+            PackageFormat::AppImage
+        );
         assert_eq!(infer_package_format_name("foo.deb"), PackageFormat::Deb);
         assert_eq!(infer_package_format_name("foo.rpm"), PackageFormat::Rpm);
-        assert_eq!(infer_package_format_name("foo.tar.gz"), PackageFormat::TarGz);
+        assert_eq!(
+            infer_package_format_name("foo.tar.gz"),
+            PackageFormat::TarGz
+        );
         assert_eq!(infer_package_format_name("foo.tgz"), PackageFormat::TarGz);
         assert_eq!(infer_package_format_name("foo.zip"), PackageFormat::Zip);
-        assert_eq!(infer_package_format_name("foo.unknown"), PackageFormat::Unknown);
+        assert_eq!(
+            infer_package_format_name("foo.unknown"),
+            PackageFormat::Unknown
+        );
     }
 }

@@ -18,7 +18,9 @@ pub const MAX_ENTRY_COUNT: usize = 10_000;
 /// - 规范化后必须位于 staging 根目录内
 pub fn validate_entry_rel_path(rel: &str) -> Result<PathBuf, AppError> {
     if rel.is_empty() {
-        return Err(AppError::InvalidInput("archive entry path is empty".to_string()));
+        return Err(AppError::InvalidInput(
+            "archive entry path is empty".to_string(),
+        ));
     }
 
     // 规范化：统一分隔符，去除前导 ./ 和尾部 /
@@ -26,7 +28,9 @@ pub fn validate_entry_rel_path(rel: &str) -> Result<PathBuf, AppError> {
     let trimmed = normalized.trim_start_matches("./");
 
     if trimmed.is_empty() {
-        return Err(AppError::InvalidInput(format!("invalid archive entry path: {rel}")));
+        return Err(AppError::InvalidInput(format!(
+            "invalid archive entry path: {rel}"
+        )));
     }
 
     // 绝对路径：以 / 或 \ 开头（Windows 盘符 c:\ 也被拒绝）

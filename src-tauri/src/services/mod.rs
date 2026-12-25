@@ -15,6 +15,7 @@
 //! 4. Stops old background services and spawns fresh ones
 
 pub mod add_window;
+pub mod apphub;
 pub mod aria2_events;
 pub mod bt_blocklist;
 pub mod clipboard_watch;
@@ -32,7 +33,6 @@ pub mod post_download;
 pub mod power;
 pub mod pump;
 pub mod speed;
-pub mod apphub;
 pub mod stat;
 
 use crate::engine::{non_hot_reloadable_keys, supported_engine_keys};

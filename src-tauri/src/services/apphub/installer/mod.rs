@@ -96,7 +96,9 @@ pub struct InstallerRegistry {
 
 impl InstallerRegistry {
     pub fn new() -> Self {
-        Self { installers: Vec::new() }
+        Self {
+            installers: Vec::new(),
+        }
     }
 
     pub fn register<I: Installer + 'static>(&mut self, installer: I) {
@@ -111,7 +113,7 @@ impl InstallerRegistry {
         self.installers
             .iter()
             .find(|i| i.supported_formats().contains(&format))
-            .map(|i| i.as_ref())
+            .map(std::convert::AsRef::as_ref)
     }
 }
 
@@ -141,11 +143,9 @@ impl Default for InstallerRegistry {
 pub mod path_safety;
 pub mod portable;
 
-#[cfg(target_os = "windows")]
-pub mod windows;
-#[cfg(target_os = "macos")]
-pub mod macos;
-#[cfg(target_os = "macos")]
-pub mod pkg;
 #[cfg(target_os = "linux")]
 pub mod linux;
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "windows")]
+pub mod windows;
