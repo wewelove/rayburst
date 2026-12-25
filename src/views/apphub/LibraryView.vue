@@ -48,6 +48,10 @@ watch(
 
 const handleRemove = async (item: LibraryItem) => {
   if (!window.confirm(t('apphub.remove-confirm', { name: item.app.name }))) return
+  if (!item.app.id) {
+    message.error(t('apphub.remove-failed', { error: 'invalid app id' }))
+    return
+  }
   try {
     await store.removeFromLibrary(item.app.id)
     message.success(t('apphub.remove'))

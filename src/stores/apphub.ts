@@ -178,6 +178,9 @@ export const useAppHubStore = defineStore('apphub', () => {
   }
 
   async function removeFromLibrary(appId: number) {
+    if (!appId) {
+      throw new Error('invalid app id')
+    }
     await removeAppApi(appId)
     library.value = library.value.filter((item) => item.app.id !== appId)
   }
