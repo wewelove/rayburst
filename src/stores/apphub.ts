@@ -21,6 +21,8 @@ import {
   pauseDownload as pauseDownloadApi,
   resumeDownload as resumeDownloadApi,
   getDownloads as getDownloadsApi,
+  installApp as installAppApi,
+  uninstallApp as uninstallAppApi,
   checkUpdates as checkUpdatesApi,
   updateApp as updateAppApi,
 } from '@/api/apphub'
@@ -39,6 +41,10 @@ import type {
   UpdateAppInput,
   UpdateAppOutput,
   LibraryStatus,
+  StartInstallInput,
+  InstallResultOutput,
+  UninstallInput,
+  UninstallResultOutput,
   CheckUpdateInput,
   CheckUpdateOutput,
 } from '@shared/apphub/types'
@@ -277,6 +283,14 @@ export const useAppHubStore = defineStore('apphub', () => {
   }
 
   // Asset matching
+  async function installApp(input: StartInstallInput): Promise<InstallResultOutput> {
+    return await installAppApi(input)
+  }
+
+  async function uninstallApp(input: UninstallInput): Promise<UninstallResultOutput> {
+    return await uninstallAppApi(input)
+  }
+
   async function matchReleaseAssets(input: {
     platform?: string | null
     architecture?: string | null
@@ -291,6 +305,8 @@ export const useAppHubStore = defineStore('apphub', () => {
       matchLoading.value = false
     }
   }
+
+  // Operations
 
   // Check updates
   async function checkUpdates(input: CheckUpdateInput): Promise<CheckUpdateOutput> {
@@ -373,6 +389,8 @@ export const useAppHubStore = defineStore('apphub', () => {
     matchReleaseAssets,
     checkUpdates,
     updateApp,
+    installApp,
+    uninstallApp,
     setOperation,
     clearOperation,
     // Derived
