@@ -1128,6 +1128,16 @@
     "unknown-date": "Ngày không xác định",
     "select-asset": "Chọn tài sản",
     "remove-failed": "Xóa thất bại: {error}",
-    "add-to-library-failed": "Thêm vào thư viện thất bại: {error}"
+    "add-to-library-failed": "Thêm vào thư viện thất bại: {error}",
+    "filter-license": "Giấy phép",
+    "license-all": "Tất cả giấy phép",
+    "filter-language": "Ngôn ngữ",
+    "language-all": "Tất cả ngôn ngữ",
+    "sort-by": "Sắp xếp theo",
+    "sort-best-match": "Khớp nhất",
+    "sort-stars": "Sao",
+    "sort-forks": "Nhánh",
+    "sort-updated": "Cập nhật",
+    "input-keyword": "Vui lòng nhập từ khóa"
   }
 }

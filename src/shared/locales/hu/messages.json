@@ -1128,6 +1128,16 @@
     "unknown-date": "Ismeretlen dátum",
     "select-asset": "Eszköz kiválasztása",
     "remove-failed": "Eltávolítás sikertelen: {error}",
-    "add-to-library-failed": "Könyvtárhoz adás sikertelen: {error}"
+    "add-to-library-failed": "Könyvtárhoz adás sikertelen: {error}",
+    "filter-license": "Licenc",
+    "license-all": "Minden licenc",
+    "filter-language": "Nyelv",
+    "language-all": "Minden nyelv",
+    "sort-by": "Rendezés",
+    "sort-best-match": "Legjobb egyezés",
+    "sort-stars": "Csillagok",
+    "sort-forks": "Elágazások",
+    "sort-updated": "Frissítés",
+    "input-keyword": "Kulcsszó megadása"
   }
 }

@@ -61,6 +61,9 @@ export const useAppHubStore = defineStore('apphub', () => {
   const searchNotModified = ref(false)
   const searchLoading = ref(false)
   const searchError = ref<string | null>(null)
+  const searchLicense = ref<string>('')
+  const searchLanguage = ref<string>('')
+  const searchSort = ref<string>('best-match')
 
   // Library
   const library = ref<LibraryItem[]>([])
@@ -91,6 +94,12 @@ export const useAppHubStore = defineStore('apphub', () => {
 
   // Search
   async function search(input: SearchRepositoriesInput) {
+    if (!input.query.trim()) {
+      searchError.value = '请输入关键字'
+      searchResults.value = []
+      searchTotal.value = 0
+      return
+    }
     searchLoading.value = true
     searchError.value = null
     try {
@@ -115,6 +124,16 @@ export const useAppHubStore = defineStore('apphub', () => {
 
   function setSearchPage(page: number) {
     searchPage.value = page
+  }
+
+  function setSearchFilters(input: {
+    license?: string
+    language?: string
+    sort?: string
+  }) {
+    if (input.license !== undefined) searchLicense.value = input.license
+    if (input.language !== undefined) searchLanguage.value = input.language
+    if (input.sort !== undefined) searchSort.value = input.sort
   }
 
   function clearSearch() {
@@ -163,7 +182,7 @@ export const useAppHubStore = defineStore('apphub', () => {
       name: input.name,
       description: input.description ?? null,
       homepage: input.homepage ?? null,
-      license: input.license ?? null,
+      license: input.license ?? undefined,
       default_branch: input.defaultBranch ?? null,
       stars: input.stars ?? null,
       forks: input.forks ?? null,
@@ -355,6 +374,9 @@ export const useAppHubStore = defineStore('apphub', () => {
     searchNotModified,
     searchLoading,
     searchError,
+    searchLicense,
+    searchLanguage,
+    searchSort,
     // Library
     library,
     libraryFilter,
@@ -380,6 +402,7 @@ export const useAppHubStore = defineStore('apphub', () => {
     // Actions
     search,
     setSearchPage,
+    setSearchFilters,
     clearSearch,
     loadLibrary,
     addToLibrary,

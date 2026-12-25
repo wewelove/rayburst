@@ -1128,6 +1128,16 @@
     "unknown-date": "未知日期",
     "select-asset": "選擇資源",
     "remove-failed": "移除失敗: {error}",
-    "add-to-library-failed": "添加到資料庫失敗: {error}"
+    "add-to-library-failed": "添加到資料庫失敗: {error}",
+    "filter-license": "許可證",
+    "license-all": "全部協議",
+    "filter-language": "開發語言",
+    "language-all": "全部語言",
+    "sort-by": "排序方式",
+    "sort-best-match": "最多匹配",
+    "sort-stars": "按星標",
+    "sort-forks": "按分叉",
+    "sort-updated": "按更新時間",
+    "input-keyword": "請輸入關鍵字"
   }
 }

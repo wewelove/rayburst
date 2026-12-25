@@ -1128,6 +1128,16 @@
     "unknown-date": "Bilinmeyen tarih",
     "select-asset": "Varlık seç",
     "remove-failed": "Kaldırma başarısız: {error}",
-    "add-to-library-failed": "Kütüphaneye ekleme başarısız: {error}"
+    "add-to-library-failed": "Kütüphaneye ekleme başarısız: {error}",
+    "filter-license": "Lisans",
+    "license-all": "Tüm lisanslar",
+    "filter-language": "Dil",
+    "language-all": "Tüm diller",
+    "sort-by": "Sıralama",
+    "sort-best-match": "En iyi eşleşme",
+    "sort-stars": "Yıldız",
+    "sort-forks": "Forklar",
+    "sort-updated": "Güncelleme",
+    "input-keyword": "Anahtar kelime girin"
   }
 }

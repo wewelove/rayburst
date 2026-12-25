@@ -1128,6 +1128,16 @@
     "unknown-date": "Nieznana data",
     "select-asset": "Wybierz zasób",
     "remove-failed": "Błąd usuwania: {error}",
-    "add-to-library-failed": "Błąd dodawania do biblioteki: {error}"
+    "add-to-library-failed": "Błąd dodawania do biblioteki: {error}",
+    "filter-license": "Licencja",
+    "license-all": "Wszystkie licencje",
+    "filter-language": "Język",
+    "language-all": "Wszystkie języki",
+    "sort-by": "Sortuj według",
+    "sort-best-match": "Najlepsze dopasowanie",
+    "sort-stars": "Gwiazdki",
+    "sort-forks": "Forki",
+    "sort-updated": "Aktualizacja",
+    "input-keyword": "Wpisz słowo kluczowe"
   }
 }

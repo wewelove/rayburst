@@ -1128,6 +1128,16 @@
     "unknown-date": "未知日期",
     "select-asset": "选择资源",
     "remove-failed": "移除失败: {error}",
-    "add-to-library-failed": "添加到资料库失败: {error}"
+    "add-to-library-failed": "添加到资料库失败: {error}",
+    "filter-license": "许可证",
+    "license-all": "全部协议",
+    "filter-language": "开发语言",
+    "language-all": "全部语言",
+    "sort-by": "排序方式",
+    "sort-best-match": "最多匹配",
+    "sort-stars": "按星标",
+    "sort-forks": "按分叉",
+    "sort-updated": "按更新时间",
+    "input-keyword": "请输入关键字"
   }
 }

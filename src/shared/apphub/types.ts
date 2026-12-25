@@ -199,6 +199,8 @@ export interface SearchRepositoriesInput {
   per_page?: number
   sort?: string
   order?: string
+  license?: string
+  language?: string
   etag?: string | null
 }
 
@@ -242,7 +244,7 @@ export interface AddAppInput {
   name: string
   description?: string | null
   homepage?: string | null
-  license?: string | null
+  license?: string
   default_branch?: string | null
   stars?: number | null
   forks?: number | null

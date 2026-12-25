@@ -1128,6 +1128,16 @@
     "unknown-date": "تاريخ غير معروف",
     "select-asset": "تحديد أصل",
     "remove-failed": "فشل الإزالة: {error}",
-    "add-to-library-failed": "فشل الإضافة إلى المكتبة: {error}"
+    "add-to-library-failed": "فشل الإضافة إلى المكتبة: {error}",
+    "filter-license": "ترخيص",
+    "license-all": "جميع التراخيص",
+    "filter-language": "اللغة",
+    "language-all": "모든 언어",
+    "sort-by": "ترتيب حسب",
+    "sort-best-match": "أفضل تطابق",
+    "sort-stars": "نجوم",
+    "sort-forks": "شوكات",
+    "sort-updated": "تحديث",
+    "input-keyword": "يرجى إدخال كلمة رئيسية"
   }
 }

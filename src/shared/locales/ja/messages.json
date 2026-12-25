@@ -1128,6 +1128,16 @@
     "unknown-date": "不明な日付",
     "select-asset": "アセットを選択",
     "remove-failed": "削除に失敗: {error}",
-    "add-to-library-failed": "ライブラリへの追加に失敗: {error}"
+    "add-to-library-failed": "ライブラリへの追加に失敗: {error}",
+    "filter-license": "ライセンス",
+    "license-all": "すべてのライセンス",
+    "filter-language": "開発言語",
+    "language-all": "すべての言語",
+    "sort-by": "並び替え",
+    "sort-best-match": "最も一致",
+    "sort-stars": "スター順",
+    "sort-forks": "フォーク順",
+    "sort-updated": "更新順",
+    "input-keyword": "キーワードを入力してください"
   }
 }

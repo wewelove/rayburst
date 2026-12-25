@@ -1128,6 +1128,16 @@
     "unknown-date": "Onbekende datum",
     "select-asset": "Asset selecteren",
     "remove-failed": "Verwijderen mislukt: {error}",
-    "add-to-library-failed": "Toevoegen aan bibliotheek mislukt: {error}"
+    "add-to-library-failed": "Toevoegen aan bibliotheek mislukt: {error}",
+    "filter-license": "Licentie",
+    "license-all": "Alle licenties",
+    "filter-language": "Taal",
+    "language-all": "Alle talen",
+    "sort-by": "Sorteren op",
+    "sort-best-match": "Beste overeenkomst",
+    "sort-stars": "Sterren",
+    "sort-forks": "Forks",
+    "sort-updated": "Bijwerking",
+    "input-keyword": "Voer een trefwoord in"
   }
 }

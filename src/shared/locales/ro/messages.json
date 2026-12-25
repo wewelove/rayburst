@@ -1128,6 +1128,16 @@
     "unknown-date": "Dată necunoscută",
     "select-asset": "Selectează resursa",
     "remove-failed": "Eșec la eliminare: {error}",
-    "add-to-library-failed": "Eșec la adăugare în bibliotecă: {error}"
+    "add-to-library-failed": "Eșec la adăugare în bibliotecă: {error}",
+    "filter-license": "Licență",
+    "license-all": "Toate licențele",
+    "filter-language": "Limba",
+    "language-all": "Toate limbile",
+    "sort-by": "Sortează după",
+    "sort-best-match": "Cel mai bun potrivire",
+    "sort-stars": "Stele",
+    "sort-forks": "Fork-uri",
+    "sort-updated": "Actualizare",
+    "input-keyword": "Introduceți un cuvânt cheie"
   }
 }

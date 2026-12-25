@@ -103,6 +103,9 @@ const pageTitle = computed(() =>
           ? t('apphub.download-center')
           : t('navigation.settings'),
 )
+const isAppHubPage = computed(() =>
+  ['apphub-library', 'apphub-discover', 'apphub-downloads'].includes(String(route.name ?? '')),
+)
 const showAbout = ref(false)
 const showExtensions = ref(false)
 function openAbout() {
@@ -863,7 +866,21 @@ onUnmounted(() => {
     />
     <footer class="content-footer">
       <Transition name="fade" mode="out-in" appear>
-        <div v-if="!isTaskPage" id="preference-actions" key="preferences" :inert="isTaskPage">
+        <div v-if="isTaskPage" key="tasks" class="task-pagination-control" :inert="!isTaskPage">
+          <NPagination
+            :page="taskPaginationPage"
+            :page-size="taskPaginationPageSize"
+            :page-count="taskPaginationPageCount"
+            :page-sizes="taskPaginationPageSizes"
+            size="small"
+            :page-slot="compactNavigation ? 3 : 5"
+            :simple="compactNavigation"
+            :show-size-picker="!compactNavigation"
+            @update:page="taskStore.setCurrentTaskPage"
+            @update:page-size="taskStore.setTaskPageSize"
+          />
+        </div>
+        <div v-else-if="!isAppHubPage" id="preference-actions" key="preferences" :inert="isTaskPage">
           <PreferenceActionBar
             :is-dirty="activePreferenceActions?.isDirty ?? false"
             :is-valid="activePreferenceActions?.isValid ?? false"

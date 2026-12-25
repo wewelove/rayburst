@@ -307,6 +307,8 @@ pub struct SearchRepositoriesParams {
     pub per_page: u32,
     pub sort: Option<String>,
     pub order: Option<String>,
+    pub license: Option<String>,
+    pub language: Option<String>,
 }
 
 /// GitHub API 搜索仓库的响应。

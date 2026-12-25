@@ -1128,6 +1128,16 @@
     "unknown-date": "วันที่ไม่ทราบ",
     "select-asset": "เลือกทรัพยากร",
     "remove-failed": "ลบไม่สำเร็จ: {error}",
-    "add-to-library-failed": "เพิ่มไปยังไลบรารีไม่สำเร็จ: {error}"
+    "add-to-library-failed": "เพิ่มไปยังไลบรารีไม่สำเร็จ: {error}",
+    "filter-license": "ใบอนุญาต",
+    "license-all": "ใบอนุญาตทั้งหมด",
+    "filter-language": "ภาษา",
+    "language-all": "ทุกภาษา",
+    "sort-by": "เรียงตาม",
+    "sort-best-match": "ตรงกันมากที่สุด",
+    "sort-stars": "ดาว",
+    "sort-forks": "ฟอร์ก",
+    "sort-updated": "อัปเดต",
+    "input-keyword": "กรุณาป้อนคำสำคัญ"
   }
 }

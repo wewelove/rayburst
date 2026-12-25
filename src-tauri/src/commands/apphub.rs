@@ -26,6 +26,8 @@ pub struct SearchRepositoriesInput {
     pub per_page: Option<u32>,
     pub sort: Option<String>,
     pub order: Option<String>,
+    pub license: Option<String>,
+    pub language: Option<String>,
     /// 可选 ETag，用于条件请求；前端持久化后下次回传。
     pub etag: Option<String>,
 }
@@ -62,6 +64,8 @@ pub async fn apphub_search_repositories(
         per_page,
         sort: input.sort,
         order: input.order,
+        license: input.license,
+        language: input.language,
     };
     let (resp, etag, not_modified) = client.search_repositories(&params).await?;
 

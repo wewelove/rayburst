@@ -1128,6 +1128,16 @@
     "unknown-date": "Tanggal tidak diketahui",
     "select-asset": "Pilih aset",
     "remove-failed": "Gagal menghapus: {error}",
-    "add-to-library-failed": "Gagal menambahkan ke perpustakaan: {error}"
+    "add-to-library-failed": "Gagal menambahkan ke perpustakaan: {error}",
+    "filter-license": "Lisensi",
+    "license-all": "Semua lisensi",
+    "filter-language": "Bahasa",
+    "language-all": "Semua bahasa",
+    "sort-by": "Urutkan berdasarkan",
+    "sort-best-match": "Pencocokan terbaik",
+    "sort-stars": "Bintang",
+    "sort-forks": "Fork",
+    "sort-updated": "Pembaruan",
+    "input-keyword": "Masukkan kata kunci"
   }
 }

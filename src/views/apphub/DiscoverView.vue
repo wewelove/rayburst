@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppHubStore } from '@/stores/apphub'
 import { useRouter } from 'vue-router'
-import { NInput, NButton, NSpace, NCard, NTag, NPagination, NEmpty, NIcon } from 'naive-ui'
+import { NInput, NButton, NSelect, NCard, NTag, NEmpty, NIcon } from 'naive-ui'
 import { SearchOutline } from '@vicons/ionicons5'
 import type { AppHubApp } from '@shared/apphub/types'
 
@@ -16,14 +16,16 @@ const query = ref('')
 const searching = ref(false)
 
 const handleSearch = async () => {
-  if (!query.value.trim()) return
   searching.value = true
   try {
     await store.search({
       query: query.value.trim(),
-      page: store.searchPage,
+      page: 1,
       per_page: store.searchPerPage,
       etag: store.searchEtag,
+      license: store.searchLicense,
+      language: store.searchLanguage,
+      sort: store.searchSort,
     })
   } finally {
     searching.value = false
@@ -34,14 +36,16 @@ const onSearchEnter = (e: KeyboardEvent) => {
   if (e.key === 'Enter') void handleSearch()
 }
 
-const onPageChange = (page: number) => {
-  store.setSearchPage(page)
-  void handleSearch()
+const setLicense = (val: unknown) => {
+  store.searchLicense = val as string
 }
 
-const onPageSizeChange = (size: number) => {
-  store.searchPerPage = size
-  void handleSearch()
+const setLanguage = (val: unknown) => {
+  store.searchLanguage = val as string
+}
+
+const setSort = (val: unknown) => {
+  store.searchSort = val as string
 }
 
 const addApp = async (app: AppHubApp) => {
@@ -70,7 +74,7 @@ watch(
 <template>
   <div class="apphub-discover">
     <div class="discover-header">
-      <NSpace class="search-row">
+      <div class="search-bar">
         <NInput
           v-model:value="query"
           :placeholder="t('apphub.search-placeholder')"
@@ -80,13 +84,73 @@ watch(
           class="search-input"
           @enter="onSearchEnter"
         />
+        <NSelect
+          :value="store.searchLicense"
+          :placeholder="t('apphub.license-all')"
+          :label="t('apphub.filter-license')"
+          :disabled="searching"
+          :options="[
+            { label: t('apphub.license-all'), value: '' },
+            { label: 'MIT', value: 'MIT' },
+            { label: 'Apache-2.0', value: 'Apache-2.0' },
+            { label: 'GPL-3.0', value: 'GPL-3.0' },
+            { label: 'GPL-2.0', value: 'GPL-2.0' },
+            { label: 'BSD-3-Clause', value: 'BSD-3-Clause' },
+            { label: 'ISC', value: 'ISC' },
+            { label: 'Unlicense', value: 'Unlicense' },
+            { label: 'Other', value: 'other' },
+          ]"
+          filterable
+          class="search-filter"
+          @update:value="setLicense"
+        />
+        <NSelect
+          :value="store.searchLanguage"
+          :placeholder="t('apphub.language-all')"
+          :label="t('apphub.filter-language')"
+          :disabled="searching"
+          :options="[
+            { label: t('apphub.language-all'), value: '' },
+            { label: 'JavaScript', value: 'JavaScript' },
+            { label: 'TypeScript', value: 'TypeScript' },
+            { label: 'Python', value: 'Python' },
+            { label: 'Go', value: 'Go' },
+            { label: 'Rust', value: 'Rust' },
+            { label: 'Java', value: 'Java' },
+            { label: 'C++', value: 'C++' },
+            { label: 'C#', value: 'C#' },
+            { label: 'PHP', value: 'PHP' },
+            { label: 'Ruby', value: 'Ruby' },
+            { label: 'Other', value: 'other' },
+          ]"
+          filterable
+          class="search-filter"
+          @update:value="setLanguage"
+        />
+        <NSelect
+          :value="store.searchSort"
+          :placeholder="t('apphub.sort-stars')"
+          :label="t('apphub.sort-by')"
+          :disabled="searching"
+          :options="[
+            { label: t('apphub.sort-best-match'), value: 'best-match' },
+            { label: t('apphub.sort-stars'), value: 'stars' },
+            { label: t('apphub.sort-forks'), value: 'forks' },
+            { label: t('apphub.sort-updated'), value: 'updated' },
+          ]"
+          class="search-filter"
+          @update:value="setSort"
+        />
         <NButton type="primary" :disabled="!query.trim() || searching" @click="handleSearch">
           <template #icon>
             <NIcon :size="16"><SearchOutline /></NIcon>
           </template>
           {{ t('apphub.search') }}
         </NButton>
-      </NSpace>
+      </div>
+      <div v-if="!query.trim() && !store.searchLoading" class="search-hint">
+        {{ t('apphub.input-keyword') }}
+      </div>
     </div>
 
     <div class="discover-body">
@@ -128,21 +192,6 @@ watch(
           </div>
         </NCard>
       </div>
-
-      <div v-if="store.searchResults.length > 0" class="discover-pagination">
-        <NPagination
-          :page="store.searchPage"
-          :page-size="store.searchPerPage"
-          :page-count="store.searchPageCount"
-          :show-size-picker="true"
-          :page-sizes="[10, 20, 50]"
-          @update:page="onPageChange"
-          @update:page-size="onPageSizeChange"
-        />
-        <div class="pagination-info">
-          {{ t('apphub.total-results', { count: store.searchTotal }) }}
-        </div>
-      </div>
     </div>
   </div>
 </template>
@@ -160,13 +209,25 @@ watch(
   gap: 10px;
   border-bottom: 1px solid var(--m3-outline-variant);
 }
-.search-row {
+.search-bar {
   width: 100%;
+  display: flex;
+  gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
 .search-input {
   flex: 1;
   min-width: 0;
+}
+.search-filter {
+  width: 150px;
+  min-width: 120px;
+}
+.search-hint {
+  padding: 0 16px;
+  font-size: var(--font-size-sm);
+  color: var(--m3-on-surface-variant);
 }
 .discover-body {
   flex: 1;
@@ -247,16 +308,5 @@ watch(
   display: flex;
   gap: 8px;
   margin-top: auto;
-}
-.discover-pagination {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 16px 16px;
-  font-size: var(--font-size-sm);
-  color: var(--m3-on-surface-variant);
-}
-.pagination-info {
-  white-space: nowrap;
 }
 </style>

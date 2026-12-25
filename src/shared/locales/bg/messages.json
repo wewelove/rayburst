@@ -1128,6 +1128,16 @@
     "unknown-date": "Неизвестна дата",
     "select-asset": "Избиране на ресурс",
     "remove-failed": "Грешка при премахване: {error}",
-    "add-to-library-failed": "Грешка при добавяне в библиотеката: {error}"
+    "add-to-library-failed": "Грешка при добавяне в библиотеката: {error}",
+    "filter-license": "Лиценз",
+    "license-all": "Всички лицензи",
+    "filter-language": "Език",
+    "language-all": "Всички езици",
+    "sort-by": "Сортиране",
+    "sort-best-match": "Най-добро съвпадение",
+    "sort-stars": "Звезди",
+    "sort-forks": "Форкове",
+    "sort-updated": "Актуализация",
+    "input-keyword": "Въведете ключова дума"
   }
 }

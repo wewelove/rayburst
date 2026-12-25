@@ -1128,6 +1128,16 @@
     "unknown-date": "Невідома дата",
     "select-asset": "Обрати ресурс",
     "remove-failed": "Помилка видалення: {error}",
-    "add-to-library-failed": "Помилка додавання до бібліотеки: {error}"
+    "add-to-library-failed": "Помилка додавання до бібліотеки: {error}",
+    "filter-license": "Ліцензія",
+    "license-all": "Всі ліцензії",
+    "filter-language": "Мова",
+    "language-all": "Всі мови",
+    "sort-by": "Сортування",
+    "sort-best-match": "Найкраще співпадіння",
+    "sort-stars": "Зірки",
+    "sort-forks": "Форки",
+    "sort-updated": "Оновлення",
+    "input-keyword": "Введіть ключове слово"
   }
 }

@@ -224,8 +224,19 @@ impl GitHubClient {
         &mut self,
         params: &SearchRepositoriesParams,
     ) -> Result<(SearchRepositoriesResponse, Option<String>, bool), AppError> {
+        let mut q = params.query.clone();
+        if let Some(license) = &params.license {
+            if !license.is_empty() {
+                q.push_str(&format!(" license:{}", license));
+            }
+        }
+        if let Some(language) = &params.language {
+            if !language.is_empty() {
+                q.push_str(&format!(" language:{}", language));
+            }
+        }
         let mut query = vec![
-            ("q", params.query.clone()),
+            ("q", q),
             ("page", params.page.to_string()),
             ("per_page", params.per_page.to_string()),
         ];

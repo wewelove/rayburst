@@ -1128,6 +1128,16 @@
     "unknown-date": "Unbekanntes Datum",
     "select-asset": "Asset auswählen",
     "remove-failed": "Entfernen fehlgeschlagen: {error}",
-    "add-to-library-failed": "Hinzufügen zur Bibliothek fehlgeschlagen: {error}"
+    "add-to-library-failed": "Hinzufügen zur Bibliothek fehlgeschlagen: {error}",
+    "filter-license": "Lizenz",
+    "license-all": "Alle Lizenzen",
+    "filter-language": "Sprache",
+    "language-all": "Alle Sprachen",
+    "sort-by": "Sortieren nach",
+    "sort-best-match": "Beste Übereinstimmung",
+    "sort-stars": "Sterne",
+    "sort-forks": "Forks",
+    "sort-updated": "Aktualisierung",
+    "input-keyword": "Bitte geben Sie ein Stichwort ein"
   }
 }

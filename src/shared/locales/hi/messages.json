@@ -1128,6 +1128,16 @@
     "unknown-date": "अज्ञात तिथि",
     "select-asset": "एसेट चुनें",
     "remove-failed": "हटाने में विफल: {error}",
-    "add-to-library-failed": "लाइब्रेरी में जोड़ने में विफल: {error}"
+    "add-to-library-failed": "लाइब्रेरी में जोड़ने में विफल: {error}",
+    "filter-license": "लाइसेंस",
+    "license-all": "सभी लाइसेंस",
+    "filter-language": "भाषा",
+    "language-all": "सभी भाषाएं",
+    "sort-by": "क्रम",
+    "sort-best-match": "सर्वोत्तम मिलान",
+    "sort-stars": "स्टार",
+    "sort-forks": "फोर्क",
+    "sort-updated": "अद्यतन",
+    "input-keyword": "कीवर्ड दर्ज करें"
   }
 }

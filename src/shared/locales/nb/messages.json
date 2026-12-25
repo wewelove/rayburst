@@ -1128,6 +1128,16 @@
     "unknown-date": "Ukjent dato",
     "select-asset": "Velg ressurs",
     "remove-failed": "Fjerning mislyktes: {error}",
-    "add-to-library-failed": "Legg til i bibliotek mislyktes: {error}"
+    "add-to-library-failed": "Legg til i bibliotek mislyktes: {error}",
+    "filter-license": "Lisens",
+    "license-all": "All lisenser",
+    "filter-language": "Språk",
+    "language-all": "Alle språk",
+    "sort-by": "Sorter etter",
+    "sort-best-match": "Best samsvar",
+    "sort-stars": "Stjerner",
+    "sort-forks": "Forks",
+    "sort-updated": "Oppdatering",
+    "input-keyword": "Skriv inn et nøkkelord"
   }
 }

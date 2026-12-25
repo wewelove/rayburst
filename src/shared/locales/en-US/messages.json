@@ -1128,6 +1128,16 @@
     "unknown-date": "Unknown date",
     "select-asset": "Select asset",
     "remove-failed": "Failed to remove: {error}",
-    "add-to-library-failed": "Failed to add to library: {error}"
+    "add-to-library-failed": "Failed to add to library: {error}",
+    "filter-license": "License",
+    "license-all": "All licenses",
+    "filter-language": "Language",
+    "language-all": "All languages",
+    "sort-by": "Sort by",
+    "sort-best-match": "Best match",
+    "sort-stars": "Stars",
+    "sort-forks": "Forks",
+    "sort-updated": "Updated",
+    "input-keyword": "Please enter a keyword"
   }
 }

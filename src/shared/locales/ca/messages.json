@@ -1128,6 +1128,16 @@
     "unknown-date": "Data desconeguda",
     "select-asset": "Seleccionar recurs",
     "remove-failed": "Error al eliminar: {error}",
-    "add-to-library-failed": "Error al afegir a la biblioteca: {error}"
+    "add-to-library-failed": "Error al afegir a la biblioteca: {error}",
+    "filter-license": "Llicència",
+    "license-all": "Totes les llicències",
+    "filter-language": "Idioma",
+    "language-all": "Tots els idiomes",
+    "sort-by": "Ordenar per",
+    "sort-best-match": "Millor correspondència",
+    "sort-stars": "Estrelles",
+    "sort-forks": "Branques",
+    "sort-updated": "Actualització",
+    "input-keyword": "Introdueix una paraula clau"
   }
 }

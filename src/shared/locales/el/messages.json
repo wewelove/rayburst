@@ -1128,6 +1128,16 @@
     "unknown-date": "Αγνóstη ημερομηνία",
     "select-asset": "Επιλογή πόρου",
     "remove-failed": "Αποτυχία κατάργησης: {error}",
-    "add-to-library-failed": "Αποτυχία προσθήκης στη βιβλιοθήκη: {error}"
+    "add-to-library-failed": "Αποτυχία προσθήκης στη βιβλιοθήκη: {error}",
+    "filter-license": "Άδεια",
+    "license-all": "Όλες οι άδειες",
+    "filter-language": "Γλώσσα",
+    "language-all": "Όλες οι γλώσσες",
+    "sort-by": "Ταξινόμηση",
+    "sort-best-match": "Καλύτερη αντίứngιση",
+    "sort-stars": "Αστέρια",
+    "sort-forks": "Forks",
+    "sort-updated": "Ενημέρωση",
+    "input-keyword": "Παρα entering"
   }
 }

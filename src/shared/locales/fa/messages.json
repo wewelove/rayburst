@@ -1128,6 +1128,16 @@
     "unknown-date": "تاریخ ناشناخته",
     "select-asset": "انتخاب موجودیت",
     "remove-failed": "حذف ناموفق: {error}",
-    "add-to-library-failed": "افزودن به کتابخانه ناموفق: {error}"
+    "add-to-library-failed": "افزودن به کتابخانه ناموفق: {error}",
+    "filter-license": "مجوز",
+    "license-all": "تمام مجوزها",
+    "filter-language": "زبان",
+    "language-all": "تمام زبان‌ها",
+    "sort-by": "مرتب‌سازی",
+    "sort-best-match": "بهترین تطابق",
+    "sort-stars": "ستاره",
+    "sort-forks": "شعبه‌ها",
+    "sort-updated": "به‌روزرسانی",
+    "input-keyword": "لطفا کلمه کلیدی وارد کنید"
   }
 }
