@@ -1138,6 +1138,9 @@
     "sort-stars": "Зірки",
     "sort-forks": "Форки",
     "sort-updated": "Оновлення",
-    "input-keyword": "Введіть ключове слово"
+    "input-keyword": "Введіть ключове слово",
+    "update-all": "Оновити все",
+    "update-all-complete": "Перевірено {checked} додатків, знайдено {found} оновлень, розpochato {started} завантажень",
+    "update-all-failed": "Помилка масового оновлення: {error}"
   }
 }

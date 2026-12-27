@@ -1138,6 +1138,9 @@
     "sort-stars": "Αστέρια",
     "sort-forks": "Forks",
     "sort-updated": "Ενημέρωση",
-    "input-keyword": "Παρα entering"
+    "input-keyword": "Παρα entering",
+    "update-all": "Ενημέρωση όλων",
+    "update-all-complete": "Ελεγχθηκαν {checked} εφαρμογες, βrethes {found} ενημερωσεις, εκινithesan {started} λipseis",
+    "update-all-failed": "Αποτυχία μαζικής ενημέρωσης: {error}"
   }
 }

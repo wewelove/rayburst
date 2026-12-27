@@ -985,6 +985,7 @@ pub fn run() {
             commands::apphub_get_downloads,
             commands::apphub_install,
             commands::apphub_uninstall,
+            commands::apphub_update_all,
         ])
         // ── Window event interception ─────────────────────────────────
         //

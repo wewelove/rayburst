@@ -1138,6 +1138,9 @@
     "sort-stars": "Звёзды",
     "sort-forks": "Форки",
     "sort-updated": "Обновление",
-    "input-keyword": "Введите ключевое слово"
+    "input-keyword": "Введите ключевое слово",
+    "update-all": "Обновить всё",
+    "update-all-complete": "Проверено {checked} приложений, найдено {found} обновлений, начато {started} загрузок",
+    "update-all-failed": "Ошибка пакетного обновления: {error}"
   }
 }

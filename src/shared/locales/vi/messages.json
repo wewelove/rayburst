@@ -1138,6 +1138,9 @@
     "sort-stars": "Sao",
     "sort-forks": "Nhánh",
     "sort-updated": "Cập nhật",
-    "input-keyword": "Vui lòng nhập từ khóa"
+    "input-keyword": "Vui lòng nhập từ khóa",
+    "update-all": "Cập nhật tất cả",
+    "update-all-complete": "Đã kiểm tra {checked} ứng dụng, tìm thấy {found} bản cập nhật, đã bắt đầu {started} lượt tải xuống",
+    "update-all-failed": "Lỗi cập nhật hàng loạt: {error}"
   }
 }

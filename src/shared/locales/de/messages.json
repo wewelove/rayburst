@@ -1138,6 +1138,9 @@
     "sort-stars": "Sterne",
     "sort-forks": "Forks",
     "sort-updated": "Aktualisierung",
-    "input-keyword": "Bitte geben Sie ein Stichwort ein"
+    "input-keyword": "Bitte geben Sie ein Stichwort ein",
+    "update-all": "Alle aktualisieren",
+    "update-all-complete": "{checked} Apps gepruft, {found} Aktualisierungen gefunden, {started} Downloads gestartet",
+    "update-all-failed": "Massenaktualisierung fehlgeschlagen: {error}"
   }
 }

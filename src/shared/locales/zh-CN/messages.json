@@ -1138,6 +1138,9 @@
     "sort-stars": "按星标",
     "sort-forks": "按分叉",
     "sort-updated": "按更新时间",
-    "input-keyword": "请输入关键字"
+    "input-keyword": "请输入关键字",
+    "update-all": "全部更新",
+    "update-all-complete": "检查了 {checked} 款应用，发现 {found} 个可更新，已启动 {started} 个下载",
+    "update-all-failed": "批量更新失败: {error}"
   }
 }

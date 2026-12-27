@@ -1138,6 +1138,9 @@
     "sort-stars": "Stele",
     "sort-forks": "Fork-uri",
     "sort-updated": "Actualizare",
-    "input-keyword": "Introduceți un cuvânt cheie"
+    "input-keyword": "Introduceți un cuvânt cheie",
+    "update-all": "Actualizează toate",
+    "update-all-complete": "Verificate {checked} aplicații, găsite {found} actualizări, pornite {started} descărcări",
+    "update-all-failed": "Eșec la actualizarea masivă: {error}"
   }
 }

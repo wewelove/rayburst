@@ -1138,6 +1138,9 @@
     "sort-stars": "Estrellas",
     "sort-forks": "Bifurcaciones",
     "sort-updated": "Actualización",
-    "input-keyword": "Ingrese una palabra clave"
+    "input-keyword": "Ingrese una palabra clave",
+    "update-all": "Actualizar todo",
+    "update-all-complete": "Se revisaron {checked} apps, se encontraron {found} actualizaciones, se iniciaron {started} descargas",
+    "update-all-failed": "Error en la actualización masiva: {error}"
   }
 }

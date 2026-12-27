@@ -1138,6 +1138,9 @@
     "sort-stars": "ستاره",
     "sort-forks": "شعبه‌ها",
     "sort-updated": "به‌روزرسانی",
-    "input-keyword": "لطفا کلمه کلیدی وارد کنید"
+    "input-keyword": "لطفا کلمه کلیدی وارد کنید",
+    "update-all": "به‌روزرسانی همه",
+    "update-all-complete": "{checked} برنامه بررسی شد، {found} به‌روزرسانی یافت، {started} دانلود شروع شد",
+    "update-all-failed": "خطا در به‌روزرسانی جمعی: {error}"
   }
 }

@@ -1138,6 +1138,9 @@
     "sort-stars": "スター順",
     "sort-forks": "フォーク順",
     "sort-updated": "更新順",
-    "input-keyword": "キーワードを入力してください"
+    "input-keyword": "キーワードを入力してください",
+    "update-all": "すべて更新",
+    "update-all-complete": "{checked} 件のアプリをチェックし、{found} 件の更新を検出、{started} 件のダウンロードを開始しました",
+    "update-all-failed": "一括更新に失敗しました: {error}"
   }
 }

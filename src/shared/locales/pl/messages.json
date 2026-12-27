@@ -1138,6 +1138,9 @@
     "sort-stars": "Gwiazdki",
     "sort-forks": "Forki",
     "sort-updated": "Aktualizacja",
-    "input-keyword": "Wpisz słowo kluczowe"
+    "input-keyword": "Wpisz słowo kluczowe",
+    "update-all": "Zaktualizuj wszystko",
+    "update-all-complete": "Sprawdzono {checked} aplikacji, znaleziono {found} aktualizacji, rozpoczęto {started} pobrań",
+    "update-all-failed": "Błąd masowej aktualizacji: {error}"
   }
 }

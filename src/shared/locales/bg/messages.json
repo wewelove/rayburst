@@ -1138,6 +1138,9 @@
     "sort-stars": "Звезди",
     "sort-forks": "Форкове",
     "sort-updated": "Актуализация",
-    "input-keyword": "Въведете ключова дума"
+    "input-keyword": "Въведете ключова дума",
+    "update-all": "Обнови всички",
+    "update-all-complete": "Проверени {checked} приложения, намерени {found} актуализации, започнати {started} изтегляния",
+    "update-all-failed": "Грешка при пакетното обновяване: {error}"
   }
 }

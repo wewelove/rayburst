@@ -1138,6 +1138,9 @@
     "sort-stars": "Sterren",
     "sort-forks": "Forks",
     "sort-updated": "Bijwerking",
-    "input-keyword": "Voer een trefwoord in"
+    "input-keyword": "Voer een trefwoord in",
+    "update-all": "Alles bijwerken",
+    "update-all-complete": "{checked} apps gecontroleerd, {found} updates gevonden, {started} downloads gestart",
+    "update-all-failed": "Batchupdate mislukt: {error}"
   }
 }

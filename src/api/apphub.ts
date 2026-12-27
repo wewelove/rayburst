@@ -32,6 +32,8 @@ import type {
   CheckUpdateOutput,
   UpdateAppInput,
   UpdateAppOutput,
+  UpdateAllInput,
+  UpdateAllOutput,
 } from '@shared/apphub/types'
 
 /** Search GitHub open-source repositories (ETag-cached, paginated). */
@@ -122,6 +124,11 @@ export async function checkUpdates(input: CheckUpdateInput): Promise<CheckUpdate
 /** Update an app to a new version. */
 export async function updateApp(input: UpdateAppInput): Promise<UpdateAppOutput> {
   return invoke<UpdateAppOutput>('apphub_update', { input })
+}
+
+/** 批量更新所有可更新的应用。 */
+export async function updateAllApps(input: UpdateAllInput): Promise<UpdateAllOutput> {
+  return invoke<UpdateAllOutput>('apphub_update_all', { input })
 }
 
 const api = {

@@ -1138,6 +1138,9 @@
     "sort-stars": "Stelle",
     "sort-forks": "Fork",
     "sort-updated": "Aggiornamento",
-    "input-keyword": "Inserisci una parola chiave"
+    "input-keyword": "Inserisci una parola chiave",
+    "update-all": "Aggiorna tutto",
+    "update-all-complete": "Controllate {checked} app, trovati {found} aggiornamenti, avviati {started} download",
+    "update-all-failed": "Errore nellaggiornamento massivo: {error}"
   }
 }

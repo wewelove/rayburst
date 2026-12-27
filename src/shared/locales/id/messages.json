@@ -1138,6 +1138,9 @@
     "sort-stars": "Bintang",
     "sort-forks": "Fork",
     "sort-updated": "Pembaruan",
-    "input-keyword": "Masukkan kata kunci"
+    "input-keyword": "Masukkan kata kunci",
+    "update-all": "Perbarui semua",
+    "update-all-complete": "Memeriksa {checked} aplikasi, ditemukan {found} pembaruan, dimulai {started} unduhan",
+    "update-all-failed": "Pembaruan massal gagal: {error}"
   }
 }

@@ -1034,3 +1034,163 @@ fn parse_install_type(s: &str) -> crate::services::apphub::models::InstallType {
         _ => crate::services::apphub::models::InstallType::Unknown,
     }
 }
+
+// ─── 批量更新命令 ─────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct UpdateAllInput {}
+
+#[derive(Debug, Serialize)]
+pub struct AppHubUpdateResult {
+    pub app_id: i64,
+    pub app_name: String,
+    pub current_version: String,
+    pub latest_version: String,
+    pub update_available: bool,
+    pub download_started: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct UpdateAllOutput {
+    pub total_checked: i64,
+    pub updates_found: i64,
+    pub updates_started: i64,
+    pub results: Vec<AppHubUpdateResult>,
+}
+
+#[tauri::command]
+pub async fn apphub_update_all(
+    app_handle: AppHandle,
+    db: State<'_, crate::database::DatabaseState>,
+    task_service: State<'_, crate::services::tasks::TaskServiceState>,
+) -> Result<UpdateAllOutput, AppError> {
+    let conn = db.0.connection().await?;
+
+    // 查出所有已安装应用及其仓库信息
+    let installed_apps: Vec<(i64, String, String, String, String)> = {
+        let mut stmt = conn.prepare(
+            "SELECT ia.id, a.owner, a.repo, a.name, ia.installed_version
+             FROM apphub_installed_apps ia
+             JOIN apphub_apps a ON ia.app_id = a.id",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+            ))
+        })?;
+        rows.collect::<Result<Vec<_>, _>>()?
+    };
+
+    let (token, proxy) = read_github_credentials(&app_handle)?;
+    let mut client = GitHubClient::new(token, proxy, None)?;
+
+    let matcher = AssetMatcher::for_target(
+        AssetMatcher::current().platform(),
+        AssetMatcher::current().architecture(),
+    );
+
+    let mut results: Vec<AppHubUpdateResult> = Vec::new();
+    let mut updates_found: i64 = 0;
+    let mut updates_started: i64 = 0;
+
+    for (app_id, owner, repo, name, installed_version) in installed_apps.clone().into_iter() {
+        let (releases, _etag, _nm) = client.get_releases(&owner, &repo).await?;
+        let latest = releases.into_iter().next();
+
+        let latest_version = latest
+            .as_ref()
+            .map(|r| r.tag_name.clone())
+            .unwrap_or_default();
+        let update_available = latest
+            .as_ref()
+            .is_some_and(|r| r.tag_name != installed_version);
+
+        if !update_available {
+            results.push(AppHubUpdateResult {
+                app_id,
+                app_name: name,
+                current_version: installed_version,
+                latest_version,
+                update_available: false,
+                download_started: false,
+            });
+            continue;
+        }
+
+        updates_found += 1;
+
+        // 获取该 release 的资产，匹配最适合当前平台的安装包
+        let release_id: u64 = latest.expect("release should exist").id;
+        let (assets, _etag, _nm) = client.get_release_assets(release_id).await?;
+
+        let apphub_assets: Vec<crate::services::apphub::models::AppHubAsset> = assets
+            .into_iter()
+            .map(|a| crate::services::apphub::models::AppHubAsset {
+                id: a.id as i64,
+                release_id: release_id as i64,
+                github_asset_id: a.id as i64,
+                name: a.name,
+                download_url: a.browser_download_url,
+                content_type: a.content_type,
+                size: a.size as i64,
+                platform: None,
+                architecture: None,
+                package_format: None,
+                checksum_algorithm: None,
+                checksum_value: None,
+                match_confidence: None,
+                downloaded_at: None,
+            })
+            .collect();
+
+        let match_result = matcher.match_assets(&apphub_assets);
+
+        let mut download_started = false;
+        if let Some(best_asset) = match_result.recommended.as_ref() {
+            let file_name = best_asset.name.clone();
+            let save_dir = apphub_download_dir()
+                .unwrap_or_else(|_| std::env::temp_dir().join("rayburst-apphub"))
+                .to_string_lossy()
+                .to_string();
+
+            let download_result =
+                crate::services::apphub::downloads::AppHubDownloadService::submit_download(
+                    &db,
+                    &task_service.0,
+                    app_id,
+                    Some(release_id as i64),
+                    Some(best_asset.id),
+                    &best_asset.download_url,
+                    &file_name,
+                    &save_dir,
+                )
+                .await;
+
+            if download_result.is_ok() {
+                updates_started += 1;
+                download_started = true;
+            }
+        }
+
+        results.push(AppHubUpdateResult {
+            app_id,
+            app_name: name,
+            current_version: installed_version,
+            latest_version,
+            update_available: true,
+            download_started,
+        });
+    }
+
+    Ok(UpdateAllOutput {
+        total_checked: installed_apps.len() as i64,
+        updates_found,
+        updates_started,
+        results,
+    })
+}

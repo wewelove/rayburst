@@ -4,10 +4,11 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppHubStore } from '@/stores/apphub'
 import { useRouter } from 'vue-router'
-import { NButton, NSelect, NCard, NTag, NEmpty, NIcon } from 'naive-ui'
+import { NButton, NRadio, NCard, NTag, NEmpty, NIcon } from 'naive-ui'
 import { CloudDownloadOutline, TrashOutline } from '@vicons/ionicons5'
 import { useAppMessage } from '@/composables/useAppMessage'
 import type { LibraryItem } from '@shared/apphub/types'
+import { computed } from 'vue'
 
 const { t } = useI18n()
 const store = useAppHubStore()
@@ -15,6 +16,7 @@ const router = useRouter()
 const message = useAppMessage()
 
 const libraryFilter = ref<'all' | 'installed' | 'updatable' | 'favorite'>('all')
+const updatingAll = ref(false)
 
 const statusLabel = (status: string) => {
   const map: Record<string, string> = {
@@ -32,11 +34,6 @@ const openDetail = (item: LibraryItem) => {
     name: 'apphub-detail',
     params: { owner: item.app.owner, repo: item.app.repo },
   })
-}
-
-const setFilter = (val: string) => {
-  libraryFilter.value = val as 'all' | 'installed' | 'updatable' | 'favorite'
-  void store.loadLibrary({ filter: libraryFilter.value })
 }
 
 watch(
@@ -60,23 +57,49 @@ const handleRemove = async (item: LibraryItem) => {
     message.error(t('apphub.remove-failed', { error: msg }))
   }
 }
+
+const updatableApps = computed(() => store.library.filter((item) => item.library_status === 'updatable'))
+
+const handleUpdateAll = async () => {
+  updatingAll.value = true
+  try {
+    const result = await store.updateAllApps({})
+    message.success(
+      t('apphub.update-all-complete', {
+        checked: result.total_checked,
+        found: result.updates_found,
+        started: result.updates_started,
+      }),
+    )
+    void store.loadLibrary({ filter: libraryFilter.value })
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e)
+    message.error(t('apphub.update-all-failed', { error: msg }))
+  } finally {
+    updatingAll.value = false
+  }
+}
 </script>
 
 <template>
   <div class="apphub-library">
     <div class="library-header">
       <h1>{{ t('apphub.my-apps') }}</h1>
-      <NSelect
-        v-model="libraryFilter"
-        :options="[
-          { label: t('apphub.filter-all'), value: 'all' },
-          { label: t('apphub.filter-installed'), value: 'installed' },
-          { label: t('apphub.filter-updatable'), value: 'updatable' },
-          { label: t('apphub.filter-favorite'), value: 'favorite' },
-        ]"
-        size="small"
-        @update:value="setFilter"
-      />
+      <div class="library-status-group">
+        <NRadio v-model="libraryFilter" value="all" :label="t('apphub.filter-all')" />
+        <NRadio v-model="libraryFilter" value="installed" :label="t('apphub.filter-installed')" />
+        <NRadio v-model="libraryFilter" value="updatable" :label="t('apphub.filter-updatable')" />
+        <NRadio v-model="libraryFilter" value="favorite" :label="t('apphub.filter-favorite')" />
+        <NButton
+          v-if="libraryFilter === 'updatable' && updatableApps.length > 0"
+          type="primary"
+          size="small"
+          :loading="updatingAll"
+          @click="handleUpdateAll"
+        >
+          {{ t('apphub.update-all') }}
+        </NButton>
+      </div>
     </div>
 
     <div class="library-body">
@@ -139,7 +162,18 @@ const handleRemove = async (item: LibraryItem) => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   border-bottom: 1px solid var(--m3-outline-variant);
+}
+.library-status-group {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.library-status-group .n-radio {
+  margin-right: 8px;
 }
 .library-header h1 {
   margin: 0;

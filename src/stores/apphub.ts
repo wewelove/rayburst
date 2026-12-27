@@ -25,6 +25,7 @@ import {
   uninstallApp as uninstallAppApi,
   checkUpdates as checkUpdatesApi,
   updateApp as updateAppApi,
+  updateAllApps as updateAllAppsApi,
 } from '@/api/apphub'
 import type {
   AppHubApp,
@@ -47,6 +48,8 @@ import type {
   UninstallResultOutput,
   CheckUpdateInput,
   CheckUpdateOutput,
+  UpdateAllInput,
+  UpdateAllOutput,
 } from '@shared/apphub/types'
 import { logger } from '@shared/logger'
 
@@ -126,11 +129,7 @@ export const useAppHubStore = defineStore('apphub', () => {
     searchPage.value = page
   }
 
-  function setSearchFilters(input: {
-    license?: string
-    language?: string
-    sort?: string
-  }) {
+  function setSearchFilters(input: { license?: string; language?: string; sort?: string }) {
     if (input.license !== undefined) searchLicense.value = input.license
     if (input.language !== undefined) searchLanguage.value = input.language
     if (input.sort !== undefined) searchSort.value = input.sort
@@ -346,6 +345,10 @@ export const useAppHubStore = defineStore('apphub', () => {
     return await updateAppApi(input)
   }
 
+  async function updateAllApps(input: UpdateAllInput): Promise<UpdateAllOutput> {
+    return await updateAllAppsApi(input)
+  }
+
   // Operations
   function setOperation(opId: string, status: string, progress: number) {
     operations.value[opId] = { status, progress }
@@ -421,6 +424,7 @@ export const useAppHubStore = defineStore('apphub', () => {
     matchReleaseAssets,
     checkUpdates,
     updateApp,
+    updateAllApps,
     installApp,
     uninstallApp,
     setOperation,

@@ -1138,6 +1138,9 @@
     "sort-stars": "별표 순",
     "sort-forks": "포크 순",
     "sort-updated": "업데이트 순",
-    "input-keyword": "키워드를 입력하세요"
+    "input-keyword": "키워드를 입력하세요",
+    "update-all": "모두 업데이트",
+    "update-all-complete": "{checked}개 앱 확인, {found}개 업데이트 발견, {started}개 다운로드 시작",
+    "update-all-failed": "일괄 업데이트 실패: {error}"
   }
 }

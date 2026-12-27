@@ -1138,6 +1138,9 @@
     "sort-stars": "Stjerner",
     "sort-forks": "Forks",
     "sort-updated": "Oppdatering",
-    "input-keyword": "Skriv inn et nøkkelord"
+    "input-keyword": "Skriv inn et nøkkelord",
+    "update-all": "Oppdater alle",
+    "update-all-complete": "Sjekket {checked} apper, fant {found} oppdateringer, startet {started} nedlastinger",
+    "update-all-failed": "Feil ved masseoppdatering: {error}"
   }
 }

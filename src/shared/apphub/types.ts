@@ -339,6 +339,23 @@ export interface UpdateAppOutput {
   is_fresh_install: boolean
 }
 
+// ── 批量更新 ─────────────────────────────────────────────
+export interface UpdateAllInput {}
+export interface AppHubUpdateResult {
+  app_id: number
+  app_name: string
+  current_version: string
+  latest_version: string
+  update_available: boolean
+  download_started: boolean
+}
+export interface UpdateAllOutput {
+  total_checked: number
+  updates_found: number
+  updates_started: number
+  results: AppHubUpdateResult[]
+}
+
 // ── Verification (mirrors Rust VerificationResult) ──────────────────
 
 export type HashVerdict = 'Matched' | 'Mismatch' | 'NotProvided' | 'CalculatedOnly'

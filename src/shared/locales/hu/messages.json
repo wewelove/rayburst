@@ -1138,6 +1138,9 @@
     "sort-stars": "Csillagok",
     "sort-forks": "Elágazások",
     "sort-updated": "Frissítés",
-    "input-keyword": "Kulcsszó megadása"
+    "input-keyword": "Kulcsszó megadása",
+    "update-all": "Összes frissítése",
+    "update-all-complete": "{checked} alkalmazás ellenőrizve, {found} frissítés találva, {started} letöltés elindítva",
+    "update-all-failed": "Tömeges frissítés sikertelen: {error}"
   }
 }

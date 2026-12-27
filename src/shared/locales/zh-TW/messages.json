@@ -1138,6 +1138,9 @@
     "sort-stars": "按星標",
     "sort-forks": "按分叉",
     "sort-updated": "按更新時間",
-    "input-keyword": "請輸入關鍵字"
+    "input-keyword": "請輸入關鍵字",
+    "update-all": "全部更新",
+    "update-all-complete": "檢查了 {checked} 款應用，發現 {found} 個可更新，已啟動 {started} 個下載",
+    "update-all-failed": "批量更新失敗: {error}"
   }
 }

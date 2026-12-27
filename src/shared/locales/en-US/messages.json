@@ -1138,6 +1138,9 @@
     "sort-stars": "Stars",
     "sort-forks": "Forks",
     "sort-updated": "Updated",
-    "input-keyword": "Please enter a keyword"
+    "input-keyword": "Please enter a keyword",
+    "update-all": "Update All",
+    "update-all-complete": "Checked {checked} apps, found {found} updates, started {started} downloads",
+    "update-all-failed": "Batch update failed: {error}"
   }
 }

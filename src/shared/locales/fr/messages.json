@@ -1138,6 +1138,9 @@
     "sort-stars": "Étoiles",
     "sort-forks": "Forks",
     "sort-updated": "Mise à jour",
-    "input-keyword": "Veuillez entrer un mot-clé"
+    "input-keyword": "Veuillez entrer un mot-clé",
+    "update-all": "Tout mettre à jour",
+    "update-all-complete": "{checked} applis verifiees, {found} mises à jour trouvees, {started} téléchargements demarres",
+    "update-all-failed": "Échec de la mise à jour groupée: {error}"
   }
 }

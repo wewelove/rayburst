@@ -1138,6 +1138,9 @@
     "sort-stars": "Yıldız",
     "sort-forks": "Forklar",
     "sort-updated": "Güncelleme",
-    "input-keyword": "Anahtar kelime girin"
+    "input-keyword": "Anahtar kelime girin",
+    "update-all": "Hepsini güncelle",
+    "update-all-complete": "{checked} uygulama denendi, {found} güncelleme bulundu, {started} indirme başlatıldı",
+    "update-all-failed": "Toplu güncelleme başarısız: {error}"
   }
 }
