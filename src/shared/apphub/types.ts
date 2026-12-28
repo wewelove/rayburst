@@ -72,9 +72,11 @@ export interface AppHubApp {
   default_branch: string
   stars: number
   forks: number
+  language: string | null
   is_favorite: boolean
   created_at: string | null
   updated_at: string | null
+  avatar_url: string | null
 }
 
 export interface AppHubRelease {

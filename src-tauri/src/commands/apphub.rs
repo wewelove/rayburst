@@ -84,6 +84,7 @@ pub async fn apphub_search_repositories(
             default_branch: r.default_branch,
             stars: r.stargazers_count as i32,
             forks: r.forks_count as i32,
+            language: r.language,
             is_favorite: false,
             created_at: r
                 .updated_at
@@ -95,6 +96,7 @@ pub async fn apphub_search_repositories(
                 .as_ref()
                 .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
                 .map(|d| d.with_timezone(&chrono::Utc)),
+            avatar_url: r.owner.avatar_url,
         })
         .collect();
 
@@ -140,6 +142,7 @@ pub async fn apphub_get_repository(
         default_branch: r.default_branch,
         stars: r.stargazers_count as i32,
         forks: r.forks_count as i32,
+        language: r.language,
         is_favorite: db_row.as_ref().is_some_and(|a| a.is_favorite),
         created_at: r
             .updated_at
@@ -151,6 +154,7 @@ pub async fn apphub_get_repository(
             .as_ref()
             .and_then(|s| chrono::DateTime::parse_from_rfc3339(s).ok())
             .map(|d| d.with_timezone(&chrono::Utc)),
+        avatar_url: r.owner.avatar_url,
     })
 }
 
@@ -325,6 +329,8 @@ pub async fn apphub_add_app(
         is_favorite: false,
         created_at: None,
         updated_at: None,
+        language: None,
+        avatar_url: None,
     })
 }
 
@@ -384,6 +390,8 @@ pub async fn apphub_list_library(
             is_favorite: is_fav == 1,
             created_at: None,
             updated_at: None,
+            language: None,
+            avatar_url: None,
         })
     })?;
     let mut out = Vec::new();
@@ -639,6 +647,8 @@ fn find_app_by_github_id(
             is_favorite: row.get::<_, i64>(11)? == 1,
             created_at: None,
             updated_at: None,
+            language: None,
+            avatar_url: None,
         }),
     ).optional()?;
     Ok(row)
@@ -782,6 +792,8 @@ pub async fn apphub_install(
                 is_favorite: row.get::<_, i64>(11)? == 1,
                 created_at: None,
                 updated_at: None,
+                language: None,
+                avatar_url: None,
             }),
         ).map_err(|e| AppError::NotFound(format!("app not found: {e}")))?;
         (download, asset, app)

@@ -4,8 +4,8 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppHubStore } from '@/stores/apphub'
 import { useRouter } from 'vue-router'
-import { NInput, NButton, NSelect, NCard, NTag, NEmpty, NIcon } from 'naive-ui'
-import { SearchOutline } from '@vicons/ionicons5'
+import { NButton, NCard, NTag, NEmpty, NIcon, NInput, NSelect } from 'naive-ui'
+import { SearchOutline, GitBranchOutline, CodeOutline } from '@vicons/ionicons5'
 import type { AppHubApp } from '@shared/apphub/types'
 
 const { t } = useI18n()
@@ -167,28 +167,42 @@ watch(
       <div v-else class="discover-results">
         <NCard v-for="app in store.searchResults" :key="app.github_repo_id" class="app-card" bordered>
           <div class="app-card-header">
-            <div class="app-card-identity">
+            <div class="app-card-avatar">
+              <img :src="app.avatar_url || ''" :alt="app.owner" class="app-avatar" />
+            </div>
+            <div class="app-card-title">
               <div class="app-card-name">{{ app.name }}</div>
               <div class="app-card-owner">{{ app.owner }}</div>
             </div>
-            <NTag :bordered="false"> {{ app.stars }} {{ t('apphub.stars') }} </NTag>
           </div>
           <div v-if="app.description" class="app-card-desc">{{ app.description }}</div>
           <div class="app-card-meta">
-            <NTag :bordered="false" size="small">{{ app.default_branch }}</NTag>
+            <NTag v-if="app.language" :bordered="false" size="small">{{ app.language }}</NTag>
             <NTag v-if="app.license" :bordered="false" size="small">{{ app.license }}</NTag>
-            <NTag :bordered="false" size="small">{{ t('apphub.github-source') }}</NTag>
           </div>
           <div class="app-card-actions">
-            <NButton type="primary" :disabled="searching" @click="() => void addApp(app)">
-              {{ t('apphub.add-to-library') }}
-            </NButton>
-            <NButton
-              text
-              @click="() => router.push({ name: 'apphub-detail', params: { owner: app.owner, repo: app.repo } })"
-            >
-              {{ t('apphub.view-details') }}
-            </NButton>
+            <div class="app-card-stars">
+              <NIcon :size="16"><GitBranchOutline /></NIcon>
+              <span>{{ app.stars }}</span>
+            </div>
+            <div class="app-card-actions-group">
+              <NButton type="primary" size="small" :disabled="searching" @click="() => void addApp(app)">
+                <template #icon>
+                  <NIcon :size="14"><CodeOutline /></NIcon>
+                </template>
+                {{ t('apphub.add-to-library') }}
+              </NButton>
+              <NButton
+                text
+                size="small"
+                @click="() => router.push({ name: 'apphub-detail', params: { owner: app.owner, repo: app.repo } })"
+              >
+                <template #icon>
+                  <NIcon :size="14"><SearchOutline /></NIcon>
+                </template>
+                {{ t('apphub.view-details') }}
+              </NButton>
+            </div>
           </div>
         </NCard>
       </div>
@@ -269,14 +283,24 @@ watch(
   gap: 8px;
   margin-bottom: 6px;
 }
-.app-card-identity {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.app-card-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.app-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.app-card-title {
+  flex: 1;
   min-width: 0;
 }
 .app-card-name {
   font-weight: 600;
+  font-size: var(--font-size-md);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -306,7 +330,22 @@ watch(
 }
 .app-card-actions {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
   margin-top: auto;
+  padding-top: 8px;
+}
+.app-card-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.app-card-stars span {
+  font-size: var(--font-size-sm);
+  color: var(--m3-on-surface-variant);
+}
+.app-card-actions-group {
+  display: flex;
+  gap: 8px;
 }
 </style>

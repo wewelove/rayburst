@@ -122,6 +122,7 @@ pub struct GitHubRepository {
     pub default_branch: String,
     pub stargazers_count: u32,
     pub forks_count: u32,
+    pub language: Option<String>,
     pub html_url: String,
     pub updated_at: Option<String>,
     pub has_releases: Option<bool>,
@@ -131,6 +132,7 @@ pub struct GitHubRepository {
 pub struct GitHubOwner {
     pub login: String,
     pub html_url: String,
+    pub avatar_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -182,9 +184,11 @@ pub struct AppHubApp {
     pub default_branch: String,
     pub stars: i32,
     pub forks: i32,
+    pub language: Option<String>,
     pub is_favorite: bool,
     pub created_at: Option<DateTime<Utc>>,
     pub updated_at: Option<DateTime<Utc>>,
+    pub avatar_url: Option<String>,
 }
 
 /// AppHub 发布记录（来自 apphub_releases）。
