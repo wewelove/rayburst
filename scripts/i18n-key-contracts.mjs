@@ -13,6 +13,7 @@ export const INDIRECT_I18N_KEYS = [
   'app.schedule-disabled',
   'app.schedule-enabled',
   'preferences.advanced',
+ 'preferences.apphub',
   'preferences.bt',
   'preferences.bt-external-ip-invalid',
   'preferences.bt-external-port-invalid',

@@ -888,7 +888,7 @@ onUnmounted(() => {
             @discard="activePreferenceActions?.discard()"
           />
         </div>
-        <div v-else key="tasks" class="task-pagination-control" :inert="!isTaskPage">
+        <div v-else key="apphub-tasks" class="task-pagination-control" :inert="!isTaskPage">
           <NPagination
             :page="taskPaginationPage"
             :page-size="taskPaginationPageSize"
