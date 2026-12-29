@@ -1017,3 +1017,46 @@ export interface AddAppInput {
   stars: number
   forks: number
 }
+
+// ── iStore download types ──────────────────────────────────────────────
+
+export interface StartDownloadInput {
+  downloadUrl: string
+  fileName: string
+  appId?: number
+  releaseId?: number
+  assetId?: number
+}
+
+export interface StartDownloadOutput {
+  downloadId: string
+  gid: string
+  status: string
+}
+
+export interface DownloadDTO {
+  id: string
+  appId?: number
+  releaseId?: number
+  assetId?: number
+  aria2Gid?: string
+  filePath?: string
+  status: string
+  downloadedBytes: number
+  totalBytes: number
+  errorMessage?: string
+  createdAt: string
+  updatedAt: string
+  completedAt?: string
+}
+
+export interface VerifyDownloadParams {
+  id: string
+  expectedSha256?: string
+}
+
+export interface VerifyDownloadOutput {
+  actualSha256: string
+  expectedSha256?: string
+  verified: boolean
+}

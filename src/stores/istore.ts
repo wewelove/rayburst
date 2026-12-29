@@ -21,17 +21,26 @@ import {
   searchRepositories as apiSearchRepositories,
   setGitHubToken as apiSetGitHubToken,
   toggleFavorite as apiToggleFavorite,
+  startDownload as apiStartDownload,
+  cancelDownload as apiCancelDownload,
+  listDownloads as apiListDownloads,
+  getDownload as apiGetDownload,
+  verifyDownload as apiVerifyDownload,
 } from '@/api/istore'
 import type {
   AddAppInput,
   AppDTO,
   CommandPayload,
+  DownloadDTO,
   ListReleasesParams,
   ReleaseDTO,
   ReleaseListDTO,
   RepositoryDTO,
   RepositorySearchDTO,
   SearchRepositoriesParams,
+  StartDownloadInput,
+  VerifyDownloadParams,
+  VerifyDownloadOutput,
 } from '@shared/types'
 
 export const useIStoreStore = defineStore('istore', () => {
@@ -43,6 +52,9 @@ export const useIStoreStore = defineStore('istore', () => {
 
   const library = ref<AppDTO[]>([])
   const libraryLoading = ref(false)
+
+  const downloads = ref<DownloadDTO[]>([])
+  const downloadsLoading = ref(false)
 
   /** null = not yet probed; true = token present; false = no token. Never plaintext. */
   const tokenConfigured = ref<boolean | null>(null)
@@ -222,6 +234,74 @@ export const useIStoreStore = defineStore('istore', () => {
     }
   }
 
+  async function startDownload(input: StartDownloadInput): Promise<void> {
+    setError(null)
+    try {
+      await apiStartDownload(input)
+      await listDownloads()
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.startDownload', message)
+      throw err
+    }
+  }
+
+  async function cancelDownload(id: string): Promise<void> {
+    setError(null)
+    try {
+      await apiCancelDownload(id)
+      await listDownloads()
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.cancelDownload', message)
+      throw err
+    }
+  }
+
+  async function listDownloads(): Promise<void> {
+    downloadsLoading.value = true
+    setError(null)
+    try {
+      const payload: CommandPayload<DownloadDTO[]> = await apiListDownloads()
+      downloads.value = payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.listDownloads', message)
+      throw err
+    } finally {
+      downloadsLoading.value = false
+    }
+  }
+
+  async function getDownload(id: string): Promise<DownloadDTO | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<DownloadDTO> = await apiGetDownload(id)
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.getDownload', message)
+      return null
+    }
+  }
+
+  async function verifyDownload(params: VerifyDownloadParams): Promise<boolean> {
+    setError(null)
+    try {
+      const payload: CommandPayload<VerifyDownloadOutput> = await apiVerifyDownload(params)
+      return payload.data.verified
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.verifyDownload', message)
+      return false
+    }
+  }
+
   function clearError(): void {
     setError(null)
   }
@@ -233,6 +313,8 @@ export const useIStoreStore = defineStore('istore', () => {
     releasesLoading: computed(() => releasesLoading.value),
     library,
     libraryLoading: computed(() => libraryLoading.value),
+    downloads,
+    downloadsLoading: computed(() => downloadsLoading.value),
     tokenConfigured,
     error,
     searchRepositories,
@@ -246,6 +328,11 @@ export const useIStoreStore = defineStore('istore', () => {
     setGitHubToken,
     getGitHubToken,
     abortRequest,
+    startDownload,
+    cancelDownload,
+    listDownloads,
+    getDownload,
+    verifyDownload,
     clearError,
   }
 })

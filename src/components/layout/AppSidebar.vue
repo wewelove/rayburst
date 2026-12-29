@@ -12,7 +12,7 @@ import {
   InformationCircleOutline,
   SettingsOutline,
 } from '@vicons/ionicons5'
-import { StorefrontOutline, DownloadOutline } from '@vicons/ionicons5'
+import { StorefrontOutline, DownloadOutline, CloudDownloadOutline } from '@vicons/ionicons5'
 import { useTaskStore } from '@/stores/task'
 import { usePreferenceStore } from '@/stores/preference'
 import SidebarCount from './SidebarCount.vue'
@@ -35,13 +35,15 @@ const icodeDestinations = computed(
     [
       { key: 'istore-discover', label: t('istore.discover'), icon: StorefrontOutline },
       { key: 'istore-library', label: t('istore.library'), icon: DownloadOutline },
+      { key: 'istore-downloads', label: t('istore.download-center'), icon: CloudDownloadOutline },
     ] as const,
 )
 const isIStore = computed(
   () =>
     route.matched.some((record) => record.name === 'istore-discover') ||
     route.matched.some((record) => record.name === 'istore-app-detail') ||
-    route.matched.some((record) => record.name === 'istore-library'),
+    route.matched.some((record) => record.name === 'istore-library') ||
+    route.matched.some((record) => record.name === 'istore-downloads'),
 )
 </script>
 

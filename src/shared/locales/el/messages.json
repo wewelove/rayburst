@@ -1073,6 +1073,24 @@
     "assets": "Ποσόντα",
     "download": "Κατέβασμα",
     "in-library": "Στη βιβλιοθήκη",
-    "releases": "Έκδοσεις"
+    "releases": "Έκδοσεις",
+    "download-center": "Κέντρο κατέβασμα",
+    "add-to-library-first": "Add to library first",
+    "download-started": "Download started",
+    "download-failed": "Download failed",
+    "downloading": "Downloading",
+    "open-browser": "Open in browser",
+    "no-file-path": "No file path",
+    "verified-ok": "Verification passed",
+    "verified-failed": "Verification failed",
+    "complete": "Complete",
+    "error": "Error",
+    "cancelled": "Cancelled",
+    "paused": "Paused",
+    "refresh": "Refresh",
+    "no-downloads": "No downloads",
+    "cancel": "Cancel",
+    "verify": "Verify",
+    "remove": "Remove"
   }
 }

@@ -72,6 +72,11 @@ const router = createRouter({
           name: 'istore-library',
           component: () => import('@/views/istore/LibraryView.vue'),
         },
+        {
+          path: '/istore/downloads',
+          name: 'istore-downloads',
+          component: () => import('@/views/istore/DownloadCenterView.vue'),
+        },
       ],
     },
     {

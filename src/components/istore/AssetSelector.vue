@@ -1,13 +1,20 @@
 <script setup lang="ts">
-/** @fileoverview Release asset list with per-asset browser download links. */
-import { computed } from 'vue'
+/** @fileoverview Release asset list with per-asset Rayburst download action. */
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { NButton, NIcon, NEmpty, NText, NTag } from 'naive-ui'
-import { DownloadOutline, CubeOutline } from '@vicons/ionicons5'
-import type { ReleaseDTO } from '@shared/types'
+import { NButton, NIcon, NEmpty, NText, NTag, NProgress } from 'naive-ui'
+import { useMessage } from 'naive-ui'
+import { DownloadOutline, CubeOutline, CloudDownloadOutline } from '@vicons/ionicons5'
+import { useIStoreStore } from '@/stores/istore'
+import type { ReleaseDTO, AssetDTO } from '@shared/types'
 
-const props = defineProps<{ release: ReleaseDTO | null }>()
+const props = defineProps<{
+  release: ReleaseDTO | null
+  appId: number | null
+}>()
 const { t } = useI18n()
+const store = useIStoreStore()
+const message = useMessage()
 
 const assets = computed(() => props.release?.assets ?? [])
 
@@ -21,6 +28,49 @@ function formatSize(bytes: number): string {
     unitIndex++
   }
   return `${size.toFixed(1)} ${units[unitIndex]}`
+}
+
+const downloadState = ref<Record<number, { status: string; progress: number }>>({})
+
+function assetState(asset: AssetDTO) {
+  return downloadState.value[asset.githubAssetId] ?? { status: 'idle', progress: 0 }
+}
+
+async function handleDownload(asset: AssetDTO) {
+  if (!props.appId) {
+    message.warning(t('istore.add-to-library-first'))
+    return
+  }
+  const existing = assetState(asset)
+  if (existing.status === 'downloading' || existing.status === 'complete') return
+
+  downloadState.value = { ...downloadState.value, [asset.githubAssetId]: { status: 'downloading', progress: 0 } }
+
+  try {
+    await store.startDownload({
+      downloadUrl: asset.browserDownloadUrl,
+      fileName: asset.name,
+      appId: props.appId,
+      releaseId: props.release?.githubReleaseId,
+      assetId: asset.githubAssetId,
+    })
+    downloadState.value = {
+      ...downloadState.value,
+      [asset.githubAssetId]: { status: 'downloading', progress: 0 },
+    }
+    await store.listDownloads()
+    downloadState.value = {
+      ...downloadState.value,
+      [asset.githubAssetId]: { status: 'complete', progress: 100 },
+    }
+    message.success(t('istore.download-started'))
+  } catch {
+    downloadState.value = {
+      ...downloadState.value,
+      [asset.githubAssetId]: { status: 'error', progress: 0 },
+    }
+    message.error(t('istore.download-failed'))
+  }
 }
 </script>
 
@@ -39,18 +89,42 @@ function formatSize(bytes: number): string {
             <span v-if="asset.contentType" class="asset-list__content-type">{{ asset.contentType }}</span>
           </div>
         </div>
-        <a
-          v-if="asset.browserDownloadUrl"
-          :href="asset.browserDownloadUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="asset-list__link"
-        >
-          <NButton type="primary" size="small" ghost>
-            <NIcon size="14"><DownloadOutline /></NIcon>
-            {{ t('istore.download') }}
+        <div class="asset-list__actions">
+          <NButton
+            v-if="props.appId"
+            type="primary"
+            size="small"
+            :disabled="assetState(asset).status !== 'idle'"
+            :loading="assetState(asset).status === 'downloading'"
+            @click="() => handleDownload(asset)"
+          >
+            <NIcon size="14"><CloudDownloadOutline /></NIcon>
+            {{ assetState(asset).status === 'downloading' ? t('istore.downloading') : t('istore.download') }}
           </NButton>
-        </a>
+          <NProgress
+            v-else-if="assetState(asset).status === 'downloading'"
+            type="line"
+            :percentage="assetState(asset).progress"
+            :show-indicator="false"
+            class="asset-list__progress"
+          />
+          <NButton v-else type="primary" size="small" disabled>
+            <NIcon size="14"><DownloadOutline /></NIcon>
+            {{ t('istore.add-to-library-first') }}
+          </NButton>
+          <a
+            v-if="!props.appId && asset.browserDownloadUrl"
+            :href="asset.browserDownloadUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="asset-list__browser-link"
+          >
+            <NButton type="default" size="small" ghost>
+              <NIcon size="14"><DownloadOutline /></NIcon>
+              {{ t('istore.open-browser') }}
+            </NButton>
+          </a>
+        </div>
       </div>
     </div>
     <NEmpty v-else :show-image="false">
@@ -101,7 +175,16 @@ function formatSize(bytes: number): string {
   font-size: var(--font-size-sm);
   color: var(--m3-on-surface-variant);
 }
-.asset-list__link {
+.asset-list__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.asset-list__progress {
+  width: 120px;
+}
+.asset-list__browser-link {
   flex-shrink: 0;
   text-decoration: none;
 }

@@ -11,12 +11,17 @@ import type {
   AddAppInput,
   AppDTO,
   CommandPayload,
+  DownloadDTO,
   ListReleasesParams,
   ReleaseDTO,
   ReleaseListDTO,
   RepositoryDTO,
   RepositorySearchDTO,
   SearchRepositoriesParams,
+  StartDownloadInput,
+  StartDownloadOutput,
+  VerifyDownloadParams,
+  VerifyDownloadOutput,
 } from '@shared/types'
 
 const TARGET = 'iStore'
@@ -116,6 +121,11 @@ const api = {
   setGitHubToken,
   getGitHubToken,
   abortRequest,
+  startDownload,
+  cancelDownload,
+  listDownloads,
+  getDownload,
+  verifyDownload,
 }
 
 export default api
@@ -123,4 +133,38 @@ export default api
 /** Log an iStore API error with the target prefix for filtering. */
 export function logIstoreError(operation: string, error: unknown): void {
   logger.error(TARGET, `${operation}: ${error}`)
+}
+
+/** Start an iStore download via Aria2 with explicit media: "file". */
+export async function startDownload(input: StartDownloadInput): Promise<CommandPayload<StartDownloadOutput>> {
+  return invoke<CommandPayload<StartDownloadOutput>>('istore_start_download', {
+    downloadUrl: input.downloadUrl,
+    fileName: input.fileName,
+    appId: input.appId,
+    releaseId: input.releaseId,
+    assetId: input.assetId,
+  })
+}
+
+/** Pause an iStore download (graceful, keeps files). */
+export async function cancelDownload(id: string): Promise<CommandPayload<void>> {
+  return invoke<CommandPayload<void>>('istore_cancel_download', { id })
+}
+
+/** List all iStore download records. */
+export async function listDownloads(): Promise<CommandPayload<DownloadDTO[]>> {
+  return invoke<CommandPayload<DownloadDTO[]>>('istore_list_downloads')
+}
+
+/** Get a single iStore download record. */
+export async function getDownload(id: string): Promise<CommandPayload<DownloadDTO>> {
+  return invoke<CommandPayload<DownloadDTO>>('istore_get_download', { id })
+}
+
+/** Verify a downloaded file SHA256 checksum. */
+export async function verifyDownload(params: VerifyDownloadParams): Promise<CommandPayload<VerifyDownloadOutput>> {
+  return invoke<CommandPayload<VerifyDownloadOutput>>('istore_verify_download', {
+    id: params.id,
+    expectedSha256: params.expectedSha256,
+  })
 }

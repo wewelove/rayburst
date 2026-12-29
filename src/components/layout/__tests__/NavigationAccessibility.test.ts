@@ -45,6 +45,7 @@ async function setup(path: string) {
       { path: '/istore', name: 'istore-discover', component: page },
       { path: '/istore/app/:owner/:repo', name: 'istore-app-detail', component: page },
       { path: '/istore/library', name: 'istore-library', component: page },
+      { path: '/istore/downloads', name: 'istore-downloads', component: page },
     ],
   })
   await router.push(path)

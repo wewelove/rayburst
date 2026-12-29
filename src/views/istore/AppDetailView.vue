@@ -7,7 +7,7 @@ import { NCard, NSpace, NButton, NIcon, NSpin, NText } from 'naive-ui'
 import { LinkOutline } from '@vicons/ionicons5'
 import { useIStoreStore } from '@/stores/istore'
 import AssetSelector from '@/components/istore/AssetSelector.vue'
-import type { ReleaseDTO, RepositoryDTO } from '@shared/types'
+import type { ReleaseDTO, RepositoryDTO, AppDTO } from '@shared/types'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -19,15 +19,25 @@ const repo = ref(String(route.params.repo))
 
 const repository = ref<RepositoryDTO | null>(null)
 const selectedRelease = ref<ReleaseDTO | null>(null)
+const library = ref<AppDTO[]>([])
+const appId = ref<number | null>(null)
 
 const selectedRepoName = computed(() => repository.value?.name ?? '')
 
 async function loadRepository() {
   repository.value = await store.getRepository(owner.value, repo.value)
+  await resolveAppId()
 }
 
 async function loadReleases(page = 1) {
   await store.listReleases(owner.value, repo.value, { page, perPage: 20 })
+}
+
+async function resolveAppId() {
+  if (!repository.value) return
+  await store.listLibrary()
+  const found = library.value.find((a) => a.githubRepoId === repository.value!.githubRepoId)
+  appId.value = found ? found.id : null
 }
 
 function handleSelectRelease(release: ReleaseDTO) {
@@ -43,6 +53,7 @@ watch(
   () => {
     repository.value = null
     selectedRelease.value = null
+    appId.value = null
     void loadRepository()
     void loadReleases(1)
   },
@@ -93,7 +104,7 @@ watch(
       </div>
 
       <div class="app-detail-view__assets">
-        <AssetSelector :release="selectedRelease" />
+        <AssetSelector :release="selectedRelease" :app-id="appId" />
       </div>
     </div>
   </div>

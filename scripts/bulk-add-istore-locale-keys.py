@@ -296,6 +296,85 @@ TRANSLATIONS = {
             "hu": "Kiadások",
             "nb": "Utgivelser",
         },
+        "download-center": {
+            "en-US": "Download Center",
+            "zh-CN": "下载中心",
+            "zh-TW": "下載中心",
+            "de": "Download-Center",
+            "es": "Centro de descargas",
+            "fr": "Centre de téléchargement",
+            "it": "Centro download",
+            "ja": "ダウンロードセンター",
+            "ko": "다운로드 센터",
+            "nl": "Downloadcentrum",
+            "pl": "Centrum pobierań",
+            "pt-BR": "Central de downloads",
+            "ru": "Центр загрузок",
+            "uk": "Центр завантажень",
+            "vi": "Trung tâm tải xuống",
+            "th": "ศูนย์ดาวน์โหลด",
+            "tr": "İndirme Merkezi",
+            "id": "Pusat Unduhan",
+            "hi": "डाउनलोड केंद्र",
+            "ar": "مركز التنزيل",
+            "bg": "Център на изтегляния",
+            "ca": "Centre de descàrregues",
+            "el": "Κέντρο κατέβασμα",
+            "fa": "مركز دانلود",
+            "hu": "Letöltőközpont",
+            "nb": "Nedlastingssenter",
+        },
+        "add-to-library-first": {
+            "en-US": "Add to library first",
+        },
+        "download-started": {
+            "en-US": "Download started",
+        },
+        "download-failed": {
+            "en-US": "Download failed",
+        },
+        "downloading": {
+            "en-US": "Downloading",
+        },
+        "open-browser": {
+            "en-US": "Open in browser",
+        },
+        "no-file-path": {
+            "en-US": "No file path",
+        },
+        "verified-ok": {
+            "en-US": "Verification passed",
+        },
+        "verified-failed": {
+            "en-US": "Verification failed",
+        },
+        "complete": {
+            "en-US": "Complete",
+        },
+        "error": {
+            "en-US": "Error",
+        },
+        "cancelled": {
+            "en-US": "Cancelled",
+        },
+        "paused": {
+            "en-US": "Paused",
+        },
+        "refresh": {
+            "en-US": "Refresh",
+        },
+        "no-downloads": {
+            "en-US": "No downloads",
+        },
+        "cancel": {
+            "en-US": "Cancel",
+        },
+        "verify": {
+            "en-US": "Verify",
+        },
+        "remove": {
+            "en-US": "Remove",
+        },
     }
 }
 
