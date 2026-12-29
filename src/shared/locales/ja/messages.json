@@ -1062,5 +1062,17 @@
     "media-preview": "ウェブメディアを検出・プレビュー",
     "browser-controls": "ブラウザーからダウンロードを管理",
     "download-packages": "パッケージをダウンロード"
+  },
+  "istore": {
+    "discover": "発見",
+    "library": "ライブラリ",
+    "search-placeholder": "GitHubリポジトリを検索...",
+    "add-to-library": "ライブラリに追加",
+    "no-results": "結果が見つかりません",
+    "no-assets": "アセットなし",
+    "assets": "アセット",
+    "download": "ダウンロード",
+    "in-library": "ライブラリに追加済み",
+    "releases": "リリース"
   }
 }

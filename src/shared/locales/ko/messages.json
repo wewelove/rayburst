@@ -1062,5 +1062,17 @@
     "media-preview": "웹 미디어 검색 및 미리보기",
     "browser-controls": "브라우저에서 다운로드 관리",
     "download-packages": "패키지 다운로드"
+  },
+  "istore": {
+    "discover": "탐색",
+    "library": "라이브러리",
+    "search-placeholder": "GitHub 저장소 검색...",
+    "add-to-library": "라이브러리에 추가",
+    "no-results": "결과가 없습니다",
+    "no-assets": "에셋 없음",
+    "assets": "에셋",
+    "download": "다운로드",
+    "in-library": "라이브러리에 있음",
+    "releases": "릴리스"
   }
 }

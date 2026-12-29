@@ -56,6 +56,22 @@ const router = createRouter({
             },
           ],
         },
+        {
+          path: '/istore',
+          name: 'istore-discover',
+          component: () => import('@/views/istore/DiscoverView.vue'),
+        },
+        {
+          path: '/istore/app/:owner/:repo',
+          name: 'istore-app-detail',
+          component: () => import('@/views/istore/AppDetailView.vue'),
+          props: true,
+        },
+        {
+          path: '/istore/library',
+          name: 'istore-library',
+          component: () => import('@/views/istore/LibraryView.vue'),
+        },
       ],
     },
     {

@@ -12,6 +12,7 @@ import {
   InformationCircleOutline,
   SettingsOutline,
 } from '@vicons/ionicons5'
+import { StorefrontOutline, DownloadOutline } from '@vicons/ionicons5'
 import { useTaskStore } from '@/stores/task'
 import { usePreferenceStore } from '@/stores/preference'
 import SidebarCount from './SidebarCount.vue'
@@ -29,6 +30,19 @@ const collapseLabel = computed(() =>
 const tasks = useTaskStore()
 const preferences = usePreferenceStore()
 const isSettings = computed(() => route.matched.some((record) => record.name === 'preference'))
+const icodeDestinations = computed(
+  () =>
+    [
+      { key: 'istore-discover', label: t('istore.discover'), icon: StorefrontOutline },
+      { key: 'istore-library', label: t('istore.library'), icon: DownloadOutline },
+    ] as const,
+)
+const isIStore = computed(
+  () =>
+    route.matched.some((record) => record.name === 'istore-discover') ||
+    route.matched.some((record) => record.name === 'istore-app-detail') ||
+    route.matched.some((record) => record.name === 'istore-library'),
+)
 </script>
 
 <template>
@@ -53,6 +67,23 @@ const isSettings = computed(() => route.matched.some((record) => record.name ===
             <Transition name="sidebar-count">
               <SidebarCount v-if="preferences.config.sidebarTaskCounts" :value="tasks.taskCounts[item.key]" />
             </Transition>
+          </RouterLink>
+        </template>
+        {{ item.label }}
+      </MTooltip>
+    </div>
+    <div class="sidebar-sections">
+      <MTooltip v-for="item in icodeDestinations" :key="item.key" placement="right" :disabled="!compact">
+        <template #trigger>
+          <RouterLink
+            :to="{ name: item.key }"
+            class="sidebar-item"
+            :class="{ active: isIStore }"
+            :aria-label="item.label"
+            :aria-current="isIStore ? 'page' : undefined"
+          >
+            <NIcon :size="18" aria-hidden="true"><component :is="item.icon" /></NIcon>
+            <span class="sidebar-label">{{ item.label }}</span>
           </RouterLink>
         </template>
         {{ item.label }}

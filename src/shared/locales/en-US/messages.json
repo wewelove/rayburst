@@ -1062,5 +1062,17 @@
     "media-preview": "Find and preview web media",
     "browser-controls": "Manage downloads in your browser",
     "download-packages": "Download packages"
+  },
+  "istore": {
+    "discover": "Discover",
+    "library": "Library",
+    "search-placeholder": "Search GitHub repositories...",
+    "add-to-library": "Add to Library",
+    "no-results": "No results found",
+    "no-assets": "No assets",
+    "assets": "Assets",
+    "download": "Download",
+    "in-library": "In Library",
+    "releases": "Releases"
   }
 }

@@ -34,6 +34,12 @@ pub enum AppError {
     /// Auto-updater check or install failure.
     #[error("Updater error: {0}")]
     Updater(String),
+    /// Upstream third-party service error (e.g. GitHub REST API).
+    #[error("Upstream error: {0}")]
+    Upstream(String),
+    /// Request was aborted by the frontend before completion.
+    #[error("Request cancelled: {0}")]
+    Cancelled(String),
     /// Protocol handler registration/query error.
     #[error("Protocol error: {0}")]
     Protocol(String),

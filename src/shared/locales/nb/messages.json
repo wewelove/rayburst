@@ -1062,5 +1062,17 @@
     "media-preview": "Finn og forhåndsvis medier på nettet",
     "browser-controls": "Administrer nedlastinger fra nettleseren",
     "download-packages": "Last ned pakker"
+  },
+  "istore": {
+    "discover": "Oppdag",
+    "library": "Bibliotek",
+    "search-placeholder": "Søk etter GitHub-lagre...",
+    "add-to-library": "Legg til i biblioteket",
+    "no-results": "Ingen resultater",
+    "no-assets": "Ingen ressurser",
+    "assets": "Ressurser",
+    "download": "Last ned",
+    "in-library": "I biblioteket",
+    "releases": "Utgivelser"
   }
 }

@@ -1062,5 +1062,17 @@
     "media-preview": "发现并预览网页媒体",
     "browser-controls": "在浏览器中管理下载",
     "download-packages": "下载安装包"
+  },
+  "istore": {
+    "discover": "发现",
+    "library": "资料库",
+    "search-placeholder": "搜索 GitHub 仓库...",
+    "add-to-library": "添加到资料库",
+    "no-results": "未找到结果",
+    "no-assets": "无资源",
+    "assets": "资源",
+    "download": "下载",
+    "in-library": "已入库",
+    "releases": "版本"
   }
 }

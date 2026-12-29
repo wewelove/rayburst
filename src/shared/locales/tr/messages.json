@@ -1062,5 +1062,17 @@
     "media-preview": "Web medyasını bulun ve önizleyin",
     "browser-controls": "İndirmeleri tarayıcıdan yönetin",
     "download-packages": "Paketleri indir"
+  },
+  "istore": {
+    "discover": "Keşfet",
+    "library": "Kitaplık",
+    "search-placeholder": "GitHub depolarında ara...",
+    "add-to-library": "Kitaplığa Ekle",
+    "no-results": "Sonuç Bulunamadı",
+    "no-assets": "Varlık yok",
+    "assets": "Varlıklar",
+    "download": "İndir",
+    "in-library": "Kitaplıktadır",
+    "releases": "Sürümler"
   }
 }

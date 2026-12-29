@@ -1062,5 +1062,17 @@
     "media-preview": "Tìm và xem trước nội dung đa phương tiện trên web",
     "browser-controls": "Quản lý lượt tải từ trình duyệt",
     "download-packages": "Tải gói cài đặt"
+  },
+  "istore": {
+    "discover": "Khám phá",
+    "library": "Thư viện",
+    "search-placeholder": "Tìm kiếm kho lưu trữ GitHub...",
+    "add-to-library": "Thêm vào thư viện",
+    "no-results": "Không tìm thấy kết quả",
+    "no-assets": "Không có tài sản",
+    "assets": "Tài sản",
+    "download": "Tải xuống",
+    "in-library": "Đã có trong thư viện",
+    "releases": "Phiên bản"
   }
 }

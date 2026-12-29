@@ -1062,5 +1062,17 @@
     "media-preview": "Troba i previsualitza contingut multimèdia web",
     "browser-controls": "Gestiona les baixades des del navegador",
     "download-packages": "Baixa els paquets"
+  },
+  "istore": {
+    "discover": "Descobrir",
+    "library": "Biblioteca",
+    "search-placeholder": "Cerca repositoris de GitHub...",
+    "add-to-library": "Afegir a la biblioteca",
+    "no-results": "Sense resultats",
+    "no-assets": "Sense recursos",
+    "assets": "Recursos",
+    "download": "Descarrega",
+    "in-library": "A la biblioteca",
+    "releases": "Versions"
   }
 }

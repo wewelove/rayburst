@@ -1062,5 +1062,17 @@
     "media-preview": "Găsește și previzualizează conținut media web",
     "browser-controls": "Gestionează descărcările din browser",
     "download-packages": "Descarcă pachetele"
+  },
+  "istore": {
+    "discover": "Discover",
+    "library": "Library",
+    "search-placeholder": "Search GitHub repositories...",
+    "add-to-library": "Add to Library",
+    "no-results": "No results found",
+    "no-assets": "No assets",
+    "assets": "Assets",
+    "download": "Download",
+    "in-library": "In Library",
+    "releases": "Releases"
   }
 }

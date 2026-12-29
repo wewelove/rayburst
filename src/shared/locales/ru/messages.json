@@ -1062,5 +1062,17 @@
     "media-preview": "Поиск и предпросмотр медиафайлов в интернете",
     "browser-controls": "Управление загрузками из браузера",
     "download-packages": "Скачать пакеты"
+  },
+  "istore": {
+    "discover": "Открытия",
+    "library": "Библиотека",
+    "search-placeholder": "Поиск репозиториев GitHub...",
+    "add-to-library": "Добавить в библиотеку",
+    "no-results": "Ничего не найдено",
+    "no-assets": "Нет ресурсов",
+    "assets": "Ресурсы",
+    "download": "Скачать",
+    "in-library": "В библиотеке",
+    "releases": "Релизы"
   }
 }

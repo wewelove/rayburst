@@ -1062,5 +1062,17 @@
     "media-preview": "اكتشف وسائط الويب وعاينها",
     "browser-controls": "أدر التنزيلات من متصفحك",
     "download-packages": "تنزيل الحزم"
+  },
+  "istore": {
+    "discover": "اكتشف",
+    "library": "المكتبة",
+    "search-placeholder": "ابحث عن مستودعات GitHub...",
+    "add-to-library": "إضافة إلى المكتبة",
+    "no-results": "لا توجد نتائج",
+    "no-assets": "لا توجد أصول",
+    "assets": "الأصول",
+    "download": "تحميل",
+    "in-library": "في المكتبة",
+    "releases": "الإصدارات"
   }
 }

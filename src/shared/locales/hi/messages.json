@@ -1062,5 +1062,17 @@
     "media-preview": "वेब मीडिया खोजें और उसका पूर्वावलोकन करें",
     "browser-controls": "ब्राउज़र से डाउनलोड प्रबंधित करें",
     "download-packages": "पैकेज डाउनलोड करें"
+  },
+  "istore": {
+    "discover": "खोजें",
+    "library": "लाइब्रेरी",
+    "search-placeholder": "GitHub रिपॉजिटरी खोजें...",
+    "add-to-library": "लाइब्रेरी में जोड़ें",
+    "no-results": "कोई परिणाम नहीं मिला",
+    "no-assets": "कोई संपत्ति नहीं",
+    "assets": "संपत्तियां",
+    "download": "डाउनलोड करें",
+    "in-library": "लाइब्रेरी में है",
+    "releases": "रिलीज़"
   }
 }

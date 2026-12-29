@@ -1062,5 +1062,17 @@
     "media-preview": "Encontre e visualize mídias da web",
     "browser-controls": "Gerencie downloads pelo navegador",
     "download-packages": "Baixar pacotes"
+  },
+  "istore": {
+    "discover": "Descobrir",
+    "library": "Biblioteca",
+    "search-placeholder": "Pesquisar repositórios do GitHub...",
+    "add-to-library": "Adicionar à biblioteca",
+    "no-results": "Nenhum resultado",
+    "no-assets": "Sem ativos",
+    "assets": "Ativos",
+    "download": "Baixar",
+    "in-library": "Na biblioteca",
+    "releases": "Versões"
   }
 }

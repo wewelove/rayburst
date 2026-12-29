@@ -1062,5 +1062,17 @@
     "media-preview": "Откривайте и преглеждайте медия в уеб",
     "browser-controls": "Управлявайте изтеглянията от браузъра",
     "download-packages": "Изтегляне на пакети"
+  },
+  "istore": {
+    "discover": "Откриване",
+    "library": "Библиотека",
+    "search-placeholder": "Търсене на GitHub репозитории...",
+    "add-to-library": "Добавяне в библиотеката",
+    "no-results": "Няма намерени резултати",
+    "no-assets": "Няма ресурси",
+    "assets": "Ресурси",
+    "download": "Изтегляне",
+    "in-library": "В библиотеката",
+    "releases": "Версии"
   }
 }

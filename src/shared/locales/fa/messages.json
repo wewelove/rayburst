@@ -1062,5 +1062,17 @@
     "media-preview": "یافتن و پیش‌نمایش محتوای رسانه‌ای وب",
     "browser-controls": "مدیریت دانلودها از مرورگر",
     "download-packages": "دانلود بسته‌ها"
+  },
+  "istore": {
+    "discover": "کشف",
+    "library": "کتابخانه",
+    "search-placeholder": "جستجوی ذخیره‌گاه‌های GitHub...",
+    "add-to-library": "افزودن به کتابخانه",
+    "no-results": "نتیجه‌ای پیدا نشد",
+    "no-assets": "فایلی نیست",
+    "assets": "فایل‌ها",
+    "download": "دانلود",
+    "in-library": "در کتابخانه",
+    "releases": "نسخه‌ها"
   }
 }

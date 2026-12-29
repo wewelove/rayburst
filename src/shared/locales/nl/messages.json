@@ -1062,5 +1062,17 @@
     "media-preview": "Vind en bekijk webmedia",
     "browser-controls": "Beheer downloads vanuit je browser",
     "download-packages": "Pakketten downloaden"
+  },
+  "istore": {
+    "discover": "Ontdekken",
+    "library": "Bibliotheek",
+    "search-placeholder": "Zoek GitHub-repositories...",
+    "add-to-library": "Toevoegen aan bibliotheek",
+    "no-results": "Geen resultaten",
+    "no-assets": "Geen assets",
+    "assets": "Assets",
+    "download": "Downloaden",
+    "in-library": "In bibliotheek",
+    "releases": "Releases"
   }
 }

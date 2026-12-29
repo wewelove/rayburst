@@ -904,3 +904,116 @@ export interface TaskApi {
   purgeTaskRecords: () => Promise<void>
   saveSession: () => Promise<string>
 }
+// ── iStore: GitHub app discovery / library ──────────────────────────────
+// Mirror the Rust `services::istore::models` DTOs (serde camelCase on the wire).
+
+export interface AssetDTO {
+  githubAssetId: number
+  name: string
+  label?: string
+  contentType?: string
+  size: number
+  downloadUrl?: string
+  browserDownloadUrl: string
+}
+
+export interface ReleaseDTO {
+  githubReleaseId: number
+  tagName: string
+  version: string
+  releaseName?: string
+  releaseUrl?: string
+  publishedAt?: string
+  isPrerelease: boolean
+  isDraft: boolean
+  body?: string
+  assets: AssetDTO[]
+}
+
+export interface RepositoryDTO {
+  githubRepoId: number
+  fullName: string
+  name: string
+  owner: string
+  ownerAvatar?: string
+  description?: string
+  homepage?: string
+  license?: string
+  defaultBranch: string
+  stars: number
+  forks: number
+  watchers: number
+  openIssues: number
+  pushedAt?: string
+  updatedAt?: string
+  htmlUrl: string
+  private: boolean
+  inLibrary: boolean
+}
+
+export interface RepositorySearchDTO {
+  items: RepositoryDTO[]
+  totalCount: number
+  incompleteResults: boolean
+  page: number
+  perPage: number
+  etag?: string
+  notModified: boolean
+}
+
+export interface ReleaseListDTO {
+  items: ReleaseDTO[]
+  page: number
+  perPage: number
+  etag?: string
+  notModified: boolean
+}
+
+export interface AppDTO {
+  id: number
+  githubRepoId: number
+  owner: string
+  repo: string
+  name: string
+  description?: string
+  homepage?: string
+  license?: string
+  defaultBranch?: string
+  stars: number
+  forks: number
+  isFavorite: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+/** Wrapper returned by every iStore Tauri command. */
+export interface CommandPayload<T> {
+  requestId: number
+  data: T
+}
+
+export interface SearchRepositoriesParams {
+  q: string
+  page: number
+  perPage: number
+  etag?: string
+}
+
+export interface ListReleasesParams {
+  page: number
+  perPage: number
+  etag?: string
+}
+
+export interface AddAppInput {
+  githubRepoId: number
+  owner: string
+  repo: string
+  name: string
+  description?: string
+  homepage?: string
+  license?: string
+  defaultBranch?: string
+  stars: number
+  forks: number
+}

@@ -1,0 +1,377 @@
+//! iStore persistence: GitHub-sourced app library and related records.
+//!
+//! Purely additive on top of schema 8. Existing tables and records are never altered.
+
+use super::Database;
+use crate::error::AppError;
+use rusqlite::{params, OptionalExtension};
+
+/// A row from `iStore_apps`, mirrored to the frontend as `AppDTO`.
+#[derive(Debug, Clone)]
+pub struct AppRow {
+    pub id: i64,
+    pub github_repo_id: i64,
+    pub owner: String,
+    pub repo: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub homepage: Option<String>,
+    pub license: Option<String>,
+    pub default_branch: Option<String>,
+    pub stars: i64,
+    pub forks: i64,
+    pub is_favorite: bool,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+fn row_to_app(row: &rusqlite::Row) -> rusqlite::Result<AppRow> {
+    Ok(AppRow {
+        id: row.get("id")?,
+        github_repo_id: row.get("github_repo_id")?,
+        owner: row.get("owner")?,
+        repo: row.get("repo")?,
+        name: row.get("name")?,
+        description: row.get("description")?,
+        homepage: row.get("homepage")?,
+        license: row.get("license")?,
+        default_branch: row.get("default_branch")?,
+        stars: row.get("stars")?,
+        forks: row.get("forks")?,
+        is_favorite: row.get("is_favorite")?,
+        created_at: row.get("created_at")?,
+        updated_at: row.get("updated_at")?,
+    })
+}
+
+/// A row from `iStore_downloads`.
+#[derive(Debug, Clone)]
+pub struct DownloadRow {
+    pub id: String,
+    pub app_id: Option<i64>,
+    pub release_id: Option<i64>,
+    pub asset_id: Option<i64>,
+    pub aria2_gid: Option<String>,
+    pub file_path: Option<String>,
+    pub status: String,
+    pub downloaded_bytes: i64,
+    pub total_bytes: i64,
+    pub error_message: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub completed_at: Option<String>,
+}
+
+fn row_to_download(row: &rusqlite::Row) -> rusqlite::Result<DownloadRow> {
+    Ok(DownloadRow {
+        id: row.get("id")?,
+        app_id: row.get("app_id")?,
+        release_id: row.get("release_id")?,
+        asset_id: row.get("asset_id")?,
+        aria2_gid: row.get("aria2_gid")?,
+        file_path: row.get("file_path")?,
+        status: row.get("status")?,
+        downloaded_bytes: row.get("downloaded_bytes")?,
+        total_bytes: row.get("total_bytes")?,
+        error_message: row.get("error_message")?,
+        created_at: row.get("created_at")?,
+        updated_at: row.get("updated_at")?,
+        completed_at: row.get("completed_at")?,
+    })
+}
+
+impl Database {
+    /// Upsert an iStore app by `github_repo_id`, returning its stable `id`.
+    pub async fn istore_add_app(
+        &self,
+        github_repo_id: i64,
+        owner: &str,
+        repo: &str,
+        name: &str,
+        description: Option<&str>,
+        homepage: Option<&str>,
+        license: Option<&str>,
+        default_branch: Option<&str>,
+        stars: i64,
+        forks: i64,
+    ) -> Result<i64, AppError> {
+        let conn = self.connection().await?;
+        let id: i64 = conn.query_row(
+            "INSERT INTO iStore_apps
+                (github_repo_id, owner, repo, name, description, homepage, license, default_branch, stars, forks, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, CURRENT_TIMESTAMP)
+             ON CONFLICT(github_repo_id) DO UPDATE SET
+                owner = excluded.owner,
+                repo = excluded.repo,
+                name = excluded.name,
+                description = excluded.description,
+                homepage = excluded.homepage,
+                license = excluded.license,
+                default_branch = excluded.default_branch,
+                stars = excluded.stars,
+                forks = excluded.forks,
+                updated_at = CURRENT_TIMESTAMP
+             RETURNING id",
+            params![
+                github_repo_id,
+                owner,
+                repo,
+                name,
+                description,
+                homepage,
+                license,
+                default_branch,
+                stars,
+                forks,
+            ],
+            |row| row.get(0),
+        )?;
+        Ok(id)
+    }
+
+    pub async fn istore_get_app(&self, id: i64) -> Result<Option<AppRow>, AppError> {
+        Ok(self
+            .connection()
+            .await?
+            .query_row("SELECT * FROM iStore_apps WHERE id=?1", [id], row_to_app)
+            .optional()?)
+    }
+
+    pub async fn istore_get_app_by_github_id(
+        &self,
+        github_repo_id: i64,
+    ) -> Result<Option<AppRow>, AppError> {
+        Ok(self
+            .connection()
+            .await?
+            .query_row(
+                "SELECT * FROM iStore_apps WHERE github_repo_id=?1",
+                [github_repo_id],
+                row_to_app,
+            )
+            .optional()?)
+    }
+
+    pub async fn istore_list_apps(&self) -> Result<Vec<AppRow>, AppError> {
+        let conn = self.connection().await?;
+        let mut stmt = conn.prepare(
+            "SELECT * FROM iStore_apps ORDER BY is_favorite DESC, updated_at DESC, id DESC",
+        )?;
+        let rows = stmt
+            .query_map([], row_to_app)?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
+    pub async fn istore_remove_app(&self, id: i64) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute("DELETE FROM iStore_apps WHERE id=?1", params![id])?;
+        Ok(changes > 0)
+    }
+
+    pub async fn istore_toggle_favorite(&self, id: i64) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let present: bool = conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM iStore_apps WHERE id=?1)",
+                params![id],
+                |row| row.get(0),
+            )?;
+        if !present {
+            return Ok(false);
+        }
+        conn.execute(
+            "UPDATE iStore_apps SET is_favorite = 1 - is_favorite, updated_at = CURRENT_TIMESTAMP WHERE id=?1",
+            params![id],
+        )?;
+        let next: bool = conn
+            .query_row("SELECT is_favorite FROM iStore_apps WHERE id=?1", params![id], |row| row.get(0))?;
+        Ok(next)
+    }
+
+    /// Create an iStore download intent row. The caller controls the aria2 GID
+    /// (passed as `gid`) so id == gid, making the link atomic with no race.
+    pub async fn istore_create_download(
+        &self,
+        id: &str,
+        gid: &str,
+        app_id: Option<i64>,
+        release_id: Option<i64>,
+        asset_id: Option<i64>,
+        download_url: &str,
+        file_name: &str,
+    ) -> Result<(), AppError> {
+        let conn = self.connection().await?;
+        conn.execute(
+            "INSERT INTO iStore_downloads
+                (id, app_id, release_id, asset_id, aria2_gid, download_url, file_name, status, downloaded_bytes, total_bytes, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'downloading', 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+            params![id, gid, app_id, release_id, asset_id, download_url, file_name],
+        )?;
+        Ok(())
+    }
+
+    pub async fn istore_update_download_status(
+        &self,
+        id: &str,
+        status: &str,
+    ) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "UPDATE iStore_downloads SET status=?1, updated_at=CURRENT_TIMESTAMP WHERE id=?2",
+            params![status, id],
+        )?;
+        Ok(changes > 0)
+    }
+
+    pub async fn istore_update_download_progress(
+        &self,
+        id: &str,
+        downloaded: i64,
+        total: i64,
+    ) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "UPDATE iStore_downloads SET downloaded_bytes=?1, total_bytes=?2, updated_at=CURRENT_TIMESTAMP WHERE id=?3",
+            params![downloaded, total, id],
+        )?;
+        Ok(changes > 0)
+    }
+
+    pub async fn istore_complete_download(
+        &self,
+        id: &str,
+        file_path: &str,
+    ) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "UPDATE iStore_downloads SET status='complete', file_path=?1, downloaded_bytes=total_bytes, updated_at=CURRENT_TIMESTAMP, completed_at=CURRENT_TIMESTAMP WHERE id=?2",
+            params![file_path, id],
+        )?;
+        Ok(changes > 0)
+    }
+
+    pub async fn istore_fail_download(
+        &self,
+        id: &str,
+        error: &str,
+    ) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "UPDATE iStore_downloads SET status='error', error_message=?1, updated_at=CURRENT_TIMESTAMP WHERE id=?2",
+            params![error, id],
+        )?;
+        Ok(changes > 0)
+    }
+
+    pub async fn istore_get_download(&self, id: &str) -> Result<Option<DownloadRow>, AppError> {
+        Ok(self
+            .connection()
+            .await?
+            .query_row("SELECT * FROM iStore_downloads WHERE id=?1", params![id], row_to_download)
+            .optional()?)
+    }
+
+    pub async fn istore_get_downloads(&self) -> Result<Vec<DownloadRow>, AppError> {
+        let conn = self.connection().await?;
+        let mut stmt = conn.prepare("SELECT * FROM iStore_downloads ORDER BY created_at DESC, id DESC")?;
+        let rows = stmt
+            .query_map([], row_to_download)?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
+    pub async fn istore_remove_download(&self, id: &str) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute("DELETE FROM iStore_downloads WHERE id=?1", params![id])?;
+        Ok(changes > 0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn seed_app(db: &Database, github_repo_id: i64) -> AppRow {
+        db.istore_add_app(
+            github_repo_id,
+            "owner",
+            "repo",
+            "App",
+            Some("desc"),
+            Some("https://example.com"),
+            Some("MIT"),
+            Some("main"),
+            10,
+            5,
+        )
+        .await
+        .unwrap();
+        db.istore_get_app_by_github_id(github_repo_id)
+            .await
+            .unwrap()
+            .unwrap()
+    }
+
+    #[tokio::test]
+    async fn add_app_returns_id_and_is_retrievable() {
+        let db = Database::open_in_memory().unwrap();
+        let row = seed_app(&db, 1).await;
+        assert_eq!(row.github_repo_id, 1);
+        assert_eq!(row.name, "App");
+        assert!(!row.is_favorite);
+
+        let by_id = db.istore_get_app(row.id).await.unwrap().unwrap();
+        assert_eq!(by_id.github_repo_id, 1);
+    }
+
+    #[tokio::test]
+    async fn add_app_upserts_by_github_repo_id() {
+        let db = Database::open_in_memory().unwrap();
+        let first = seed_app(&db, 1).await;
+        let second = db
+            .istore_add_app(1, "owner", "repo", "Renamed", None, None, None, None, 99, 99)
+            .await
+            .unwrap();
+        assert_eq!(first.id, second);
+        let row = db.istore_get_app(first.id).await.unwrap().unwrap();
+        assert_eq!(row.name, "Renamed");
+        assert_eq!(row.stars, 99);
+    }
+
+    #[tokio::test]
+    async fn list_apps_orders_favorites_first() {
+        let db = Database::open_in_memory().unwrap();
+        seed_app(&db, 1).await;
+        seed_app(&db, 2).await;
+        db.istore_toggle_favorite(2).await.unwrap();
+        let apps = db.istore_list_apps().await.unwrap();
+        assert_eq!(apps.len(), 2);
+        assert!(apps[0].is_favorite);
+        assert_eq!(apps[0].github_repo_id, 2);
+    }
+
+    #[tokio::test]
+    async fn toggle_favorite_flips_and_returns_next() {
+        let db = Database::open_in_memory().unwrap();
+        let row = seed_app(&db, 1).await;
+        assert!(!row.is_favorite);
+
+        assert!(db.istore_toggle_favorite(row.id).await.unwrap());
+        assert!(db.istore_get_app(row.id).await.unwrap().unwrap().is_favorite);
+
+        assert!(!db.istore_toggle_favorite(row.id).await.unwrap());
+        assert!(!db.istore_get_app(row.id).await.unwrap().unwrap().is_favorite);
+
+        assert!(!db.istore_toggle_favorite(9999).await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn remove_app_cascades_and_reports_missing() {
+        let db = Database::open_in_memory().unwrap();
+        let row = seed_app(&db, 1).await;
+        assert!(db.istore_remove_app(row.id).await.unwrap());
+        assert!(!db.istore_remove_app(row.id).await.unwrap());
+        assert!(db.istore_get_app(row.id).await.unwrap().is_none());
+    }
+}

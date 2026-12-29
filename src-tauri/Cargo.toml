@@ -73,6 +73,10 @@ rayburst-browser-launcher = { path = "native-messaging" }
 rust-i18n = "4.2.1"
 fluent-langneg = { version = "0.14.2", features = ["cldr"] }
 
+[dev-dependencies]
+# Mocks the GitHub REST API in service unit tests; no network, no GitHub rate limit consumption.
+httpmock = "0.8"
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
     "Win32_Graphics_Dwm",

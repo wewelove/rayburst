@@ -1,0 +1,51 @@
+//! iStore 服务层：GitHub 发现客户端与请求取消注册表。
+//!
+//! 业务逻辑在此处，命令层只负责参数校验与 DTO 转换。
+pub mod github;
+pub mod matcher;
+pub mod models;
+pub use github::GitHubClient;
+pub use matcher::{
+    Architecture, CandidateScore, Confidence, MatchResult, PackageFormat, Platform,
+};
+
+/// 飞行中 GitHub 请求的取消注册表，供前端通过请求 id 主动中止检索。
+#[derive(Default)]
+pub struct CancelState {
+    requests: tokio::sync::Mutex<std::collections::HashMap<u64, tokio::task::AbortHandle>>,
+    next_id: std::sync::atomic::AtomicU64,
+}
+
+impl CancelState {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// 产生下一个请求 id。
+    pub fn next_id(&self) -> u64 {
+        self.next_id.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// 注册一个飞行任务的 AbortHandle。
+    pub async fn register(&self, id: u64, handle: tokio::task::AbortHandle) {
+        self.requests.lock().await.insert(id, handle);
+    }
+
+    /// 取消指定请求，已完成的请求返回 false。
+    pub async fn abort(&self, id: u64) -> bool {
+        self.requests
+            .lock()
+            .await
+            .remove(&id)
+            .map(|handle| {
+                handle.abort();
+                true
+            })
+            .unwrap_or(false)
+    }
+
+    /// 任务完成后从注册表移出，避免泄漏。
+    pub async fn unregister(&self, id: u64) {
+        self.requests.lock().await.remove(&id);
+    }
+}

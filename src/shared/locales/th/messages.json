@@ -1062,5 +1062,17 @@
     "media-preview": "ค้นหาและดูตัวอย่างสื่อบนเว็บ",
     "browser-controls": "จัดการการดาวน์โหลดจากเบราว์เซอร์",
     "download-packages": "ดาวน์โหลดแพ็กเกจ"
+  },
+  "istore": {
+    "discover": "ค้นพบ",
+    "library": "คลัง",
+    "search-placeholder": "ค้นหาที่เก็บ GitHub...",
+    "add-to-library": "เพิ่มลงในคลัง",
+    "no-results": "ไม่พบผลลัพธ์",
+    "no-assets": "ไม่มีไฟล์",
+    "assets": "ไฟล์",
+    "download": "ดาวน์โหลด",
+    "in-library": "อยู่ในคลังแล้ว",
+    "releases": "เวอร์ชัน"
   }
 }

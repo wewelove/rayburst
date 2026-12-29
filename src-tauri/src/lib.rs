@@ -968,7 +968,6 @@ pub fn run() {
             commands::clipboard_baseline_wanted,
             commands::clipboard_offer,
         ])
-        // ── Window event interception ─────────────────────────────────
         //
         // Registered via `on_window_event` — the FIRST hook in Tauri's
         // event lifecycle.  Handles two events:

@@ -1062,5 +1062,17 @@
     "media-preview": "Webes média keresése és előnézete",
     "browser-controls": "Letöltések kezelése a böngészőből",
     "download-packages": "Csomagok letöltése"
+  },
+  "istore": {
+    "discover": "Fedezze fel",
+    "library": "Könyvtár",
+    "search-placeholder": "GitHub-tárak keresése...",
+    "add-to-library": "Hozzáadás a könyvtárhoz",
+    "no-results": "Nincs találat",
+    "no-assets": "Nincsenek eszközök",
+    "assets": "Eszközök",
+    "download": "Letöltés",
+    "in-library": "A könyvtárban",
+    "releases": "Kiadások"
   }
 }

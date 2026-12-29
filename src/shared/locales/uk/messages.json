@@ -1062,5 +1062,17 @@
     "media-preview": "Пошук і попередній перегляд медіафайлів в інтернеті",
     "browser-controls": "Керування завантаженнями з браузера",
     "download-packages": "Завантажити пакунки"
+  },
+  "istore": {
+    "discover": "Відкриття",
+    "library": "Бібліотека",
+    "search-placeholder": "Пошук репозиторіїв GitHub...",
+    "add-to-library": "Додати в бібліотеку",
+    "no-results": "Нічого не знайдено",
+    "no-assets": "Немає ресурсів",
+    "assets": "Ресурси",
+    "download": "Завантажити",
+    "in-library": "В бібліотеці",
+    "releases": "Релизи"
   }
 }

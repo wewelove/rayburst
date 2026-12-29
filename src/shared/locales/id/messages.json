@@ -1062,5 +1062,17 @@
     "media-preview": "Temukan dan pratinjau media web",
     "browser-controls": "Kelola unduhan dari browser",
     "download-packages": "Unduh paket"
+  },
+  "istore": {
+    "discover": "Telusuri",
+    "library": "Perpustakaan",
+    "search-placeholder": "Cari repositori GitHub...",
+    "add-to-library": "Tambahkan ke perpustakaan",
+    "no-results": "Tidak ada hasil",
+    "no-assets": "Tidak ada aset",
+    "assets": "Aset",
+    "download": "Unduh",
+    "in-library": "Tersedia di perpustakaan",
+    "releases": "Rilis"
   }
 }

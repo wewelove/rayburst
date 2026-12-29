@@ -1062,5 +1062,17 @@
     "media-preview": "探索並預覽網頁媒體",
     "browser-controls": "在瀏覽器中管理下載",
     "download-packages": "下載安裝套件"
+  },
+  "istore": {
+    "discover": "發現",
+    "library": "資料庫",
+    "search-placeholder": "搜尋 GitHub 儲存庫...",
+    "add-to-library": "添加到資料庫",
+    "no-results": "未找到結果",
+    "no-assets": "無資源",
+    "assets": "資源",
+    "download": "下載",
+    "in-library": "已入庫",
+    "releases": "版本"
   }
 }
