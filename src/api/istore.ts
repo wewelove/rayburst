@@ -28,6 +28,10 @@ import type {
   UpdateAppOutput,
   UninstallAppInput,
   UninstallAppOutput,
+  IStoreSettings,
+  MatchAssetsOutput,
+  MatchAssetsParams,
+  OperationDTO,
 } from '@shared/types'
 
 const TARGET = 'iStore'
@@ -129,12 +133,19 @@ const api = {
   abortRequest,
   startDownload,
   cancelDownload,
+  pauseDownload,
+  resumeDownload,
+  removeDownload,
   listDownloads,
   getDownload,
   verifyDownload,
   checkUpdates,
   updateApp,
   uninstallApp,
+  getSettings,
+  setSettings,
+  matchAssets,
+  getOperationHistory,
 }
 
 export default api
@@ -155,9 +166,24 @@ export async function startDownload(input: StartDownloadInput): Promise<CommandP
   })
 }
 
-/** Pause an iStore download (graceful, keeps files). */
+/** Cancel an iStore download (removes the aria2 task without deleting user files). */
 export async function cancelDownload(id: string): Promise<CommandPayload<void>> {
   return invoke<CommandPayload<void>>('istore_cancel_download', { id })
+}
+
+/** Pause an iStore download, keeping partial files. */
+export async function pauseDownload(id: string): Promise<CommandPayload<void>> {
+  return invoke<CommandPayload<void>>('istore_pause_download', { id })
+}
+
+/** Resume a paused iStore download. */
+export async function resumeDownload(id: string): Promise<CommandPayload<void>> {
+  return invoke<CommandPayload<void>>('istore_resume_download', { id })
+}
+
+/** Remove an iStore download record. */
+export async function removeDownload(id: string): Promise<CommandPayload<void>> {
+  return invoke<CommandPayload<void>>('istore_remove_download', { id })
 }
 
 /** List all iStore download records. */
@@ -198,5 +224,31 @@ export async function uninstallApp(input: UninstallAppInput): Promise<CommandPay
   return invoke<CommandPayload<UninstallAppOutput>>('istore_uninstall', {
     appId: input.appId,
     keepData: input.keepData,
+  })
+}
+
+/** Read persisted iStore settings (download/install dirs and preferred format). */
+export async function getSettings(): Promise<CommandPayload<IStoreSettings>> {
+  return invoke<CommandPayload<IStoreSettings>>('istore_get_settings')
+}
+
+/** Persist iStore settings through the native config store. */
+export async function setSettings(settings: IStoreSettings): Promise<CommandPayload<IStoreSettings>> {
+  return invoke<CommandPayload<IStoreSettings>>('istore_set_settings', {
+    settings,
+  })
+}
+
+/** Read install/update/uninstall operation history for an app. */
+export async function getOperationHistory(appId: number): Promise<CommandPayload<OperationDTO[]>> {
+  return invoke<CommandPayload<OperationDTO[]>>('istore_get_operation_history', { appId })
+}
+
+/** Match release assets against the current OS and CPU architecture. */
+export async function matchAssets(params: MatchAssetsParams): Promise<CommandPayload<MatchAssetsOutput>> {
+  return invoke<CommandPayload<MatchAssetsOutput>>('istore_match_assets', {
+    owner: params.owner,
+    repo: params.repo,
+    tag: params.tag,
   })
 }

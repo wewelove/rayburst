@@ -139,6 +139,11 @@ async fn event_loop(
             Ok(count) => log::info!("aria2_events: reconciled {count} lifecycle records"),
             Err(error) => log::warn!("aria2_events: lifecycle reconciliation failed: {error}"),
         }
+        match super::istore::coordination::reconcile(&app, &aria2).await {
+            Ok(0) => {}
+            Ok(count) => log::info!("aria2_events: reconciled {count} iStore downloads"),
+            Err(error) => log::warn!("aria2_events: iStore reconciliation failed: {error}"),
+        }
         log::info!("aria2_events: websocket listening");
 
         let disconnected = receive_events(&app, &aria2, &mut socket, &mut stop_rx).await;
@@ -243,6 +248,11 @@ async fn handle_native_event(
         return Ok(());
     }
 
+    if let Some(db_state) = app.try_state::<crate::database::DatabaseState>() {
+        if let Ok(task) = aria2.tell_status(&event.gid).await {
+            let _ = super::istore::coordination::sync_task(&db_state.0, &task).await;
+        }
+    }
     let task = aria2.tell_status(&event.gid).await?;
     let Some(event_name) = event.kind.lifecycle_event() else {
         return Ok(());

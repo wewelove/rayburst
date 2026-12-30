@@ -9,7 +9,7 @@ pub use credentials::HttpAuthCredential;
 pub use history::{HistoryPage, HistoryPageInput, HistoryRecord};
 use rusqlite::Connection;
 pub use selection::{MagnetSelectionPolicy, SelectionIntent};
-pub use istore::{AppRow, DownloadRow};
+pub use istore::{AppRow, DownloadRow, OperationRow};
 use std::{path::Path, sync::Arc};
 use tokio::sync::{MappedMutexGuard, Mutex, MutexGuard};
 
@@ -110,5 +110,60 @@ mod tests {
             .query_row("SELECT value FROM future", [], |row| row.get(0))
             .expect("row");
         assert_eq!((version, value.as_str()), (newer, "kept"));
+    }
+
+    #[tokio::test]
+    async fn schema_7_upgrades_to_8_preserving_existing_records() {
+        let root = tempfile::tempdir().expect("temporary directory");
+        let path = root.path().join("history.db");
+        let conn = Connection::open(&path).expect("database");
+        conn.execute_batch(
+            "PRAGMA foreign_keys=ON;
+             CREATE TABLE download_history (
+               id INTEGER PRIMARY KEY AUTOINCREMENT,
+               gid TEXT NOT NULL UNIQUE,
+               name TEXT NOT NULL,
+               uri TEXT, dir TEXT, total_length INTEGER DEFAULT 0,
+               status TEXT NOT NULL, task_type TEXT DEFAULT 'uri',
+               added_at DATETIME, created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+               completed_at DATETIME, meta TEXT
+             );
+             INSERT INTO download_history (gid, name, status) VALUES ('old-gid', 'older.bin', 'complete');
+             PRAGMA user_version = 7;",
+        )
+        .expect("v7 schema");
+        drop(conn);
+
+        let db = Database::open(&path).expect("upgrade to v8");
+        assert_eq!(db.schema_version().await.expect("schema version"), 8);
+        let conn = Connection::open(&path).expect("verify history");
+        let name: String = conn
+            .query_row("SELECT name FROM download_history WHERE gid='old-gid'", [], |row| row.get(0))
+            .expect("preserved row");
+        assert_eq!(name, "older.bin");
+        drop(conn);
+
+        // Foreign keys and the unique github_repo_id constraint are enforced on v8.
+        let conn = Connection::open(&path).expect("database");
+        conn.execute_batch("PRAGMA foreign_keys=ON;")
+            .expect("foreign keys");
+        assert!(conn
+            .execute(
+                "INSERT INTO iStore_apps (github_repo_id, owner, repo, name) VALUES (1, 'o', 'r', 'A')",
+                [],
+            )
+            .is_ok());
+        assert!(conn
+            .execute(
+                "INSERT INTO iStore_apps (github_repo_id, owner, repo, name) VALUES (1, 'o2', 'r2', 'B')",
+                [],
+            )
+            .is_err());
+        assert!(conn
+            .execute(
+                "INSERT INTO iStore_releases (app_id, github_release_id, tag_name, version) VALUES (999, 1, 'v1', '1.0.0')",
+                [],
+            )
+            .is_err());
     }
 }

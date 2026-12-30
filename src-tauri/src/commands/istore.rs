@@ -10,7 +10,7 @@ use crate::{
     error::AppError,
     services::downloads::{submit, TaskInput},
     services::istore::{
-        models::*, AssetMatcher, CancelState, GitHubClient, InstallerKind,
+        emit_istore_event, models::*, AssetMatcher, CancelState, GitHubClient, InstallerKind,
         PortableZipInstaller, Platform, Architecture, PackageFormat, InstallResult,
         installer_for, AssetInfo, InstallPlan,
     },
@@ -25,6 +25,51 @@ use dirs;
 use uuid::Uuid;
 
 const GITHUB_TOKEN_ORIGIN: &str = "https://api.github.com";
+const ISTORE_SETTINGS_KEY: &str = "istore";
+
+fn default_istore_settings() -> IStoreSettings {
+    IStoreSettings {
+        download_dir: String::new(),
+        install_dir: String::new(),
+        default_package_format: "auto".to_string(),
+    }
+}
+
+fn istore_settings(app: &AppHandle) -> Result<IStoreSettings, AppError> {
+    let store = app
+        .store("config.json")
+        .map_err(|_| AppError::Store("config store is unavailable".into()))?;
+    let saved = store
+        .get(ISTORE_SETTINGS_KEY)
+        .and_then(|value| serde_json::from_value::<IStoreSettings>(value).ok())
+        .unwrap_or_else(default_istore_settings);
+    Ok(IStoreSettings {
+        download_dir: if saved.download_dir.trim().is_empty() {
+            istore_download_dir()?
+        } else {
+            saved.download_dir
+        },
+        install_dir: if saved.install_dir.trim().is_empty() {
+            default_istore_install_dir()?
+        } else {
+            saved.install_dir
+        },
+        default_package_format: if saved.default_package_format.trim().is_empty() {
+            "auto".to_string()
+        } else {
+            saved.default_package_format
+        },
+    })
+}
+
+fn default_istore_install_dir() -> Result<String, AppError> {
+    let base = dirs::data_dir()
+        .ok_or_else(|| AppError::Io("cannot resolve data directory".into()))?
+        .join(crate::APP_ID)
+        .join("istore")
+        .join("apps");
+    Ok(base.to_string_lossy().to_string())
+}
 
 fn istore_download_dir() -> Result<String, AppError> {
     let base = dirs::data_dir()
@@ -36,15 +81,11 @@ fn istore_download_dir() -> Result<String, AppError> {
 }
 
 fn sanitize_file_name(name: &str) -> String {
-    let cleaned = name
-        .split(|c: char| matches!(c, '/' | '\\'))
-        .last()
-        .unwrap_or(name)
-        .to_string();
+    let cleaned = name.rsplit(['/', '\\']).next().unwrap_or(name);
     if cleaned.is_empty() || cleaned == "." || cleaned == ".." || cleaned.contains('\0') {
         "download".to_string()
     } else {
-        cleaned
+        cleaned.to_string()
     }
 }
 
@@ -214,10 +255,12 @@ pub async fn istore_update(
     let installed = installed
         .ok_or_else(|| AppError::InvalidInput("app is not installed".into()))?;
     let install_path = installed.install_path.clone();
+    let download_dir = istore_settings(&app)?.download_dir;
     let app_handle = app.clone();
 
     // Record the update operation.
     let op_id = Uuid::new_v4().to_string();
+    let update_op_id = op_id.clone();
     database
         .0
         .istore_record_operation(
@@ -258,11 +301,17 @@ pub async fn istore_update(
         // 3. Download via Aria2 with media: "file".
         let download_id = Uuid::new_v4().to_string();
         let safe_name = sanitize_file_name(&asset.name);
-        let dir = istore_download_dir()?;
+        let dir = download_dir;
         std::fs::create_dir_all(&dir)?;
         let options = serde_json::json!({
             "media": "file", "gid": download_id, "dir": dir, "out": safe_name,
         });
+        db.istore_create_download(
+            &download_id, &download_id, Some(input.app_id), None,
+            Some(asset.github_asset_id as i64),
+            &asset.download_url, &safe_name,
+        )
+        .await?;
         let _gid = submit(
             &app_handle,
             TaskInput::Uris(vec![asset.download_url.clone()]),
@@ -314,15 +363,23 @@ pub async fn istore_update(
         };
         let result = dispatch_installer(installer_kind, &plan).await?;
 
-        // 6. Record installed version.
-        db.istore_record_operation(
+        // 6. Record the updated install version and complete the operation.
+        db.istore_record_install(
+            result.app_id,
+            &result.installed_version,
+            &format!("{:?}", installer_kind),
+            &result.install_path,
+            result.data_path.as_deref(),
+            Some(&format!("{:?}", installer_kind)),
+            Some(&download_id),
+            true,
+        )
+        .await?;
+        db.istore_finish_operation(
             &op_id,
-            input.app_id,
-            "update",
             "completed",
             Some("installed"),
             100,
-            None,
             None,
             None,
         )
@@ -337,13 +394,44 @@ pub async fn istore_update(
     cancel.register(request_id, handle.abort_handle()).await;
     let result = handle.await;
     cancel.unregister(request_id).await;
-    let data = result.map_err(|_| AppError::Cancelled("update task joined unexpectedly".into()))??;
+    let data = match result {
+        Ok(Ok(data)) => {
+            emit_istore_event(
+                crate::services::istore::events::OPERATION_CHANGED,
+                serde_json::json!({ "appId": input.app_id, "operation": "update", "status": "completed" }),
+            );
+            data
+        }
+        Ok(Err(error)) => {
+            let message = error.to_string();
+            let _ = database
+                .0
+                .istore_finish_operation(&update_op_id, "failed", Some("update failed"), 0, None, Some(&message))
+                .await;
+            emit_istore_event(
+                crate::services::istore::events::OPERATION_CHANGED,
+                serde_json::json!({ "appId": input.app_id, "operation": "update", "status": "failed", "errorMessage": message }),
+            );
+            return Err(error);
+        }
+        Err(_) => {
+            let _ = database
+                .0
+                .istore_finish_operation(&update_op_id, "cancelled", Some("update aborted"), 0, None, None)
+                .await;
+            emit_istore_event(
+                crate::services::istore::events::OPERATION_CHANGED,
+                serde_json::json!({ "appId": input.app_id, "operation": "update", "status": "cancelled" }),
+            );
+            return Err(AppError::Cancelled("update task joined unexpectedly".into()));
+        }
+    };
     Ok(CommandPayload::new(request_id, data))
 }
 
 #[tauri::command]
 pub async fn istore_uninstall(
-    app: AppHandle,
+    _app: AppHandle,
     database: State<'_, DatabaseState>,
     input: UninstallAppInput,
 ) -> Result<CommandPayload<UninstallAppOutput>, AppError> {
@@ -355,8 +443,30 @@ pub async fn istore_uninstall(
     let (_app, installed) = detail;
     let installed = installed
         .ok_or_else(|| AppError::InvalidInput("app is not installed".into()))?;
+    if !installed.is_managed {
+        return Err(AppError::InvalidInput(
+            "app is not managed by iStore; refusing to uninstall".into(),
+        ));
+    }
 
-    let install_path = std::path::Path::new(&installed.install_path);
+    let install_root = std::path::Path::new(&installed.install_path);
+    // Verify the canonical path stays inside an iStore-managed install tree.
+    let canonical_root = install_root
+        .canonicalize()
+        .map_err(|_| AppError::InvalidInput("install path does not exist or cannot be resolved".into()))?;
+    let allowed_roots = [
+        dirs::data_dir().map(|base| base.join(crate::APP_ID).join("istore")),
+        Some(default_istore_install_dir().map(std::path::PathBuf::from).unwrap_or_default()),
+    ];
+    if !allowed_roots.iter().flatten().any(|root| {
+        root.canonicalize()
+            .map(|canonical| canonical_root.starts_with(canonical))
+            .unwrap_or(false)
+    }) {
+        return Err(AppError::InvalidInput(
+            "install path is outside iStore-managed directories".into(),
+        ));
+    }
     let data_path = installed.data_path.as_deref().map(std::path::Path::new);
 
     // Record uninstall operation.
@@ -376,21 +486,36 @@ pub async fn istore_uninstall(
         )
         .await?;
 
-    // Remove install directory (never touch user data_path).
-    if install_path.exists() {
-        // Safety: refuse to delete anything outside the expected install tree.
-        let canonical = install_path.canonicalize().unwrap_or_else(|_| install_path.to_path_buf());
-        if !canonical.starts_with(std::env::temp_dir()) && !canonical.starts_with(dirs::data_dir().unwrap_or_default()) {
-            return Err(AppError::InvalidInput("install path is outside allowed directories".into()));
+    // Dispatch to the recorded installer strategy; only iStore-managed files are removed.
+    let kind = match installed.uninstall_strategy.as_deref() {
+        Some("PortableZip") | None => InstallerKind::PortableZip,
+        Some("Msi") => InstallerKind::Msi,
+        Some("Pkg") => InstallerKind::Pkg,
+        Some("Deb") => InstallerKind::Deb,
+        Some("Rpm") => InstallerKind::Rpm,
+        Some("Exe") => InstallerKind::Exe,
+        Some(other) => {
+            return Err(AppError::InvalidInput(format!(
+                "unknown uninstall strategy: {other}"
+            )))
         }
-        let _ = std::fs::remove_dir_all(install_path);
-    }
+    };
+    let _ = dispatch_uninstaller(kind, input.app_id).await?;
+    // Portable app removal: delete only the exact install directory under the verified root.
+    std::fs::remove_dir_all(&canonical_root)
+        .map_err(|error| AppError::Io(format!("cannot remove install directory: {error}")))?;
 
-    // Optionally remove user data.
+    // Optionally remove user data, with the same boundary check.
     if !input.keep_data {
         if let Some(dp) = data_path {
-            if dp.exists() {
-                let _ = std::fs::remove_dir_all(dp);
+            if let Ok(canonical_dp) = dp.canonicalize() {
+                if allowed_roots.iter().flatten().any(|root| {
+                    root.canonicalize()
+                        .map(|canonical| canonical_dp.starts_with(canonical))
+                        .unwrap_or(false)
+                }) {
+                    let _ = std::fs::remove_dir_all(&canonical_dp);
+                }
             }
         }
     }
@@ -400,20 +525,16 @@ pub async fn istore_uninstall(
 
     database
         .0
-        .istore_record_operation(
+        .istore_finish_operation(
             &op_id,
-            input.app_id,
-            "uninstall",
             if removed { "completed" } else { "failed" },
             Some("removed installed-apps record"),
             100,
             None,
             None,
-            None,
         )
         .await?;
 
-    let _ = app;
     Ok(CommandPayload::new(0, UninstallAppOutput {
         app_id: input.app_id,
         removed,
@@ -655,6 +776,44 @@ pub async fn istore_toggle_favorite(
 }
 
 #[tauri::command]
+pub async fn istore_get_settings(
+    app: AppHandle,
+) -> Result<CommandPayload<IStoreSettings>, AppError> {
+    Ok(CommandPayload::new(0, istore_settings(&app)?))
+}
+
+#[tauri::command]
+pub async fn istore_set_settings(
+    app: AppHandle,
+    settings: IStoreSettings,
+) -> Result<CommandPayload<IStoreSettings>, AppError> {
+    if !settings.default_package_format.is_empty()
+        && !["auto", "zip", "exe", "msi", "dmg", "pkg", "appimage", "deb", "rpm", "tar.gz"]
+            .contains(&settings.default_package_format.to_ascii_lowercase().as_str())
+    {
+        return Err(AppError::InvalidInput(
+            "invalid default package format".into(),
+        ));
+    }
+    let store = app
+        .store("config.json")
+        .map_err(|_| AppError::Store("config store is unavailable".into()))?;
+    let saved = IStoreSettings {
+        download_dir: settings.download_dir.trim().to_string(),
+        install_dir: settings.install_dir.trim().to_string(),
+        default_package_format: settings
+            .default_package_format
+            .trim()
+            .to_ascii_lowercase(),
+    };
+    store.set(ISTORE_SETTINGS_KEY, serde_json::to_value(&saved)?);
+    store
+        .save()
+        .map_err(|error| AppError::Store(format!("failed to persist iStore settings: {error}")))?;
+    Ok(CommandPayload::new(0, istore_settings(&app)?))
+}
+
+#[tauri::command]
 pub async fn istore_github_token_set(
     database: State<'_, DatabaseState>,
     token: String,
@@ -702,7 +861,7 @@ pub async fn istore_start_download(
         &id, &id, input.app_id, input.release_id, input.asset_id,
         &input.download_url, &safe_name,
     ).await?;
-    let dir = istore_download_dir()?;
+    let dir = istore_settings(&app)?.download_dir;
     std::fs::create_dir_all(&dir)?;
     let options = serde_json::json!({
         "media": "file", "gid": id, "dir": dir, "out": safe_name,
@@ -725,9 +884,54 @@ pub async fn istore_cancel_download(
     let record = database.0.istore_get_download(&id).await?
         .ok_or_else(|| AppError::NotFound(format!("download {id} not found")))?;
     if let Some(gid) = record.aria2_gid {
-        let _ = crate::commands::aria2::aria2_pause(app.clone(), engine, gid).await;
+        let _ = crate::commands::aria2::aria2_pause(app, engine.clone(), gid.clone()).await;
+        let _ = crate::commands::aria2::aria2_force_remove(engine, gid).await;
     }
     let _ = database.0.istore_update_download_status(&id, "cancelled").await;
+    Ok(CommandPayload::new(0, ()))
+}
+
+#[tauri::command]
+pub async fn istore_pause_download(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    engine: State<'_, TaskServiceState>,
+    id: String,
+) -> Result<CommandPayload<()>, AppError> {
+    let record = database.0.istore_get_download(&id).await?
+        .ok_or_else(|| AppError::NotFound(format!("download {id} not found")))?;
+    if let Some(gid) = record.aria2_gid {
+        crate::commands::aria2::aria2_pause(app, engine, gid).await?;
+    }
+    let _ = database.0.istore_update_download_status(&id, "paused").await;
+    Ok(CommandPayload::new(0, ()))
+}
+
+#[tauri::command]
+pub async fn istore_resume_download(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    engine: State<'_, TaskServiceState>,
+    id: String,
+) -> Result<CommandPayload<()>, AppError> {
+    let record = database.0.istore_get_download(&id).await?
+        .ok_or_else(|| AppError::NotFound(format!("download {id} not found")))?;
+    if let Some(gid) = record.aria2_gid {
+        crate::commands::aria2::aria2_unpause(app, engine, gid).await?;
+    }
+    let _ = database.0.istore_update_download_status(&id, "downloading").await;
+    Ok(CommandPayload::new(0, ()))
+}
+
+#[tauri::command]
+pub async fn istore_remove_download(
+    database: State<'_, DatabaseState>,
+    id: String,
+) -> Result<CommandPayload<()>, AppError> {
+    let removed = database.0.istore_remove_download(&id).await?;
+    if !removed {
+        return Err(AppError::NotFound(format!("download {id} not found")));
+    }
     Ok(CommandPayload::new(0, ()))
 }
 
@@ -840,6 +1044,19 @@ pub async fn istore_install(
         data_path: None,
     };
     let result = dispatch_installer(installer_kind, &plan).await?;
+    database
+        .0
+        .istore_record_install(
+            result.app_id,
+            &result.installed_version,
+            &format!("{:?}", installer_kind),
+            &result.install_path,
+            result.data_path.as_deref(),
+            Some(&format!("{:?}", installer_kind)),
+            Some(&input.download_id),
+            true,
+        )
+        .await?;
     Ok(CommandPayload::new(0, InstallAppOutput {
         app_id: result.app_id,
         installed_version: result.installed_version,
@@ -908,6 +1125,84 @@ async fn dispatch_installer(
 ) -> Result<InstallResult, AppError> {
     match kind {
         InstallerKind::PortableZip => PortableZipInstaller::new().install(plan).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+/// Read recorded install/update/uninstall operations for an app, newest first.
+#[tauri::command]
+pub async fn istore_get_operation_history(
+    database: State<'_, DatabaseState>,
+    app_id: i64,
+) -> Result<CommandPayload<Vec<OperationDTO>>, AppError> {
+    let rows = database.0.istore_get_operations(app_id).await?;
+    Ok(CommandPayload::new(
+        0,
+        rows.iter().map(OperationDTO::from).collect(),
+    ))
+}
+
+/// Platform-specific installer uninstall dispatch.
+#[cfg(target_os = "windows")]
+async fn dispatch_uninstaller(
+    kind: InstallerKind,
+    app_id: i64,
+) -> Result<crate::services::istore::UninstallResult, AppError> {
+    use crate::services::istore::{ExeInstaller, MsiInstaller};
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().uninstall(app_id).await,
+        InstallerKind::Msi => MsiInstaller::new().uninstall(app_id).await,
+        InstallerKind::Exe => ExeInstaller::new().uninstall(app_id).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+#[cfg(target_os = "macos")]
+async fn dispatch_uninstaller(
+    kind: InstallerKind,
+    app_id: i64,
+) -> Result<crate::services::istore::UninstallResult, AppError> {
+    use crate::services::istore::PkgInstaller;
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().uninstall(app_id).await,
+        InstallerKind::Pkg => PkgInstaller::new().uninstall(app_id).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+#[cfg(target_os = "linux")]
+async fn dispatch_uninstaller(
+    kind: InstallerKind,
+    app_id: i64,
+) -> Result<crate::services::istore::UninstallResult, AppError> {
+    use crate::services::istore::{DebInstaller, RpmInstaller};
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().uninstall(app_id).await,
+        InstallerKind::Deb => DebInstaller::new().uninstall(app_id).await,
+        InstallerKind::Rpm => RpmInstaller::new().uninstall(app_id).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+#[cfg(not(any(
+    target_os = "windows",
+    target_os = "macos",
+    target_os = "linux"
+)))]
+async fn dispatch_uninstaller(
+    kind: InstallerKind,
+    app_id: i64,
+) -> Result<crate::services::istore::UninstallResult, AppError> {
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().uninstall(app_id).await,
         _ => Err(AppError::InvalidInput(
             "installer not available on this platform".into(),
         )),

@@ -80,7 +80,6 @@ const isIStore = computed(
           <RouterLink
             :to="{ name: item.key }"
             class="sidebar-item"
-            :class="{ active: isIStore }"
             :aria-label="item.label"
             :aria-current="isIStore ? 'page' : undefined"
           >

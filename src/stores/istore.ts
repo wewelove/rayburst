@@ -23,12 +23,19 @@ import {
   toggleFavorite as apiToggleFavorite,
   startDownload as apiStartDownload,
   cancelDownload as apiCancelDownload,
+  pauseDownload as apiPauseDownload,
+  resumeDownload as apiResumeDownload,
+  removeDownload as apiRemoveDownload,
   listDownloads as apiListDownloads,
   getDownload as apiGetDownload,
   verifyDownload as apiVerifyDownload,
   checkUpdates as apiCheckUpdates,
   updateApp as apiUpdateApp,
   uninstallApp as apiUninstallApp,
+  getSettings as apiGetSettings,
+  setSettings as apiSetSettings,
+  matchAssets as apiMatchAssets,
+  getOperationHistory as apiGetOperationHistory,
 } from '@/api/istore'
 import type {
   AddAppInput,
@@ -49,6 +56,10 @@ import type {
   UninstallAppOutput,
   UpdateAppInput,
   UninstallAppInput,
+  IStoreSettings,
+  MatchAssetsOutput,
+  MatchAssetsParams,
+  OperationDTO,
 } from '@shared/types'
 
 export const useIStoreStore = defineStore('istore', () => {
@@ -66,6 +77,9 @@ export const useIStoreStore = defineStore('istore', () => {
 
   /** null = not yet probed; true = token present; false = no token. Never plaintext. */
   const tokenConfigured = ref<boolean | null>(null)
+
+  const settings = ref<IStoreSettings | null>(null)
+  const matchResult = ref<MatchAssetsOutput | null>(null)
 
   const error = ref<string | null>(null)
 
@@ -268,6 +282,45 @@ export const useIStoreStore = defineStore('istore', () => {
     }
   }
 
+  async function pauseDownload(id: string): Promise<void> {
+    setError(null)
+    try {
+      await apiPauseDownload(id)
+      await listDownloads()
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.pauseDownload', message)
+      throw err
+    }
+  }
+
+  async function resumeDownload(id: string): Promise<void> {
+    setError(null)
+    try {
+      await apiResumeDownload(id)
+      await listDownloads()
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.resumeDownload', message)
+      throw err
+    }
+  }
+
+  async function removeDownload(id: string): Promise<void> {
+    setError(null)
+    try {
+      await apiRemoveDownload(id)
+      await listDownloads()
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.removeDownload', message)
+      throw err
+    }
+  }
+
   async function listDownloads(): Promise<void> {
     downloadsLoading.value = true
     setError(null)
@@ -307,6 +360,61 @@ export const useIStoreStore = defineStore('istore', () => {
       setError(message)
       logger.error('IStoreStore.verifyDownload', message)
       return false
+    }
+  }
+
+  async function getSettings(): Promise<IStoreSettings | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<IStoreSettings> = await apiGetSettings()
+      settings.value = payload.data
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.getSettings', message)
+      return null
+    }
+  }
+
+  async function setSettings(next: IStoreSettings): Promise<boolean> {
+    setError(null)
+    try {
+      const payload: CommandPayload<IStoreSettings> = await apiSetSettings(next)
+      settings.value = payload.data
+      return true
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.setSettings', message)
+      return false
+    }
+  }
+
+  async function matchAssets(params: MatchAssetsParams): Promise<MatchAssetsOutput | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<MatchAssetsOutput> = await apiMatchAssets(params)
+      matchResult.value = payload.data
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.matchAssets', message)
+      return null
+    }
+  }
+
+  async function getOperationHistory(appId: number): Promise<OperationDTO[] | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<OperationDTO[]> = await apiGetOperationHistory(appId)
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.getOperationHistory', message)
+      return null
     }
   }
 
@@ -362,6 +470,8 @@ export const useIStoreStore = defineStore('istore', () => {
     downloads,
     downloadsLoading: computed(() => downloadsLoading.value),
     tokenConfigured,
+    settings,
+    matchResult,
     error,
     searchRepositories,
     getRepository,
@@ -376,12 +486,19 @@ export const useIStoreStore = defineStore('istore', () => {
     abortRequest,
     startDownload,
     cancelDownload,
+    pauseDownload,
+    resumeDownload,
+    removeDownload,
     listDownloads,
     getDownload,
     verifyDownload,
     checkUpdates,
     updateApp,
     uninstallApp,
+    getSettings,
+    setSettings,
+    matchAssets,
+    getOperationHistory,
     clearError,
   }
 })

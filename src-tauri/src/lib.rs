@@ -321,6 +321,9 @@ fn setup_app(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     );
     native_messaging::schedule_repair(app.handle());
     commands::protocol::repair_activation_protocol(app.handle());
+    let _ = services::istore::GLOBAL_APP_HANDLE
+        .write()
+        .map(|mut guard| *guard = Some(handle.clone()));
     #[cfg(windows)]
     {
         let handle = app.handle().clone();
@@ -967,6 +970,33 @@ pub fn run() {
             commands::float_panel_start_drag,
             commands::clipboard_baseline_wanted,
             commands::clipboard_offer,
+            // iStore commands
+            commands::istore_check_updates,
+            commands::istore_search_repositories,
+            commands::istore_get_repository,
+            commands::istore_list_releases,
+            commands::istore_get_release,
+            commands::istore_add_app,
+            commands::istore_remove_app,
+            commands::istore_list_library,
+            commands::istore_toggle_favorite,
+            commands::istore_get_settings,
+            commands::istore_set_settings,
+            commands::istore_github_token_set,
+            commands::istore_github_token_get,
+            commands::istore_abort_request,
+            commands::istore_start_download,
+            commands::istore_cancel_download,
+            commands::istore_pause_download,
+            commands::istore_resume_download,
+            commands::istore_remove_download,
+            commands::istore_list_downloads,
+            commands::istore_get_download,
+            commands::istore_verify_download,
+            commands::istore_match_assets,
+            commands::istore_get_operation_history,
+            commands::istore_install,
+            commands::istore_uninstall,
         ])
         //
         // Registered via `on_window_event` — the FIRST hook in Tauri's

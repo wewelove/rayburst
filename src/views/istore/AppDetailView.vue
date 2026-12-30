@@ -104,7 +104,7 @@ watch(
       </div>
 
       <div class="app-detail-view__assets">
-        <AssetSelector :release="selectedRelease" :app-id="appId" />
+        <AssetSelector :release="selectedRelease" :app-id="appId" :owner="owner" :repo="repo" />
       </div>
     </div>
   </div>

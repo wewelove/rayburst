@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Token dostępu",
+      "github-token": "Token skonfigurowany",
+      "token-configured": "Wprowadź osobisty token dostępu GitHub",
+      "token-placeholder": "Zapisz token",
+      "save-token": "Bezpiecznie przechowywany w lokalnej bazie poświadczeń; pozostaw puste, aby korzystać z GitHub API bez uwierzytelniania.",
+      "token-hint": "Pobrania",
+      "download-section": "Folder pobrań",
+      "download-dir": "Domyślny typ pakietu",
+      "default-format": "Automatyczne wykrywanie",
+      "format-auto": "Instalacja",
+      "install-section": "Folder instalacji",
+      "token-saved": "Token zapisany",
+      "install-dir": "Folder instalacji"
+    },
+    "recommended": "Zalecane",
+    "pause": "Wstrzymaj",
+    "resume": "Wznów"
   }
 }

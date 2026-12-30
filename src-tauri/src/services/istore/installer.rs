@@ -177,10 +177,9 @@ impl PortableZipInstaller {
 
     /// 安全解压：拒绝路径穿越、绝对路径、非普通组件、超大归档。
     fn extract_safe(archive: &mut ZipArchive<std::fs::File>, dest: &Path) -> Result<(), AppError> {
-        let mut file_count: u64 = 0;
         let mut total_bytes: u64 = 0;
 
-        for i in 0..archive.len() {
+        for (file_count, i) in (0_u64..).zip(0..archive.len()) {
             let mut file = archive.by_index(i)?;
             let outpath = Self::sanitize_dest_path(file.mangled_name(), dest)?;
 
@@ -204,7 +203,6 @@ impl PortableZipInstaller {
                 std::io::copy(&mut file, &mut out_file)
                     .map_err(|error| AppError::Io(format!("cannot write file: {error}")))?;
             }
-            file_count += 1;
         }
 
         Ok(())

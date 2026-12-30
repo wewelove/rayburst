@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Erişim belirteci",
+      "github-token": "Belirteç yapılandırıldı",
+      "token-configured": "GitHub kişisel erişim belirtecini girin",
+      "token-placeholder": "Belirteci Kaydet",
+      "save-token": "Yerel kimlik bilgileri veritabanında güvenle saklanır; kimlik doğrulamasız GitHub API için boş bırakın.",
+      "token-hint": "İndirmeler",
+      "download-section": "İndirme klasörü",
+      "download-dir": "Varsayılan paket türü",
+      "default-format": "Otomatik algılama",
+      "format-auto": "Kurulum",
+      "install-section": "Kurulum klasörü",
+      "token-saved": "Belirteç kaydedildi",
+      "install-dir": "Kurulum klasörü"
+    },
+    "recommended": "Önerilen",
+    "pause": "Duraklat",
+    "resume": "Devam Et"
   }
 }

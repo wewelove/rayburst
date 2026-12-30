@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Токен за достъп",
+      "github-token": "Токенът е конфигуриран",
+      "token-configured": "Въведете личен токен за достъп до GitHub",
+      "token-placeholder": "Запази токена",
+      "save-token": "Съхранява се сигурно в локалната база данни с идентификационни данни; оставете празно за анонимно използване на GitHub API.",
+      "token-hint": "Изтегляния",
+      "download-section": "Папка за изтегляния",
+      "download-dir": "Тип пакет по подразбиране",
+      "default-format": "Автоматично откриване",
+      "format-auto": "Инсталиране",
+      "install-section": "Папка за инсталиране",
+      "token-saved": "Токенът е запазен",
+      "install-dir": "Папка за инсталиране"
+    },
+    "recommended": "Препоръчано",
+    "pause": "Пауза",
+    "resume": "Продължи"
   }
 }

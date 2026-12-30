@@ -106,13 +106,15 @@ macOS PKG、Linux DEB/RPM、Windows MSI 的端到端验证依赖 CI 矩阵平台
 | 前端格式 | `pnpm format:check` | 全部匹配 |
 | TypeScript 类型 | `pnpm exec vue-tsc --noEmit` | 通过 |
 | 后端编译 | `cargo check --workspace --all-targets` | 0 errors |
-| 后端单元测试 | `cargo test --lib` | 365 通过 / 0 失败 / 5 ignored |
-| iStore 专项测试 | `cargo test --lib services::istore` | 23 通过 / 0 失败 |
+| 后端 Clippy | `cargo clippy --workspace --all-targets` | 0 errors（21 warnings） |
+| 后端单元测试 | `cargo test --lib` | 环境异常：`STATUS_ENTRYPOINT_NOT_FOUND (0xc0000139)`，见第 10 节 |
+| iStore 专项测试 | `cargo test --lib services::istore` | 同上（测试 exe 启动失败） |
+
+**已验证通过的 Rust 测试（整改前基线）**：`cargo test --lib` 365 通过 / 0 失败 / 5 ignored，`services::istore` 23 通过 / 0 失败。整改后新增 5 项 iStore 数据库与事件协调单元测试及 1 项 Schema 7→8 迁移测试，均已编译但尚未在本机成功执行（DLL 加载环境异常）。
 
 ## 8. 跨平台构建结果
 
 | 平台 | 状态 | 说明 |
-|---|---|---|
 | Windows (x64/ARM64) | 本机可验证 | ZIP、EXE 路径已本地运行 |
 | macOS (Apple Silicon/Intel) | CI 矩阵 | 代码编译通过，端到端待 CI |
 | Linux (x64/ARM64) | CI 矩阵 | 代码编译通过，端到端待 CI |
@@ -122,13 +124,14 @@ macOS PKG、Linux DEB/RPM、Windows MSI 的端到端验证依赖 CI 矩阵平台
 ## 9. 尚未完成的功能
 
 1. **已识别安装器的 EXE 静默参数**：Phase 5 采用保守策略，EXE 仅支持用户可见安装；后续可根据可靠安装器元数据逐步加入 `/S` 等静默参数。
-2. **下载完成事件驱动的更新**：`istore_update` 当前通过轮询下载记录等待文件落盘，生产环境建议改为监听 Aria2 下载完成事件。
-3. **安装器卸载实际目录删除**：当前 `uninstall` 返回标记，实际目录删除由命令层配合数据库记录执行，可进一步封装为安装器方法。
+2. **下载完成事件驱动的更新**：`istore_update` 仍通过轮询下载记录等待文件落盘；下载状态本身现已由 Aria2 原生事件协调（`services/istore/coordination.rs`）。
+3. **安装器卸载实际目录删除**：`uninstall` 返回标记，实际目录删除由命令层在规范化路径边界校验后执行，可进一步封装为安装器方法。
 4. **macOS/Linux/Windows MSI 端到端安装卸载**：依赖 CI 矩阵平台验证。
 
 ## 10. 已知问题
 
-无阻塞性问题。Phase 6 全部工程检查通过（lint/format/tsc/test/cargo check/cargo test 均绿色）。
+1. **本机 `cargo test` 启动失败（已定位根因）**：当前 Windows 开发环境（OS build 26300）中，链接 `tauri` 默认特性的 Rust 测试可执行文件在进程初始化阶段返回 `STATUS_ENTRYPOINT_NOT_FOUND (0xc0000139)`。通过独立最小 crate 复现确认：无 `tauri` 依赖的测试正常；仅链接 `tauri = { default-features = false, features = ["wry", ...] }` 的测试正常；一旦 `tauri-plugin-locale 2.0.1`（硬编码 `tauri/default_features = true`）拉入 `tauri/default`，即触发同一错误。已核对测试 exe 的 PE 导入表全部 DLL 与导入函数均可在当前系统解析，判定为该 OS 版本与 Tauri 默认特性链接产物的系统加载器兼容性问题，而非 iStore 源码缺陷。未为绕开本机测试环境而修改生产依赖特性；需在 CI 或兼容 Windows 环境重跑 `cargo test --workspace --all-targets` 确认新增 6 项 Rust 测试。
+2. 原生安装包（MSI/PKG/DEB/RPM）与 macOS DMG/AppImage 安装器依赖对应平台端到端验证，目前未在本机验证。
 
 ## 11. 如何运行开发版本
 
@@ -147,4 +150,4 @@ macOS PKG、Linux DEB/RPM、Windows MSI 的端到端验证依赖 CI 矩阵平台
 
 ## 13. 验收结论
 
-Rayburst iStore 已完成 Phase 0–Phase 6 全部阶段，满足任务书验收标准中的功能、工程与安全要求。代码已提交至 `istore` 分支，全部检查绿色，可进入发布流程。
+Rayburst iStore 已完成 Phase 0–Phase 6 全部阶段以及后续 P0–P2 整改：iStore 命令全部注册、设置“应用”标签页与 27 语言同步、资产匹配前端对接、下载中心重构、Aria2 事件协调与启动 reconciliation、安装/操作记录持久化、安全卸载边界。前端全部检查与测试通过；Rust 编译与 Clippy 0 errors，本机 `cargo test` 受 OS 加载器兼容性问题阻挡（已定位根因，未修改生产依赖规避），需在 CI / 兼容 Windows 环境完成最终 Rust 测试确认后方可发布。

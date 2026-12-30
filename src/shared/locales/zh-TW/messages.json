@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "存取權杖",
+      "github-token": "已設定權杖",
+      "token-configured": "輸入 GitHub 個人存取權杖",
+      "token-placeholder": "儲存權杖",
+      "save-token": "安全儲存於本機憑證資料庫；留空則以匿名方式存取 GitHub API。",
+      "token-hint": "下載",
+      "download-section": "下載目錄",
+      "download-dir": "預設安裝包類型",
+      "default-format": "自動偵測",
+      "format-auto": "安裝",
+      "install-section": "安裝目錄",
+      "token-saved": "權杖已儲存",
+      "install-dir": "安裝目錄"
+    },
+    "recommended": "推薦",
+    "pause": "暫停",
+    "resume": "繼續"
   }
 }

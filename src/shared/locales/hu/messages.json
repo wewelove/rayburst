@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Hozzáférési token",
+      "github-token": "Token beállítva",
+      "token-configured": "Adja meg a GitHub személyes hozzáférési tokenjét",
+      "token-placeholder": "Token mentése",
+      "save-token": "Biztonságosan tárolódik a helyi hitelesítőadat-adatbázisban; hagyja üresen a GitHub API hitelesítés nélküli használatához.",
+      "token-hint": "Letöltések",
+      "download-section": "Letöltési mappa",
+      "download-dir": "Alapértelmezett csomagtípus",
+      "default-format": "Automatikus észlelés",
+      "format-auto": "Telepítés",
+      "install-section": "Telepítési mappa",
+      "token-saved": "Token elmentve",
+      "install-dir": "Telepítési mappa"
+    },
+    "recommended": "Ajánlott",
+    "pause": "Szüneteltetés",
+    "resume": "Folytatás"
   }
 }

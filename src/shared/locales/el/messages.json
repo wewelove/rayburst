@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Διακριτικό πρόσβασης",
+      "github-token": "Το διακριτικό έχει ρυθμιστεί",
+      "token-configured": "Εισαγάγετε προσωπικό διακριτικό πρόσβασης GitHub",
+      "token-placeholder": "Αποθήκευση διακριτικού",
+      "save-token": "Αποθηκεύεται με ασφάλεια στην τοπική βάση διαπιστευτηρίων· αφήστε το κενό για ανώνυμη χρήση του GitHub API.",
+      "token-hint": "Λήψεις",
+      "download-section": "Φάκελος λήψεων",
+      "download-dir": "Προεπιλεγμένος τύπος πακέτου",
+      "default-format": "Αυτόματη ανίχνευση",
+      "format-auto": "Εγκατάσταση",
+      "install-section": "Φάκελος εγκατάστασης",
+      "token-saved": "Το διακριτικό αποθηκεύτηκε",
+      "install-dir": "Φάκελος εγκατάστασης"
+    },
+    "recommended": "Προτεινόμενο",
+    "pause": "Παύση",
+    "resume": "Συνέχεια"
   }
 }

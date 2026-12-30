@@ -1101,3 +1101,56 @@ export interface UninstallAppOutput {
   removed: boolean
   dataRetained: boolean
 }
+
+/** Persisted iStore settings (token lives separately in http_auth_credentials). */
+export interface IStoreSettings {
+  downloadDir: string
+  installDir: string
+  defaultPackageFormat: string
+}
+
+/** Result of matching release assets against the current host platform. */
+export interface CandidateScore {
+  githubAssetId: number
+  name: string
+  downloadUrl: string
+  size: number
+  platform: string
+  architecture: string
+  packageFormat: string
+  confidence: string
+  matchedBy: string[]
+}
+
+export interface MatchAssetsOutput {
+  recommended?: CandidateScore
+  matchedPlatform: string
+  matchedArchitecture: string
+  matchedFormat?: string
+  confidence: string
+  reason: string
+  alternatives: CandidateScore[]
+  needsManualSelection: boolean
+}
+
+export interface MatchAssetsParams {
+  owner: string
+  repo: string
+  tag: string
+}
+
+/** A recorded install/update/uninstall operation. */
+export interface OperationDTO {
+  id: string
+  appId: number
+  operationType: string
+  status: string
+  currentStep?: string
+  progress: number
+  errorCode?: string
+  errorMessage?: string
+  recoveryData?: string
+  createdAt: string
+  updatedAt: string
+  completedAt?: string
+}

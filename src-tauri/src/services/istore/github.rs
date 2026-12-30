@@ -56,9 +56,7 @@ impl GitHubClient {
             }
         }
         Ok(Self {
-            client: builder.build().map_err(|error| {
-                AppError::Upstream(format!("failed to build HTTP client: {error}"))
-            })?,
+            client: builder.build().map_err(|error| AppError::Upstream(error.to_string()))?,
             base,
             token: token.map(|t| t.to_string()),
         })
@@ -151,7 +149,7 @@ impl GitHubClient {
             .append_pair("q", q.trim())
             .append_pair("page", &page.to_string())
             .append_pair("per_page", &per_page.to_string());
-        self.get(&url.to_string(), etag).await
+        self.get(url.as_str(), etag).await
     }
 
     pub async fn get_repository(

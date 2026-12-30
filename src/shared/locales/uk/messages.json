@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Токен доступу",
+      "github-token": "Токен налаштовано",
+      "token-configured": "Введіть персональний токен доступу GitHub",
+      "token-placeholder": "Зберегти токен",
+      "save-token": "Безпечно зберігається в локальній базі облікових даних; залиште порожнім для анонімного доступу до GitHub API.",
+      "token-hint": "Завантаження",
+      "download-section": "Папка завантажень",
+      "download-dir": "Тип пакета за замовчуванням",
+      "default-format": "Автовизначення",
+      "format-auto": "Встановлення",
+      "install-section": "Папка встановлення",
+      "token-saved": "Токен збережено",
+      "install-dir": "Папка встановлення"
+    },
+    "recommended": "Рекомендовано",
+    "pause": "Пауза",
+    "resume": "Продовжити"
   }
 }

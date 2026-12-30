@@ -50,6 +50,11 @@ const router = createRouter({
               component: () => import('@/components/preference/Network.vue'),
             },
             {
+              path: 'istore',
+              name: 'preference-istore',
+              component: () => import('@/components/preference/IStore.vue'),
+            },
+            {
               path: 'advanced',
               name: 'preference-advanced',
               component: () => import('@/components/preference/Advanced.vue'),

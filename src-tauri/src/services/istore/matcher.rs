@@ -67,9 +67,7 @@ impl Platform {
 
 /// Boundary-aware check: true when one of `candidates` appears as a whole token.
 fn has_token(tokens: &[&str], candidates: &[&str]) -> bool {
-    candidates
-        .iter()
-        .any(|c| tokens.iter().any(|t| *t == *c))
+    candidates.iter().any(|c| tokens.contains(c))
 }
 
 // ── CPU architecture ────────────────────────────────────────────────────
@@ -231,7 +229,7 @@ impl AssetMatcher {
             .filter_map(|a| self.score_asset(a))
             .collect();
 
-        scored.sort_by(|a, b| b.1.cmp(&a.1));
+        scored.sort_by_key(|entry| std::cmp::Reverse(entry.1));
 
         let matched_platform = self.platform;
         let matched_architecture = self.architecture;

@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Токен доступа",
+      "github-token": "Токен настроен",
+      "token-configured": "Введите личный токен доступа GitHub",
+      "token-placeholder": "Сохранить токен",
+      "save-token": "Безопасно хранится в локальной базе учётных данных; оставьте пустым для анонимного доступа к API GitHub.",
+      "token-hint": "Загрузки",
+      "download-section": "Папка загрузок",
+      "download-dir": "Тип пакета по умолчанию",
+      "default-format": "Автоопределение",
+      "format-auto": "Установка",
+      "install-section": "Папка установки",
+      "token-saved": "Токен сохранён",
+      "install-dir": "Папка установки"
+    },
+    "recommended": "Рекомендуется",
+    "pause": "Пауза",
+    "resume": "Возобновить"
   }
 }

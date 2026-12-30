@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** @fileoverview Release asset list with per-asset Rayburst download action. */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { NButton, NIcon, NEmpty, NText, NTag, NProgress } from 'naive-ui'
 import { useMessage } from 'naive-ui'
@@ -11,12 +11,31 @@ import type { ReleaseDTO, AssetDTO } from '@shared/types'
 const props = defineProps<{
   release: ReleaseDTO | null
   appId: number | null
+  owner?: string
+  repo?: string
 }>()
 const { t } = useI18n()
 const store = useIStoreStore()
 const message = useMessage()
 
 const assets = computed(() => props.release?.assets ?? [])
+const recommendation = computed(() => store.matchResult?.recommended ?? null)
+const needsManualSelection = computed(() => store.matchResult?.needsManualSelection ?? false)
+
+watch(
+  () => [props.owner, props.repo, props.release?.tagName],
+  ([owner, repo, tag]) => {
+    store.matchResult = null
+    if (owner && repo && tag) {
+      void store.matchAssets({ owner: String(owner), repo: String(repo), tag: String(tag) })
+    }
+  },
+  { immediate: true },
+)
+
+function assetRecommended(id: number): boolean {
+  return recommendation.value?.githubAssetId === id
+}
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -80,10 +99,25 @@ async function handleDownload(asset: AssetDTO) {
       <NIcon size="18" color="var(--m3-primary)"><CubeOutline /></NIcon>
       <NText strong size="medium">{{ t('istore.assets') }}</NText>
     </div>
+    <div v-if="store.matchResult" class="asset-selector__match">
+      <NText size="small" :depth="needsManualSelection ? 2 : 1">
+        {{ store.matchResult.reason }}
+      </NText>
+    </div>
     <div v-if="assets.length" class="asset-list">
-      <div v-for="asset in assets" :key="asset.githubAssetId" class="asset-list__item">
+      <div
+        v-for="asset in assets"
+        :key="asset.githubAssetId"
+        class="asset-list__item"
+        :class="{ 'asset-list__item--recommended': assetRecommended(asset.githubAssetId) }"
+      >
         <div class="asset-list__info">
-          <NText size="small">{{ asset.name }}</NText>
+          <NText size="small"
+            >{{ asset.name }}
+            <NTag v-if="assetRecommended(asset.githubAssetId)" size="tiny" type="success">{{
+              t('istore.recommended')
+            }}</NTag></NText
+          >
           <div class="asset-list__meta">
             <NTag size="small" :bordered="false" type="info">{{ formatSize(asset.size) }}</NTag>
             <span v-if="asset.contentType" class="asset-list__content-type">{{ asset.contentType }}</span>
@@ -143,6 +177,14 @@ async function handleDownload(asset: AssetDTO) {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.asset-selector__match {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--m3-surface-container-low);
+}
+.asset-list__item--recommended {
+  border-color: var(--m3-primary);
 }
 .asset-list {
   display: flex;

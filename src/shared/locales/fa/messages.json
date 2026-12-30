@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "توکن دسترسی",
+      "github-token": "توکن پیکربندی شد",
+      "token-configured": "توکن دسترسی شخصی GitHub را وارد کنید",
+      "token-placeholder": "ذخیره توکن",
+      "save-token": "به‌صورت ایمن در پایگاه داده اعتبارنامه محلی ذخیره می‌شود؛ برای استفاده ناشناس از GitHub API خالی بگذارید.",
+      "token-hint": "بارگیری‌ها",
+      "download-section": "پوشه بارگیری",
+      "download-dir": "نوع بسته پیش‌فرض",
+      "default-format": "تشخیص خودکار",
+      "format-auto": "نصب",
+      "install-section": "پوشه نصب",
+      "token-saved": "توکن ذخیره شد",
+      "install-dir": "پوشه نصب"
+    },
+    "recommended": "توصیه‌شده",
+    "pause": "توقف موقت",
+    "resume": "ادامه"
   }
 }

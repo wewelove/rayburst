@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Token akses",
+      "github-token": "Token dikonfigurasi",
+      "token-configured": "Masukkan token akses pribadi GitHub",
+      "token-placeholder": "Simpan Token",
+      "save-token": "Disimpan dengan aman di database kredensial lokal; kosongkan untuk menggunakan API GitHub tanpa autentikasi.",
+      "token-hint": "Unduhan",
+      "download-section": "Folder unduhan",
+      "download-dir": "Jenis paket bawaan",
+      "default-format": "Deteksi otomatis",
+      "format-auto": "Instalasi",
+      "install-section": "Folder instalasi",
+      "token-saved": "Token disimpan",
+      "install-dir": "Folder instalasi"
+    },
+    "recommended": "Direkomendasikan",
+    "pause": "Jeda",
+    "resume": "Lanjutkan"
   }
 }

@@ -95,6 +95,41 @@ fn row_to_download(row: &rusqlite::Row) -> rusqlite::Result<DownloadRow> {
         pub installed_at: String,
         pub updated_at: String,
     }
+
+    /// A row from `iStore_operations`.
+    #[derive(Debug, Clone)]
+    pub struct OperationRow {
+        pub id: String,
+        pub app_id: i64,
+        pub operation_type: String,
+        pub status: String,
+        pub current_step: Option<String>,
+        pub progress: i64,
+        pub error_code: Option<String>,
+        pub error_message: Option<String>,
+        pub recovery_data: Option<String>,
+        pub created_at: String,
+        pub updated_at: String,
+        pub completed_at: Option<String>,
+    }
+
+    fn row_to_operation(row: &rusqlite::Row) -> rusqlite::Result<OperationRow> {
+        Ok(OperationRow {
+            id: row.get("id")?,
+            app_id: row.get("app_id")?,
+            operation_type: row.get("operation_type")?,
+            status: row.get("status")?,
+            current_step: row.get("current_step")?,
+            progress: row.get("progress")?,
+            error_code: row.get("error_code")?,
+            error_message: row.get("error_message")?,
+            recovery_data: row.get("recovery_data")?,
+            created_at: row.get("created_at")?,
+            updated_at: row.get("updated_at")?,
+            completed_at: row.get("completed_at")?,
+        })
+    }
+
 impl Database {
     /// Upsert an iStore app by `github_repo_id`, returning its stable `id`.
     pub async fn istore_add_app(
@@ -353,7 +388,7 @@ impl Database {
         })
     }
 
-    /// Record that an app has been installed.
+    /// Record or update the installed app for an iStore-managed application.
     pub async fn istore_record_install(
         &self,
         app_id: i64,
@@ -372,6 +407,15 @@ impl Database {
                  uninstall_strategy, source_download_id, is_managed,
                  installed_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+             ON CONFLICT(app_id) DO UPDATE SET
+                installed_version = excluded.installed_version,
+                install_type = excluded.install_type,
+                install_path = excluded.install_path,
+                data_path = excluded.data_path,
+                uninstall_strategy = excluded.uninstall_strategy,
+                source_download_id = excluded.source_download_id,
+                is_managed = excluded.is_managed,
+                updated_at = CURRENT_TIMESTAMP
              RETURNING id",
             params![app_id, installed_version, install_type, install_path,
                 data_path, uninstall_strategy, source_download_id, is_managed as i64],
@@ -435,10 +479,40 @@ impl Database {
         Ok(changes > 0)
     }
 
-    pub async fn istore_get_operations(&self, _app_id: i64) -> Result<Vec<InstalledAppRow>, AppError> {
-        // Placeholder: returns empty until operation rows are mapped.
-        let _conn = self.connection().await?;
-        Ok(Vec::new())
+    /// List recorded operations for an app, newest first.
+    pub async fn istore_get_operations(
+        &self,
+        app_id: i64,
+    ) -> Result<Vec<OperationRow>, AppError> {
+        let conn = self.connection().await?;
+        let mut stmt = conn.prepare(
+            "SELECT * FROM iStore_operations WHERE app_id=?1 ORDER BY created_at DESC, id DESC",
+        )?;
+        let rows = stmt
+            .query_map(params![app_id], row_to_operation)?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
+    /// Complete a recorded operation by marking its status and completion timestamp.
+    pub async fn istore_finish_operation(
+        &self,
+        id: &str,
+        status: &str,
+        current_step: Option<&str>,
+        progress: i64,
+        error_code: Option<&str>,
+        error_message: Option<&str>,
+    ) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "UPDATE iStore_operations
+             SET status=?1, current_step=?2, progress=?3, error_code=?4,
+                error_message=?5, updated_at=CURRENT_TIMESTAMP, completed_at=CURRENT_TIMESTAMP
+             WHERE id=?6",
+            params![status, current_step, progress, error_code, error_message, id],
+        )?;
+        Ok(changes > 0)
     }
 }
 
@@ -527,5 +601,38 @@ mod tests {
         assert!(db.istore_remove_app(row.id).await.unwrap());
         assert!(!db.istore_remove_app(row.id).await.unwrap());
         assert!(db.istore_get_app(row.id).await.unwrap().is_none());
+    }
+
+    #[tokio::test]
+    async fn record_install_upserts_and_operation_history_returns_rows() {
+        let db = Database::open_in_memory().unwrap();
+        let row = seed_app(&db, 1).await;
+        let first = db
+            .istore_record_install(row.id, "v1.0.0", "PortableZip", "/tmp/app", None, None, None, true)
+            .await
+            .unwrap();
+        let second = db
+            .istore_record_install(row.id, "v2.0.0", "PortableZip", "/tmp/app", None, None, None, true)
+            .await
+            .unwrap();
+        assert_eq!(first, second);
+        let installed = db.istore_get_installed_app(row.id).await.unwrap().unwrap();
+        assert_eq!(installed.installed_version, "v2.0.0");
+
+        db.istore_record_operation("op-1", row.id, "install", "completed", Some("installed"), 100, None, None, None)
+            .await
+            .unwrap();
+        let ops = db.istore_get_operations(row.id).await.unwrap();
+        assert_eq!(ops.len(), 1);
+        assert_eq!(ops[0].id, "op-1");
+        assert_eq!(ops[0].status, "completed");
+
+        assert!(db.istore_finish_operation("op-1", "failed", Some("retry"), 0, None, Some("boom"))
+            .await
+            .unwrap());
+        let ops = db.istore_get_operations(row.id).await.unwrap();
+        assert_eq!(ops[0].status, "failed");
+        assert_eq!(ops[0].error_message.as_deref(), Some("boom"));
+        assert!(ops[0].completed_at.is_some());
     }
 }

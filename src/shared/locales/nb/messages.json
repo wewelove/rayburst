@@ -1080,7 +1080,6 @@
     "download-failed": "Download failed",
     "downloading": "Downloading",
     "open-browser": "Open in browser",
-    "no-file-path": "No file path",
     "verified-ok": "Verification passed",
     "verified-failed": "Verification failed",
     "complete": "Complete",
@@ -1095,6 +1094,24 @@
     "update": "Update",
     "recheck": "Re-check",
     "uninstall": "Uninstall",
-    "checkUpdate": "Check for Updates"
+    "checkUpdate": "Check for Updates",
+    "settings": {
+      "token-section": "Tilgangstoken",
+      "github-token": "Token konfigurert",
+      "token-configured": "Skriv inn et personlig GitHub-tilgangstoken",
+      "token-placeholder": "Lagre token",
+      "save-token": "Lagres sikkert i den lokale legitimasjonsdatabasen; lauk tomt for å bruke GitHub API uten autentisering.",
+      "token-hint": "Nedlastinger",
+      "download-section": "Nedlastingsmappe",
+      "download-dir": "Standard pakketype",
+      "default-format": "Automatisk gjenkjenning",
+      "format-auto": "Installasjon",
+      "install-section": "Installasjonsmappe",
+      "token-saved": "Token lagret",
+      "install-dir": "Installasjonsmappe"
+    },
+    "recommended": "Anbefalt",
+    "pause": "Pause",
+    "resume": "Gjenoppta"
   }
 }

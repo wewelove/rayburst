@@ -379,6 +379,51 @@ impl From<&MatchResult> for MatchAssetsOutput {
     }
 }
 
+/// A recorded install/update/uninstall operation, serialized to the frontend.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OperationDTO {
+    pub id: String,
+    pub app_id: i64,
+    pub operation_type: String,
+    pub status: String,
+    pub current_step: Option<String>,
+    pub progress: i64,
+    pub error_code: Option<String>,
+    pub error_message: Option<String>,
+    pub recovery_data: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+    pub completed_at: Option<String>,
+}
+
+impl From<&crate::database::OperationRow> for OperationDTO {
+    fn from(row: &crate::database::OperationRow) -> Self {
+        Self {
+            id: row.id.clone(),
+            app_id: row.app_id,
+            operation_type: row.operation_type.clone(),
+            status: row.status.clone(),
+            current_step: row.current_step.clone(),
+            progress: row.progress,
+            error_code: row.error_code.clone(),
+            error_message: row.error_message.clone(),
+            recovery_data: row.recovery_data.clone(),
+            created_at: row.created_at.clone(),
+            updated_at: row.updated_at.clone(),
+            completed_at: row.completed_at.clone(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IStoreSettings {
+    pub download_dir: String,
+    pub install_dir: String,
+    pub default_package_format: String,
+}
+
 // ── Install command DTOs ──────────────────────────────────────────────
 
 #[derive(Debug, Deserialize)]
