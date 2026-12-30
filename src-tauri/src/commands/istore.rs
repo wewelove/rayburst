@@ -10,9 +10,9 @@ use crate::{
     error::AppError,
     services::downloads::{submit, TaskInput},
     services::istore::{
-        models::*, AssetMatcher, CancelState, GitHubClient, InstallerKind, MatchResult,
+        models::*, AssetMatcher, CancelState, GitHubClient, InstallerKind,
         PortableZipInstaller, Platform, Architecture, PackageFormat, installer_for,
-        CandidateScore, Confidence, AssetInfo, InstallPlan,
+        AssetInfo, InstallPlan,
     },
     services::tasks::TaskServiceState,
 };
@@ -490,7 +490,7 @@ pub async fn istore_match_assets(
 
 #[tauri::command]
 pub async fn istore_install(
-    app: AppHandle,
+    _app: AppHandle,
     database: State<'_, DatabaseState>,
     input: InstallAppInput,
 ) -> Result<CommandPayload<InstallAppOutput>, AppError> {
