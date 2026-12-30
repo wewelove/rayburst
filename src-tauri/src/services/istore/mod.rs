@@ -20,6 +20,15 @@ pub use installer::{
     PortableZipInstaller,
     current_architecture, current_platform, installer_for,
 };
+#[cfg(target_os = "windows")]
+#[allow(unused_imports)]
+pub use installer::{ExeInstaller, MsiInstaller};
+#[cfg(target_os = "macos")]
+#[allow(unused_imports)]
+pub use installer::PkgInstaller;
+#[cfg(target_os = "linux")]
+#[allow(unused_imports)]
+pub use installer::{DebInstaller, RpmInstaller};
 
 /// 飞行中 GitHub 请求的取消注册表，供前端通过请求 id 主动中止检索。
 #[derive(Default)]

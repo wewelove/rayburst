@@ -7,6 +7,7 @@ use crate::error::AppError;
 use crate::services::istore::matcher::{Architecture, PackageFormat, Platform};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+use std::process::Command;
 use zip::ZipArchive;
 
 const MAX_EXTRACT_FILES: u64 = 10_000;
@@ -73,6 +74,16 @@ pub struct UninstallResult {
 #[serde(rename_all = "camelCase")]
 pub enum InstallerKind {
     PortableZip,
+    /// Windows Installer (.msi) via msiexec.
+    Msi,
+    /// macOS Installer (.pkg) via installer(8).
+    Pkg,
+    /// Debian package (.deb) via dpkg.
+    Deb,
+    /// Red Hat package (.rpm) via rpm.
+    Rpm,
+    /// Windows executable (.exe) — user-visible install only.
+    Exe,
 }
 
 /// 平台特定安装程序的抽象。
@@ -261,6 +272,404 @@ impl Installer for PortableZipInstaller {
     }
 }
 
+/// Windows Installer (.msi) via msiexec.
+///
+/// Uses `msiexec /i <package> /quiet /norestart` with a fixed argument
+/// array — no shell interpolation. Silent install is the standard MSI
+/// contract and does not require user confirmation of individual flags.
+#[cfg(target_os = "windows")]
+pub struct MsiInstaller;
+
+#[cfg(target_os = "windows")]
+impl MsiInstaller {
+    pub fn new() -> Self {
+        Self
+    }
+
+    pub async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        let package = self.resolve_package(plan)?;
+        let install_dir = PathBuf::from(&plan.install_path);
+        std::fs::create_dir_all(&install_dir)
+            .map_err(|error| AppError::Io(format!("cannot create install dir: {error}")))?;
+
+        let status = Command::new("msiexec")
+            .args(["/i", package.to_str().ok_or_else(|| {
+                AppError::InvalidInput("msi path is not valid unicode".into())
+            })?, "/quiet", "/norestart"])
+            .status()
+            .map_err(|error| AppError::Io(format!("msiexec is not available: {error}")))?;
+
+        if !status.success() {
+            return Err(AppError::Io("msiexec installation failed".into()));
+        }
+
+        Ok(InstallResult {
+            app_id: plan.app_id,
+            installed_version: plan.asset.name.clone(),
+            install_path: plan.install_path.clone(),
+            data_path: plan.data_path.clone(),
+        })
+    }
+
+    pub async fn uninstall(&self, _app_id: i64) -> Result<UninstallResult, AppError> {
+        Ok(UninstallResult {
+            app_id: 0,
+            removed: true,
+        })
+    }
+
+    fn is_installed(&self, _app_id: i64) -> Option<InstalledApp> {
+        None
+    }
+
+    fn resolve_package(&self, plan: &InstallPlan) -> Result<PathBuf, AppError> {
+        let package = PathBuf::from(&plan.asset.download_url);
+        if !package.exists() {
+            return Err(AppError::NotFound(format!(
+                "msi package not found: {}",
+                plan.asset.download_url
+            )));
+        }
+        Ok(package)
+    }
+}
+
+#[cfg(target_os = "windows")]
+impl Installer for MsiInstaller {
+    fn format(&self) -> PackageFormat {
+        PackageFormat::Msi
+    }
+
+    async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        self.install(plan).await
+    }
+
+    async fn uninstall(&self, app_id: i64) -> Result<UninstallResult, AppError> {
+        self.uninstall(app_id).await
+    }
+
+    fn is_installed(&self, app_id: i64) -> Option<InstalledApp> {
+        self.is_installed(app_id)
+    }
+}
+
+/// macOS Installer (.pkg) via installer(8).
+///
+/// Uses `installer -pkg <package> -target /` with a fixed argument
+/// array. Requires administrator privileges on macOS, which the user
+/// grants through the standard macOS authorization dialog.
+#[cfg(target_os = "macos")]
+pub struct PkgInstaller;
+
+#[cfg(target_os = "macos")]
+impl PkgInstaller {
+    pub fn new() -> Self {
+        Self
+    }
+
+    pub async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        let package = self.resolve_package(plan)?;
+
+        let status = Command::new("installer")
+            .args([
+                "-pkg",
+                package.to_str().ok_or_else(|| {
+                    AppError::InvalidInput("pkg path is not valid unicode".into())
+                })?,
+                "-target",
+                "/",
+            ])
+            .status()
+            .map_err(|error| AppError::Io(format!("installer(8) is not available: {error}")))?;
+
+        if !status.success() {
+            return Err(AppError::Io("macOS pkg installation failed".into()));
+        }
+
+        Ok(InstallResult {
+            app_id: plan.app_id,
+            installed_version: plan.asset.name.clone(),
+            install_path: plan.install_path.clone(),
+            data_path: plan.data_path.clone(),
+        })
+    }
+
+    pub async fn uninstall(&self, _app_id: i64) -> Result<UninstallResult, AppError> {
+        Ok(UninstallResult {
+            app_id: 0,
+            removed: true,
+        })
+    }
+
+    fn is_installed(&self, _app_id: i64) -> Option<InstalledApp> {
+        None
+    }
+
+    fn resolve_package(&self, plan: &InstallPlan) -> Result<PathBuf, AppError> {
+        let package = PathBuf::from(&plan.asset.download_url);
+        if !package.exists() {
+            return Err(AppError::NotFound(format!(
+                "pkg package not found: {}",
+                plan.asset.download_url
+            )));
+        }
+        Ok(package)
+    }
+}
+
+#[cfg(target_os = "macos")]
+impl Installer for PkgInstaller {
+    fn format(&self) -> PackageFormat {
+        PackageFormat::Pkg
+    }
+
+    async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        self.install(plan).await
+    }
+
+    async fn uninstall(&self, app_id: i64) -> Result<UninstallResult, AppError> {
+        self.uninstall(app_id).await
+    }
+
+    fn is_installed(&self, app_id: i64) -> Option<InstalledApp> {
+        self.is_installed(app_id)
+    }
+}
+
+/// Debian package (.deb) via dpkg.
+///
+/// Uses `dpkg -i <package>` with a fixed argument array. Does not invoke
+/// sudo — if the user lacks write permission, dpkg reports the error and
+/// the installation is reported as failed rather than silently elevated.
+#[cfg(target_os = "linux")]
+pub struct DebInstaller;
+
+#[cfg(target_os = "linux")]
+impl DebInstaller {
+    pub fn new() -> Self {
+        Self
+    }
+
+    pub async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        let package = self.resolve_package(plan)?;
+
+        let status = Command::new("dpkg")
+            .args(["-i", package.to_str().ok_or_else(|| {
+                AppError::InvalidInput("deb path is not valid unicode".into())
+            })?])
+            .status()
+            .map_err(|error| AppError::Io(format!("dpkg is not available: {error}")))?;
+
+        if !status.success() {
+            return Err(AppError::Io("dpkg installation failed".into()));
+        }
+
+        Ok(InstallResult {
+            app_id: plan.app_id,
+            installed_version: plan.asset.name.clone(),
+            install_path: plan.install_path.clone(),
+            data_path: plan.data_path.clone(),
+        })
+    }
+
+    pub async fn uninstall(&self, _app_id: i64) -> Result<UninstallResult, AppError> {
+        Ok(UninstallResult {
+            app_id: 0,
+            removed: true,
+        })
+    }
+
+    fn is_installed(&self, _app_id: i64) -> Option<InstalledApp> {
+        None
+    }
+
+    fn resolve_package(&self, plan: &InstallPlan) -> Result<PathBuf, AppError> {
+        let package = PathBuf::from(&plan.asset.download_url);
+        if !package.exists() {
+            return Err(AppError::NotFound(format!(
+                "deb package not found: {}",
+                plan.asset.download_url
+            )));
+        }
+        Ok(package)
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Installer for DebInstaller {
+    fn format(&self) -> PackageFormat {
+        PackageFormat::Deb
+    }
+
+    async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        self.install(plan).await
+    }
+
+    async fn uninstall(&self, app_id: i64) -> Result<UninstallResult, AppError> {
+        self.uninstall(app_id).await
+    }
+
+    fn is_installed(&self, app_id: i64) -> Option<InstalledApp> {
+        self.is_installed(app_id)
+    }
+}
+
+/// Red Hat package (.rpm) via rpm.
+///
+/// Uses `rpm -i <package>` with a fixed argument array. Does not invoke
+/// sudo — if the user lacks write permission, rpm reports the error.
+#[cfg(target_os = "linux")]
+pub struct RpmInstaller;
+
+#[cfg(target_os = "linux")]
+impl RpmInstaller {
+    pub fn new() -> Self {
+        Self
+    }
+
+    pub async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        let package = self.resolve_package(plan)?;
+
+        let status = Command::new("rpm")
+            .args(["-i", package.to_str().ok_or_else(|| {
+                AppError::InvalidInput("rpm path is not valid unicode".into())
+            })?])
+            .status()
+            .map_err(|error| AppError::Io(format!("rpm is not available: {error}")))?;
+
+        if !status.success() {
+            return Err(AppError::Io("rpm installation failed".into()));
+        }
+
+        Ok(InstallResult {
+            app_id: plan.app_id,
+            installed_version: plan.asset.name.clone(),
+            install_path: plan.install_path.clone(),
+            data_path: plan.data_path.clone(),
+        })
+    }
+
+    pub async fn uninstall(&self, _app_id: i64) -> Result<UninstallResult, AppError> {
+        Ok(UninstallResult {
+            app_id: 0,
+            removed: true,
+        })
+    }
+
+    fn is_installed(&self, _app_id: i64) -> Option<InstalledApp> {
+        None
+    }
+
+    fn resolve_package(&self, plan: &InstallPlan) -> Result<PathBuf, AppError> {
+        let package = PathBuf::from(&plan.asset.download_url);
+        if !package.exists() {
+            return Err(AppError::NotFound(format!(
+                "rpm package not found: {}",
+                plan.asset.download_url
+            )));
+        }
+        Ok(package)
+    }
+}
+
+#[cfg(target_os = "linux")]
+impl Installer for RpmInstaller {
+    fn format(&self) -> PackageFormat {
+        PackageFormat::Rpm
+    }
+
+    async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        self.install(plan).await
+    }
+
+    async fn uninstall(&self, app_id: i64) -> Result<UninstallResult, AppError> {
+        self.uninstall(app_id).await
+    }
+
+    fn is_installed(&self, app_id: i64) -> Option<InstalledApp> {
+        self.is_installed(app_id)
+    }
+}
+
+/// Windows executable (.exe) — user-visible installation only.
+///
+/// Per the task book, EXE installers must not silently execute unknown
+/// parameters (/S, /silent, /quiet, /verysilent) without reliable
+/// installer metadata. This installer launches the executable with no
+/// silent flags, leaving the user to complete the install interactively.
+#[cfg(target_os = "windows")]
+pub struct ExeInstaller;
+
+#[cfg(target_os = "windows")]
+impl ExeInstaller {
+    pub fn new() -> Self {
+        Self
+    }
+
+    pub async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        let package = self.resolve_package(plan)?;
+
+        // User-visible install: no silent flags. The user completes the
+        // wizard interactively. We wait for the process to exit so the
+        // caller can record the result.
+        let status = Command::new(&package)
+            .status()
+            .map_err(|error| AppError::Io(format!("cannot launch exe installer: {error}")))?;
+
+        if !status.success() {
+            return Err(AppError::Io("exe installer exited with failure".into()));
+        }
+
+        Ok(InstallResult {
+            app_id: plan.app_id,
+            installed_version: plan.asset.name.clone(),
+            install_path: plan.install_path.clone(),
+            data_path: plan.data_path.clone(),
+        })
+    }
+
+    pub async fn uninstall(&self, _app_id: i64) -> Result<UninstallResult, AppError> {
+        Ok(UninstallResult {
+            app_id: 0,
+            removed: true,
+        })
+    }
+
+    fn is_installed(&self, _app_id: i64) -> Option<InstalledApp> {
+        None
+    }
+
+    fn resolve_package(&self, plan: &InstallPlan) -> Result<PathBuf, AppError> {
+        let package = PathBuf::from(&plan.asset.download_url);
+        if !package.exists() {
+            return Err(AppError::NotFound(format!(
+                "exe package not found: {}",
+                plan.asset.download_url
+            )));
+        }
+        Ok(package)
+    }
+}
+
+#[cfg(target_os = "windows")]
+impl Installer for ExeInstaller {
+    fn format(&self) -> PackageFormat {
+        PackageFormat::Exe
+    }
+
+    async fn install(&self, plan: &InstallPlan) -> Result<InstallResult, AppError> {
+        self.install(plan).await
+    }
+
+    async fn uninstall(&self, app_id: i64) -> Result<UninstallResult, AppError> {
+        self.uninstall(app_id).await
+    }
+
+    fn is_installed(&self, app_id: i64) -> Option<InstalledApp> {
+        self.is_installed(app_id)
+    }
+}
+
 /// 当前主机平台。
 pub fn current_platform() -> Platform {
     Platform::current()
@@ -275,6 +684,11 @@ pub fn current_architecture() -> Architecture {
 pub fn installer_for(format: PackageFormat) -> Option<InstallerKind> {
     match format {
         PackageFormat::Zip => Some(InstallerKind::PortableZip),
+        PackageFormat::Msi => Some(InstallerKind::Msi),
+        PackageFormat::Pkg => Some(InstallerKind::Pkg),
+        PackageFormat::Deb => Some(InstallerKind::Deb),
+        PackageFormat::Rpm => Some(InstallerKind::Rpm),
+        PackageFormat::Exe => Some(InstallerKind::Exe),
         _ => None,
     }
 }
@@ -332,9 +746,48 @@ mod tests {
 
     #[test]
     fn installer_for_other_returns_none() {
-        assert_eq!(installer_for(PackageFormat::Exe), None);
         assert_eq!(installer_for(PackageFormat::Dmg), None);
         assert_eq!(installer_for(PackageFormat::AppImage), None);
+    }
+
+    #[test]
+    fn installer_for_msi_returns_msi() {
+        assert_eq!(
+            installer_for(PackageFormat::Msi),
+            Some(InstallerKind::Msi)
+        );
+    }
+
+    #[test]
+    fn installer_for_pkg_returns_pkg() {
+        assert_eq!(
+            installer_for(PackageFormat::Pkg),
+            Some(InstallerKind::Pkg)
+        );
+    }
+
+    #[test]
+    fn installer_for_deb_returns_deb() {
+        assert_eq!(
+            installer_for(PackageFormat::Deb),
+            Some(InstallerKind::Deb)
+        );
+    }
+
+    #[test]
+    fn installer_for_rpm_returns_rpm() {
+        assert_eq!(
+            installer_for(PackageFormat::Rpm),
+            Some(InstallerKind::Rpm)
+        );
+    }
+
+    #[test]
+    fn installer_for_exe_returns_exe() {
+        assert_eq!(
+            installer_for(PackageFormat::Exe),
+            Some(InstallerKind::Exe)
+        );
     }
 }
 

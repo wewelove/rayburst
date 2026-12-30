@@ -11,8 +11,8 @@ use crate::{
     services::downloads::{submit, TaskInput},
     services::istore::{
         models::*, AssetMatcher, CancelState, GitHubClient, InstallerKind,
-        PortableZipInstaller, Platform, Architecture, PackageFormat, installer_for,
-        AssetInfo, InstallPlan,
+        PortableZipInstaller, Platform, Architecture, PackageFormat, InstallResult,
+        installer_for, AssetInfo, InstallPlan,
     },
     services::tasks::TaskServiceState,
 };
@@ -293,48 +293,46 @@ pub async fn istore_update(
         let file_path = file_path.ok_or_else(|| AppError::Io("download did not produce a file".into()))?;
 
         // 5. Install over the existing install path (ZIP portable).
-        let installer_kind = installer_for(PackageFormat::Zip)
-            .ok_or_else(|| AppError::InvalidInput("no installer available for ZIP".into()))?;
-        match installer_kind {
-            InstallerKind::PortableZip => {
-                let installer = PortableZipInstaller::new();
-                let plan = InstallPlan {
-                    app_id: input.app_id,
-                    asset: AssetInfo {
-                        github_asset_id: asset.github_asset_id,
-                        name: asset.name.clone(),
-                        download_url: file_path.clone(),
-                        size: asset.size,
-                        platform: Platform::current(),
-                        architecture: Architecture::current(),
-                        package_format: PackageFormat::Zip,
-                    },
-                    install_path: install_path_owned.clone(),
-                    data_path: None,
-                };
-                let result = installer.install(&plan).await?;
+        let package_format = PackageFormat::from_name(&file_path);
+        let installer_kind = installer_for(package_format)
+            .ok_or_else(|| AppError::InvalidInput(format!(
+                "no installer available for package format {package_format:?}"
+            )))?;
+        let plan = InstallPlan {
+            app_id: input.app_id,
+            asset: AssetInfo {
+                github_asset_id: asset.github_asset_id,
+                name: asset.name.clone(),
+                download_url: file_path.clone(),
+                size: asset.size,
+                platform: Platform::current(),
+                architecture: Architecture::current(),
+                package_format,
+            },
+            install_path: install_path_owned.clone(),
+            data_path: None,
+        };
+        let result = dispatch_installer(installer_kind, &plan).await?;
 
-                // 6. Record installed version.
-                db.istore_record_operation(
-                        &op_id,
-                        input.app_id,
-                        "update",
-                        "completed",
-                        Some("installed"),
-                        100,
-                        None,
-                        None,
-                        None,
-                    )
-                    .await?;
+        // 6. Record installed version.
+        db.istore_record_operation(
+            &op_id,
+            input.app_id,
+            "update",
+            "completed",
+            Some("installed"),
+            100,
+            None,
+            None,
+            None,
+        )
+        .await?;
 
-                Ok::<UpdateAppOutput, AppError>(UpdateAppOutput {
-                    app_id: result.app_id,
-                    installed_version: result.installed_version,
-                    install_path: result.install_path,
-                })
-            }
-        }
+        Ok::<UpdateAppOutput, AppError>(UpdateAppOutput {
+            app_id: result.app_id,
+            installed_version: result.installed_version,
+            install_path: result.install_path,
+        })
     });
     cancel.register(request_id, handle.abort_handle()).await;
     let result = handle.await;
@@ -817,36 +815,101 @@ pub async fn istore_install(
     let file_path = record.file_path
         .ok_or_else(|| AppError::NotFound(format!("download {} has no file path", input.download_id)))?;
 
-    let installer_kind = installer_for(PackageFormat::Zip)
-        .ok_or_else(|| AppError::InvalidInput("no installer available for this package format".into()))?;
+    let package_format = PackageFormat::from_name(&file_path);
+    let installer_kind = installer_for(package_format)
+        .ok_or_else(|| AppError::InvalidInput(format!(
+            "no installer available for package format {package_format:?}"
+        )))?;
 
-    match installer_kind {
-        InstallerKind::PortableZip => {
-            let installer = PortableZipInstaller::new();
-            let plan = InstallPlan {
-                app_id,
-                asset: AssetInfo {
-                    github_asset_id: record.asset_id.unwrap_or(0) as u64,
-                    name: std::path::Path::new(&file_path)
-                        .file_name()
-                        .unwrap_or_default()
-                        .to_string_lossy()
-                        .to_string(),
-                    download_url: file_path.clone(),
-                    size: 0,
-                    platform: Platform::current(),
-                    architecture: Architecture::current(),
-                    package_format: PackageFormat::Zip,
-                },
-                install_path: input.install_path.clone(),
-                data_path: None,
-            };
-            let result = installer.install(&plan).await?;
-            Ok(CommandPayload::new(0, InstallAppOutput {
-                app_id: result.app_id,
-                installed_version: result.installed_version,
-                install_path: result.install_path,
-            }))
-        }
+    let plan = InstallPlan {
+        app_id,
+        asset: AssetInfo {
+            github_asset_id: record.asset_id.unwrap_or(0) as u64,
+            name: std::path::Path::new(&file_path)
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .to_string(),
+            download_url: file_path.clone(),
+            size: 0,
+            platform: Platform::current(),
+            architecture: Architecture::current(),
+            package_format,
+        },
+        install_path: input.install_path.clone(),
+        data_path: None,
+    };
+    let result = dispatch_installer(installer_kind, &plan).await?;
+    Ok(CommandPayload::new(0, InstallAppOutput {
+        app_id: result.app_id,
+        installed_version: result.installed_version,
+        install_path: result.install_path,
+    }))
+}
+
+/// Platform-specific installer dispatch. Each platform only sees the
+/// installer structs that exist on that platform, keeping the match
+/// exhaustive without importing unavailable types.
+#[cfg(target_os = "windows")]
+async fn dispatch_installer(
+    kind: InstallerKind,
+    plan: &InstallPlan,
+) -> Result<InstallResult, AppError> {
+    use crate::services::istore::{ExeInstaller, MsiInstaller};
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().install(plan).await,
+        InstallerKind::Msi => MsiInstaller::new().install(plan).await,
+        InstallerKind::Exe => ExeInstaller::new().install(plan).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+#[cfg(target_os = "macos")]
+async fn dispatch_installer(
+    kind: InstallerKind,
+    plan: &InstallPlan,
+) -> Result<InstallResult, AppError> {
+    use crate::services::istore::PkgInstaller;
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().install(plan).await,
+        InstallerKind::Pkg => PkgInstaller::new().install(plan).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+#[cfg(target_os = "linux")]
+async fn dispatch_installer(
+    kind: InstallerKind,
+    plan: &InstallPlan,
+) -> Result<InstallResult, AppError> {
+    use crate::services::istore::{DebInstaller, RpmInstaller};
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().install(plan).await,
+        InstallerKind::Deb => DebInstaller::new().install(plan).await,
+        InstallerKind::Rpm => RpmInstaller::new().install(plan).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
+    }
+}
+
+#[cfg(not(any(
+    target_os = "windows",
+    target_os = "macos",
+    target_os = "linux"
+)))]
+async fn dispatch_installer(
+    kind: InstallerKind,
+    plan: &InstallPlan,
+) -> Result<InstallResult, AppError> {
+    match kind {
+        InstallerKind::PortableZip => PortableZipInstaller::new().install(plan).await,
+        _ => Err(AppError::InvalidInput(
+            "installer not available on this platform".into(),
+        )),
     }
 }
