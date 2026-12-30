@@ -16,6 +16,7 @@ pub use matcher::AssetMatcher;
 #[allow(unused_imports)]
 pub use installer::{
     AssetInfo, InstallPlan, InstallResult, InstalledApp, Installer, UninstallResult,
+    InstallerKind,
     current_architecture, current_platform, installer_for,
 };
 
