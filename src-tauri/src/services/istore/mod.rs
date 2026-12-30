@@ -17,6 +17,7 @@ pub use matcher::AssetMatcher;
 pub use installer::{
     AssetInfo, InstallPlan, InstallResult, InstalledApp, Installer, UninstallResult,
     InstallerKind,
+    PortableZipInstaller,
     current_architecture, current_platform, installer_for,
 };
 
