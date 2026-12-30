@@ -9,7 +9,11 @@ use crate::{
     database::{AppRow, Database, DatabaseState},
     error::AppError,
     services::downloads::{submit, TaskInput},
-    services::istore::{models::*, CancelState, GitHubClient},
+    services::istore::{
+        models::*, AssetMatcher, CancelState, GitHubClient, InstallerKind, MatchResult,
+        PortableZipInstaller, Platform, Architecture, PackageFormat, installer_for,
+        CandidateScore, Confidence, AssetInfo, InstallPlan,
+    },
     services::tasks::TaskServiceState,
 };
 use crate::commands::fs::{file_checksum, ChecksumAlgorithm};
@@ -417,7 +421,7 @@ pub async fn istore_cancel_download(
 }
 
 #[tauri::command]
-pub async fn istore_get_downloads(
+pub async fn istore_list_downloads(
     database: State<'_, DatabaseState>,
 ) -> Result<CommandPayload<Vec<DownloadDTO>>, AppError> {
     let rows = database.0.istore_get_downloads().await?;
@@ -449,4 +453,87 @@ pub async fn istore_verify_download(
     Ok(CommandPayload::new(0, VerifyDownloadOutput {
         actual_sha256: actual, expected_sha256: params.expected_sha256, verified,
     }))
+}
+
+#[tauri::command]
+pub async fn istore_match_assets(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    cancel: State<'_, CancelState>,
+    params: MatchAssetsParams,
+) -> Result<CommandPayload<MatchAssetsOutput>, AppError> {
+    if params.owner.trim().is_empty() || params.repo.trim().is_empty() || params.tag.trim().is_empty() {
+        return Err(AppError::InvalidInput("owner, repo and tag are required".into()));
+    }
+    let request_id = cancel.next_id();
+    let client = build_client(&app, &database.0).await?;
+    let owner = params.owner.clone();
+    let repo = params.repo.clone();
+    let tag = params.tag.clone();
+    let handle = tokio::task::spawn(async move {
+        let response = client.get_release(&owner, &repo, &tag).await?;
+        let release = match response.data {
+            Some(release) => release,
+            None => return Err(AppError::NotFound(format!("release {owner}/{repo}@{tag} not found"))),
+        };
+        let assets = release.assets.unwrap_or_default();
+        let matcher = AssetMatcher::for_current();
+        let result = matcher.match_assets(&assets);
+        Ok::<MatchAssetsOutput, AppError>(MatchAssetsOutput::from(&result))
+    });
+    cancel.register(request_id, handle.abort_handle()).await;
+    let result = handle.await;
+    cancel.unregister(request_id).await;
+    let data = result.map_err(|_| AppError::Cancelled("match assets task joined unexpectedly".into()))??;
+    Ok(CommandPayload::new(request_id, data))
+}
+
+#[tauri::command]
+pub async fn istore_install(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    input: InstallAppInput,
+) -> Result<CommandPayload<InstallAppOutput>, AppError> {
+    if input.download_id.trim().is_empty() || input.install_path.trim().is_empty() {
+        return Err(AppError::InvalidInput("download_id and install_path are required".into()));
+    }
+    let record = database.0.istore_get_download(&input.download_id).await?
+        .ok_or_else(|| AppError::NotFound(format!("download {} not found", input.download_id)))?;
+    let app_id = record.app_id
+        .ok_or_else(|| AppError::InvalidInput("download is not linked to an app".into()))?;
+    let file_path = record.file_path
+        .ok_or_else(|| AppError::NotFound(format!("download {} has no file path", input.download_id)))?;
+
+    let installer_kind = installer_for(PackageFormat::Zip)
+        .ok_or_else(|| AppError::InvalidInput("no installer available for this package format".into()))?;
+
+    match installer_kind {
+        InstallerKind::PortableZip => {
+            let installer = PortableZipInstaller::new();
+            let plan = InstallPlan {
+                app_id,
+                asset: AssetInfo {
+                    github_asset_id: record.asset_id.unwrap_or(0) as u64,
+                    name: std::path::Path::new(&file_path)
+                        .file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .to_string(),
+                    download_url: file_path.clone(),
+                    size: 0,
+                    platform: Platform::current(),
+                    architecture: Architecture::current(),
+                    package_format: PackageFormat::Zip,
+                },
+                install_path: input.install_path.clone(),
+                data_path: None,
+            };
+            let result = installer.install(&plan).await?;
+            Ok(CommandPayload::new(0, InstallAppOutput {
+                app_id: result.app_id,
+                installed_version: result.installed_version,
+                install_path: result.install_path,
+            }))
+        }
+    }
 }

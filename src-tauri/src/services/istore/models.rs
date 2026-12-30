@@ -1,5 +1,8 @@
 //! iStore domain models: GitHub API shapes, command DTOs, and request options.
 use serde::{Deserialize, Serialize};
+use crate::services::istore::matcher::{
+    Architecture, CandidateScore, Confidence, MatchResult, PackageFormat, Platform,
+};
 
 // ── GitHub REST API shapes (upstream, field names kept as-is) ─────────────
 
@@ -278,6 +281,61 @@ pub struct VerifyDownloadOutput {
     pub actual_sha256: String,
     pub expected_sha256: Option<String>,
     pub verified: bool,
+}
+
+// ── Asset matching command DTOs ───────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MatchAssetsParams {
+    pub owner: String,
+    pub repo: String,
+    pub tag: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MatchAssetsOutput {
+    pub recommended: Option<CandidateScore>,
+    pub matched_platform: Platform,
+    pub matched_architecture: Architecture,
+    pub matched_format: Option<PackageFormat>,
+    pub confidence: Confidence,
+    pub reason: String,
+    pub alternatives: Vec<CandidateScore>,
+    pub needs_manual_selection: bool,
+}
+
+impl From<&MatchResult> for MatchAssetsOutput {
+    fn from(result: &MatchResult) -> Self {
+        Self {
+            recommended: result.recommended.clone(),
+            matched_platform: result.matched_platform,
+            matched_architecture: result.matched_architecture,
+            matched_format: result.matched_format,
+            confidence: result.confidence,
+            reason: result.reason.clone(),
+            alternatives: result.alternatives.clone(),
+            needs_manual_selection: result.needs_manual_selection,
+        }
+    }
+}
+
+// ── Install command DTOs ──────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallAppInput {
+    pub download_id: String,
+    pub install_path: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InstallAppOutput {
+    pub app_id: i64,
+    pub installed_version: String,
+    pub install_path: String,
 }
 
 
