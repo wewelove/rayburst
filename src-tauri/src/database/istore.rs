@@ -80,6 +80,21 @@ fn row_to_download(row: &rusqlite::Row) -> rusqlite::Result<DownloadRow> {
     })
 }
 
+    /// A row from `iStore_installed_apps`.
+    #[derive(Debug, Clone)]
+    pub struct InstalledAppRow {
+        pub id: i64,
+        pub app_id: i64,
+        pub installed_version: String,
+        pub install_type: String,
+        pub install_path: String,
+        pub data_path: Option<String>,
+        pub uninstall_strategy: Option<String>,
+        pub source_download_id: Option<String>,
+        pub is_managed: bool,
+        pub installed_at: String,
+        pub updated_at: String,
+    }
 impl Database {
     /// Upsert an iStore app by `github_repo_id`, returning its stable `id`.
     pub async fn istore_add_app(
@@ -285,6 +300,111 @@ impl Database {
         let conn = self.connection().await?;
         let changes = conn.execute("DELETE FROM iStore_downloads WHERE id=?1", params![id])?;
         Ok(changes > 0)
+    }
+
+
+    fn row_to_installed_app(row: &rusqlite::Row) -> rusqlite::Result<InstalledAppRow> {
+        Ok(InstalledAppRow {
+            id: row.get("id")?,
+            app_id: row.get("app_id")?,
+            installed_version: row.get("installed_version")?,
+            install_type: row.get("install_type")?,
+            install_path: row.get("install_path")?,
+            data_path: row.get("data_path")?,
+            uninstall_strategy: row.get("uninstall_strategy")?,
+            source_download_id: row.get("source_download_id")?,
+            is_managed: row.get("is_managed")?,
+            installed_at: row.get("installed_at")?,
+            updated_at: row.get("updated_at")?,
+        })
+    }
+
+    /// Record that an app has been installed.
+    pub async fn istore_record_install(
+        &self,
+        app_id: i64,
+        installed_version: &str,
+        install_type: &str,
+        install_path: &str,
+        data_path: Option<&str>,
+        uninstall_strategy: Option<&str>,
+        source_download_id: Option<&str>,
+        is_managed: bool,
+    ) -> Result<i64, AppError> {
+        let conn = self.connection().await?;
+        let id: i64 = conn.query_row(
+            "INSERT INTO iStore_installed_apps
+                (app_id, installed_version, install_type, install_path, data_path,
+                 uninstall_strategy, source_download_id, is_managed,
+                 installed_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+             RETURNING id",
+            params![app_id, installed_version, install_type, install_path,
+                data_path, uninstall_strategy, source_download_id, is_managed as i64],
+            |row| row.get(0),
+        )?;
+        Ok(id)
+    }
+
+    pub async fn istore_get_installed_app(&self, app_id: i64) -> Result<Option<InstalledAppRow>, AppError> {
+        Ok(self
+            .connection()
+            .await?
+            .query_row("SELECT * FROM iStore_installed_apps WHERE app_id=?1", [app_id], Self::row_to_installed_app)
+            .optional()?)
+    }
+
+    /// Record an operation (install/update/uninstall) for an app.
+    pub async fn istore_record_operation(
+        &self,
+        id: &str,
+        app_id: i64,
+        operation_type: &str,
+        status: &str,
+        current_step: Option<&str>,
+        progress: i64,
+        error_code: Option<&str>,
+        error_message: Option<&str>,
+        recovery_data: Option<&str>,
+    ) -> Result<(), AppError> {
+        let conn = self.connection().await?;
+        conn.execute(
+            "INSERT INTO iStore_operations
+                (id, app_id, operation_type, status, current_step, progress,
+                 error_code, error_message, recovery_data, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)",
+            params![id, app_id, operation_type, status, current_step, progress,
+                error_code, error_message, recovery_data],
+        )?;
+        Ok(())
+    }
+
+    pub async fn istore_update_operation(
+        &self,
+        id: &str,
+        status: &str,
+        current_step: Option<&str>,
+        progress: i64,
+        error_code: Option<&str>,
+        error_message: Option<&str>,
+        recovery_data: Option<&str>,
+    ) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "UPDATE iStore_operations
+             SET status=?1, current_step=?2, progress=?3, error_code=?4,
+                error_message=?5, recovery_data=?6, updated_at=CURRENT_TIMESTAMP
+             WHERE id=?7",
+            params![status, current_step, progress, error_code, error_message,
+                recovery_data, id],
+        )?;
+        Ok(changes > 0)
+    }
+
+    pub async fn istore_get_operations(&self, _app_id: i64) -> Result<Vec<InstalledAppRow>, AppError> {
+        // Placeholder: returns empty until operation rows are mapped.
+        let _conn = self.connection().await?;
+        Ok(Vec::new())
     }
 }
 

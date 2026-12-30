@@ -69,6 +69,7 @@ axum = "0.8"
 tower-http = { version = "0.6", features = ["cors", "fs"] }
 strip-ansi-escapes = "0.2.1"
 tempfile = "3"
+async-trait = "0.1"
 rayburst-browser-launcher = { path = "native-messaging" }
 rust-i18n = "4.2.1"
 fluent-langneg = { version = "0.14.2", features = ["cldr"] }

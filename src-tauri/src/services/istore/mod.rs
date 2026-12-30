@@ -3,10 +3,20 @@
 //! 业务逻辑在此处，命令层只负责参数校验与 DTO 转换。
 pub mod github;
 pub mod matcher;
+pub mod installer;
 pub mod models;
+#[allow(unused_imports)]
 pub use github::GitHubClient;
+#[allow(unused_imports)]
 pub use matcher::{
     Architecture, CandidateScore, Confidence, MatchResult, PackageFormat, Platform,
+};
+#[allow(unused_imports)]
+pub use matcher::AssetMatcher;
+#[allow(unused_imports)]
+pub use installer::{
+    AssetInfo, InstallPlan, InstallResult, InstalledApp, Installer, UninstallResult,
+    current_architecture, current_platform, installer_for,
 };
 
 /// 飞行中 GitHub 请求的取消注册表，供前端通过请求 id 主动中止检索。

@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "lowercase")]
 pub enum Platform {
     Windows,
+    #[allow(non_camel_case_types)]
     macOS,
     Linux,
     Unknown,

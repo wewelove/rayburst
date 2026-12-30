@@ -12,7 +12,6 @@ use crate::{
     services::istore::{models::*, CancelState, GitHubClient},
     services::tasks::TaskServiceState,
 };
-use crate::database::DownloadRow;
 use crate::commands::fs::{file_checksum, ChecksumAlgorithm};
 use tauri_plugin_store::StoreExt;
 use serde::Serialize;
@@ -68,7 +67,7 @@ async fn read_token(database: &Arc<Database>) -> Result<Option<String>, AppError
 fn read_proxy_settings(app: &AppHandle) -> Result<Option<ProxySettings>, AppError> {
     let store = app
         .store("config.json")
-        .map_err(|error| AppError::Store("config store is unavailable".into()))?;
+        .map_err(|_error| AppError::Store("config store is unavailable".into()))?;
     let preferences = store.get("preferences");
     match preferences.and_then(|value| value.get("proxy").cloned()) {
         Some(value) => serde_json::from_value(value)
@@ -390,7 +389,7 @@ pub async fn istore_start_download(
     ).await?;
     let dir = istore_download_dir()?;
     std::fs::create_dir_all(&dir)?;
-    let mut options = serde_json::json!({
+    let options = serde_json::json!({
         "media": "file", "gid": id, "dir": dir, "out": safe_name,
     });
     let gid = submit(

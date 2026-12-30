@@ -34,6 +34,7 @@ pub use geoip::*;
 pub use history::*;
 pub use http_api::*;
 pub use http_auth::*;
+#[allow(unused_imports)]
 pub use istore::*;
 pub use logging::*;
 pub use notification::*;

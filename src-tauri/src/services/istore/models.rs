@@ -1,6 +1,5 @@
 //! iStore domain models: GitHub API shapes, command DTOs, and request options.
 use serde::{Deserialize, Serialize};
-use crate::database::DownloadRow;
 
 // ── GitHub REST API shapes (upstream, field names kept as-is) ─────────────
 

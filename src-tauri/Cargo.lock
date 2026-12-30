@@ -4282,6 +4282,7 @@ dependencies = [
  "anstream",
  "anstyle",
  "ashpd",
+ "async-trait",
  "axum",
  "block2",
  "chrono",
