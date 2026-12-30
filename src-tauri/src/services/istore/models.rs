@@ -175,6 +175,10 @@ pub struct AppDTO {
     pub is_favorite: bool,
     pub created_at: String,
     pub updated_at: String,
+    /// Version currently installed, if any.
+    pub installed_version: Option<String>,
+    /// Whether a newer release is available (filled by check-updates).
+    pub is_updatable: bool,
 }
 
 // ── Command input params ─────────────────────────────────────────────────
@@ -209,6 +213,60 @@ pub struct AddAppInput {
     pub default_branch: Option<String>,
     pub stars: u64,
     pub forks: u64,
+}
+// ── Update check DTOs ───────────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckUpdateParams {
+    pub app_id: i64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckUpdateOutput {
+    pub app_id: i64,
+    pub has_update: bool,
+    pub current_version: Option<String>,
+    pub latest_version: String,
+    pub latest_tag: String,
+    pub release_url: String,
+    pub release_notes: Option<String>,
+    pub is_prerelease: bool,
+}
+
+// ── Update DTOs ─────────────────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAppInput {
+    pub app_id: i64,
+    pub install_path: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAppOutput {
+    pub app_id: i64,
+    pub installed_version: String,
+    pub install_path: String,
+}
+
+// ── Uninstall DTOs ──────────────────────────────────────────────────────
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UninstallAppInput {
+    pub app_id: i64,
+    pub keep_data: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UninstallAppOutput {
+    pub app_id: i64,
+    pub removed: bool,
+    pub data_retained: bool,
 }
 // ── iStore download DTOs ───────────────────────────────────────────────
 

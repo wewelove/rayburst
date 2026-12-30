@@ -2,6 +2,7 @@
 /** @fileoverview iStore library page: locally registered GitHub apps. */
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { ref } from 'vue'
 import { NCard, NSpace, NButton, NIcon, NEmpty, NSpin, NText, NTag } from 'naive-ui'
 import { HeartOutline } from '@vicons/ionicons5'
 import { useIStoreStore } from '@/stores/istore'
@@ -10,9 +11,26 @@ import type { AppDTO } from '@shared/types'
 const { t } = useI18n()
 const router = useRouter()
 const store = useIStoreStore()
+const updating = ref<Set<number>>(new Set())
+const uninstalling = ref<Set<number>>(new Set())
 
 async function loadLibrary() {
   await store.listLibrary()
+  for (const app of store.library) {
+    if (app.isFavorite || true) {
+      await store.checkUpdates(app.id).then((result) => {
+        if (result) {
+          const idx = store.library.findIndex((a) => a.id === app.id)
+          if (idx >= 0) {
+            store.library[idx].isUpdatable = result.hasUpdate
+            if (result.currentVersion) {
+              store.library[idx].installedVersion = result.currentVersion
+            }
+          }
+        }
+      })
+    }
+  }
 }
 
 async function toggleFavorite(app: AppDTO) {
@@ -21,6 +39,50 @@ async function toggleFavorite(app: AppDTO) {
 
 async function removeApp(app: AppDTO) {
   await store.removeApp(app.id)
+}
+
+async function checkAppUpdates(app: AppDTO) {
+  await store.checkUpdates(app.id).then((result) => {
+    if (result) {
+      const idx = store.library.findIndex((a) => a.id === app.id)
+      if (idx >= 0) {
+        store.library[idx].isUpdatable = result.hasUpdate
+        if (result.currentVersion) {
+          store.library[idx].installedVersion = result.currentVersion
+        }
+      }
+    }
+  })
+}
+
+async function updateAppAction(app: AppDTO) {
+  updating.value.add(app.id)
+  try {
+    await store.updateApp({
+      appId: app.id,
+      installPath: '', // TODO: use stored install path or prompt user
+    })
+    await store.checkUpdates(app.id)
+  } finally {
+    updating.value.delete(app.id)
+  }
+}
+
+async function uninstallAppAction(app: AppDTO) {
+  uninstalling.value.add(app.id)
+  try {
+    await store.uninstallApp({
+      appId: app.id,
+      keepData: true,
+    })
+    const idx = store.library.findIndex((a) => a.id === app.id)
+    if (idx >= 0) {
+      store.library[idx].isUpdatable = false
+      store.library[idx].installedVersion = undefined
+    }
+  } finally {
+    uninstalling.value.delete(app.id)
+  }
 }
 
 function openApp(app: AppDTO) {
@@ -55,6 +117,15 @@ function openApp(app: AppDTO) {
               <NIcon size="14" color="gray"><HeartOutline /></NIcon>
               {{ app.stars }} stars
             </span>
+            {{
+              app.isUpdatable
+                ? `update available: ${app.installedVersion ?? '?'} → latest`
+                : app.installedVersion
+                  ? `installed: ${app.installedVersion}`
+                  : 'not installed'
+            }}
+            {{ app.installedVersion ? `v${app.installedVersion}` : 'not installed' }}
+            {{ app.isUpdatable ? ` (update available)` : '' }}
           </div>
           <div class="library-view__item-actions">
             <NButton
@@ -68,6 +139,35 @@ function openApp(app: AppDTO) {
             >
               {{ t('istore.download') }}
             </NButton>
+            <div v-if="app.installedVersion" class="library-view__item-update">
+              <NButton
+                size="small"
+                type="warning"
+                ghost
+                :disabled="updating.has(app.id)"
+                :loading="updating.has(app.id)"
+                icon="refresh"
+                @click="updateAppAction(app)"
+              >
+                {{ app.isUpdatable ? t('istore.update') : t('istore.recheck') }}
+              </NButton>
+              <NButton
+                size="small"
+                type="error"
+                ghost
+                :disabled="uninstalling.has(app.id)"
+                :loading="uninstalling.has(app.id)"
+                icon="delete"
+                @click="uninstallAppAction(app)"
+              >
+                {{ t('istore.uninstall') }}
+              </NButton>
+            </div>
+            <div v-else class="library-view__item-install">
+              <NButton size="small" type="primary" ghost icon="refresh" @click="checkAppUpdates(app)">
+                {{ t('istore.checkUpdate') }}
+              </NButton>
+            </div>
             <NButton size="small" ghost @click="() => toggleFavorite(app)">
               <NIcon size="16" :color="app.isFavorite ? 'var(--m3-primary)' : 'gray'">
                 <HeartOutline />
@@ -141,5 +241,9 @@ function openApp(app: AppDTO) {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
+}
+.library-view__item-meta span {
+  font-size: var(--font-size-xs);
+  color: var(--m3-on-surface-variant);
 }
 </style>

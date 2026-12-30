@@ -26,6 +26,9 @@ import {
   listDownloads as apiListDownloads,
   getDownload as apiGetDownload,
   verifyDownload as apiVerifyDownload,
+  checkUpdates as apiCheckUpdates,
+  updateApp as apiUpdateApp,
+  uninstallApp as apiUninstallApp,
 } from '@/api/istore'
 import type {
   AddAppInput,
@@ -41,6 +44,11 @@ import type {
   StartDownloadInput,
   VerifyDownloadParams,
   VerifyDownloadOutput,
+  CheckUpdateOutput,
+  UpdateAppOutput,
+  UninstallAppOutput,
+  UpdateAppInput,
+  UninstallAppInput,
 } from '@shared/types'
 
 export const useIStoreStore = defineStore('istore', () => {
@@ -305,6 +313,44 @@ export const useIStoreStore = defineStore('istore', () => {
   function clearError(): void {
     setError(null)
   }
+  async function checkUpdates(appId: number): Promise<CheckUpdateOutput | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<CheckUpdateOutput> = await apiCheckUpdates({ appId })
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.checkUpdates', message)
+      return null
+    }
+  }
+
+  async function updateApp(input: UpdateAppInput): Promise<UpdateAppOutput | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<UpdateAppOutput> = await apiUpdateApp(input)
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.updateApp', message)
+      return null
+    }
+  }
+
+  async function uninstallApp(input: UninstallAppInput): Promise<UninstallAppOutput | null> {
+    setError(null)
+    try {
+      const payload: CommandPayload<UninstallAppOutput> = await apiUninstallApp(input)
+      return payload.data
+    } catch (err: unknown) {
+      const message = getErrorMessage(err)
+      setError(message)
+      logger.error('IStoreStore.uninstallApp', message)
+      return null
+    }
+  }
 
   return {
     search,
@@ -333,6 +379,9 @@ export const useIStoreStore = defineStore('istore', () => {
     listDownloads,
     getDownload,
     verifyDownload,
+    checkUpdates,
+    updateApp,
+    uninstallApp,
     clearError,
   }
 })

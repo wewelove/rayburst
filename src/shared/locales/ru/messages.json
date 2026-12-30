@@ -1091,6 +1091,10 @@
     "no-downloads": "No downloads",
     "cancel": "Cancel",
     "verify": "Verify",
-    "remove": "Remove"
+    "remove": "Remove",
+    "update": "Update",
+    "recheck": "Re-check",
+    "uninstall": "Uninstall",
+    "checkUpdate": "Check for Updates"
   }
 }

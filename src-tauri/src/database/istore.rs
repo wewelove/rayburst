@@ -152,6 +152,40 @@ impl Database {
             .optional()?)
     }
 
+    /// Get an app together with its installed record, if any.
+    pub async fn istore_get_app_detail(
+        &self,
+        id: i64,
+    ) -> Result<Option<(AppRow, Option<InstalledAppRow>)>, AppError> {
+        let conn = self.connection().await?;
+        let app = conn
+            .query_row("SELECT * FROM iStore_apps WHERE id=?1", [id], row_to_app)
+            .optional()?;
+        let app = match app {
+            Some(app) => app,
+            None => return Ok(None),
+        };
+        let installed = conn
+            .query_row(
+                "SELECT * FROM iStore_installed_apps WHERE app_id=?1",
+                [id],
+                Self::row_to_installed_app,
+            )
+            .optional()?;
+        Ok(Some((app, installed)))
+    }
+
+    /// Mark an app as uninstalled by removing its installed-apps record while
+    /// keeping the library entry and user data path intact.
+    pub async fn istore_mark_uninstalled(&self, id: i64) -> Result<bool, AppError> {
+        let conn = self.connection().await?;
+        let changes = conn.execute(
+            "DELETE FROM iStore_installed_apps WHERE app_id=?1",
+            params![id],
+        )?;
+        Ok(changes > 0)
+    }
+
     pub async fn istore_get_app_by_github_id(
         &self,
         github_repo_id: i64,

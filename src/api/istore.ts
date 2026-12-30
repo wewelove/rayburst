@@ -22,6 +22,12 @@ import type {
   StartDownloadOutput,
   VerifyDownloadParams,
   VerifyDownloadOutput,
+  CheckUpdateParams,
+  CheckUpdateOutput,
+  UpdateAppInput,
+  UpdateAppOutput,
+  UninstallAppInput,
+  UninstallAppOutput,
 } from '@shared/types'
 
 const TARGET = 'iStore'
@@ -126,6 +132,9 @@ const api = {
   listDownloads,
   getDownload,
   verifyDownload,
+  checkUpdates,
+  updateApp,
+  uninstallApp,
 }
 
 export default api
@@ -166,5 +175,28 @@ export async function verifyDownload(params: VerifyDownloadParams): Promise<Comm
   return invoke<CommandPayload<VerifyDownloadOutput>>('istore_verify_download', {
     id: params.id,
     expectedSha256: params.expectedSha256,
+  })
+}
+
+/** Check whether a library app has a newer release available. */
+export async function checkUpdates(params: CheckUpdateParams): Promise<CommandPayload<CheckUpdateOutput>> {
+  return invoke<CommandPayload<CheckUpdateOutput>>('istore_check_updates', {
+    appId: params.appId,
+  })
+}
+
+/** Update an installed app to the latest release. */
+export async function updateApp(input: UpdateAppInput): Promise<CommandPayload<UpdateAppOutput>> {
+  return invoke<CommandPayload<UpdateAppOutput>>('istore_update', {
+    appId: input.appId,
+    installPath: input.installPath,
+  })
+}
+
+/** Uninstall an app, optionally keeping user data. */
+export async function uninstallApp(input: UninstallAppInput): Promise<CommandPayload<UninstallAppOutput>> {
+  return invoke<CommandPayload<UninstallAppOutput>>('istore_uninstall', {
+    appId: input.appId,
+    keepData: input.keepData,
   })
 }

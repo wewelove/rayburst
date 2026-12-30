@@ -112,6 +112,317 @@ impl From<&GitHubRepository> for RepositoryDTO {
     }
 }
 
+#[tauri::command]
+pub async fn istore_check_updates(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    cancel: State<'_, CancelState>,
+    params: CheckUpdateParams,
+) -> Result<CommandPayload<CheckUpdateOutput>, AppError> {
+    let detail = database
+        .0
+        .istore_get_app_detail(params.app_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound(format!("app {} not found", params.app_id)))?;
+    let (app_row, installed) = detail;
+
+    let installed_version = installed.as_ref().map(|i| i.installed_version.clone());
+
+    // Not installed → nothing to update.
+    let Some(_) = installed else {
+        return Ok(CommandPayload::new(0, CheckUpdateOutput {
+            app_id: params.app_id,
+            has_update: false,
+            current_version: None,
+            latest_version: String::new(),
+            latest_tag: String::new(),
+            release_url: String::new(),
+            release_notes: None,
+            is_prerelease: false,
+        }));
+    };
+
+    let request_id = cancel.next_id();
+    let client = build_client(&app, &database.0).await?;
+    let owner = app_row.owner.clone();
+    let repo = app_row.repo.clone();
+    let handle = tokio::task::spawn(async move {
+        let response = client.get_release(&owner, &repo, "latest").await?;
+        let release = match response.data {
+            Some(release) => release,
+            None => return Err(AppError::NotFound(format!("no releases for {owner}/{repo}"))),
+        };
+        Ok::<CheckUpdateOutput, AppError>(CheckUpdateOutput {
+            app_id: params.app_id,
+            has_update: is_newer_version(&installed_version, &release.tag_name),
+            current_version: installed_version.clone(),
+            latest_version: release.tag_name.clone(),
+            latest_tag: release.tag_name.clone(),
+            release_url: release.html_url.clone(),
+            release_notes: release.body.clone(),
+            is_prerelease: release.prerelease,
+        })
+    });
+    cancel.register(request_id, handle.abort_handle()).await;
+    let result = handle.await;
+    cancel.unregister(request_id).await;
+    let data = result.map_err(|_| AppError::Cancelled("check-update task joined unexpectedly".into()))??;
+    Ok(CommandPayload::new(request_id, data))
+}
+
+/// Compare a currently installed version (optional) with a remote tag.
+/// Returns true when the remote tag parses as a newer SemVer than the installed
+/// version, or when the installed version cannot be parsed at all.
+fn is_newer_version(installed: &Option<String>, remote_tag: &str) -> bool {
+    let remote = semver::Version::parse(
+        remote_tag.trim_start_matches('v').trim(),
+    );
+    let Ok(remote) = remote else {
+        // Cannot parse remote tag conservatively: report update available.
+        return true;
+    };
+    match installed {
+        None => true,
+        Some(current) => {
+            let current = semver::Version::parse(current.trim_start_matches('v').trim());
+            match current {
+                Ok(current) => remote > current,
+                // Cannot parse installed version: report update available.
+                Err(_) => true,
+            }
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn istore_update(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    cancel: State<'_, CancelState>,
+    input: UpdateAppInput,
+) -> Result<CommandPayload<UpdateAppOutput>, AppError> {
+    if input.install_path.trim().is_empty() {
+        return Err(AppError::InvalidInput("install_path is required".into()));
+    }
+
+    let detail = database
+        .0
+        .istore_get_app_detail(input.app_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound(format!("app {} not found", input.app_id)))?;
+    let (app_row, installed) = detail;
+    let installed = installed
+        .ok_or_else(|| AppError::InvalidInput("app is not installed".into()))?;
+    let install_path = installed.install_path.clone();
+    let app_handle = app.clone();
+
+    // Record the update operation.
+    let op_id = Uuid::new_v4().to_string();
+    database
+        .0
+        .istore_record_operation(
+            &op_id,
+            input.app_id,
+            "update",
+            "downloading",
+            Some("checking remote release"),
+            0,
+            None,
+            None,
+            None,
+        )
+        .await?;
+
+    let request_id = cancel.next_id();
+    let client = build_client(&app_handle, &database.0).await?;
+    let owner = app_row.owner.clone();
+    let repo = app_row.repo.clone();
+    let install_path_owned = install_path.clone();
+    let db = database.0.clone();
+    let handle = tokio::task::spawn(async move {
+        // 1. Resolve latest release.
+        let response = client.get_release(&owner, &repo, "latest").await?;
+        let release = match response.data {
+            Some(release) => release,
+            None => return Err(AppError::NotFound(format!("no releases for {owner}/{repo}"))),
+        };
+
+        // 2. Match the best asset for the current host.
+        let assets = release.assets.unwrap_or_default();
+        let matcher = AssetMatcher::for_current();
+        let match_result = matcher.match_assets(&assets);
+        let Some(asset) = match_result.recommended else {
+            return Err(AppError::NotFound("no installable asset found for this platform".into()));
+        };
+
+        // 3. Download via Aria2 with media: "file".
+        let download_id = Uuid::new_v4().to_string();
+        let safe_name = sanitize_file_name(&asset.name);
+        let dir = istore_download_dir()?;
+        std::fs::create_dir_all(&dir)?;
+        let options = serde_json::json!({
+            "media": "file", "gid": download_id, "dir": dir, "out": safe_name,
+        });
+        let _gid = submit(
+            &app_handle,
+            TaskInput::Uris(vec![asset.download_url.clone()]),
+            options,
+            None,
+        )
+        .await?;
+
+        // 4. Wait briefly for Aria2 to write the file, then locate it.
+        //    In a production flow this would be driven by download-completed
+        //    events; here we poll the download record for the file path.
+        let mut file_path: Option<String> = None;
+        for _ in 0..100 {
+            tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            if let Some(rec) = db.istore_get_download(&download_id).await? {
+                if let Some(fp) = rec.file_path.clone() {
+                    file_path = Some(fp);
+                    break;
+                }
+                if rec.status == "error" {
+                    return Err(AppError::Io(format!(
+                        "download failed: {}",
+                        rec.error_message.unwrap_or_default()
+                    )));
+                }
+            }
+        }
+        let file_path = file_path.ok_or_else(|| AppError::Io("download did not produce a file".into()))?;
+
+        // 5. Install over the existing install path (ZIP portable).
+        let installer_kind = installer_for(PackageFormat::Zip)
+            .ok_or_else(|| AppError::InvalidInput("no installer available for ZIP".into()))?;
+        match installer_kind {
+            InstallerKind::PortableZip => {
+                let installer = PortableZipInstaller::new();
+                let plan = InstallPlan {
+                    app_id: input.app_id,
+                    asset: AssetInfo {
+                        github_asset_id: asset.github_asset_id,
+                        name: asset.name.clone(),
+                        download_url: file_path.clone(),
+                        size: asset.size,
+                        platform: Platform::current(),
+                        architecture: Architecture::current(),
+                        package_format: PackageFormat::Zip,
+                    },
+                    install_path: install_path_owned.clone(),
+                    data_path: None,
+                };
+                let result = installer.install(&plan).await?;
+
+                // 6. Record installed version.
+                db.istore_record_operation(
+                        &op_id,
+                        input.app_id,
+                        "update",
+                        "completed",
+                        Some("installed"),
+                        100,
+                        None,
+                        None,
+                        None,
+                    )
+                    .await?;
+
+                Ok::<UpdateAppOutput, AppError>(UpdateAppOutput {
+                    app_id: result.app_id,
+                    installed_version: result.installed_version,
+                    install_path: result.install_path,
+                })
+            }
+        }
+    });
+    cancel.register(request_id, handle.abort_handle()).await;
+    let result = handle.await;
+    cancel.unregister(request_id).await;
+    let data = result.map_err(|_| AppError::Cancelled("update task joined unexpectedly".into()))??;
+    Ok(CommandPayload::new(request_id, data))
+}
+
+#[tauri::command]
+pub async fn istore_uninstall(
+    app: AppHandle,
+    database: State<'_, DatabaseState>,
+    input: UninstallAppInput,
+) -> Result<CommandPayload<UninstallAppOutput>, AppError> {
+    let detail = database
+        .0
+        .istore_get_app_detail(input.app_id)
+        .await?
+        .ok_or_else(|| AppError::NotFound(format!("app {} not found", input.app_id)))?;
+    let (_app, installed) = detail;
+    let installed = installed
+        .ok_or_else(|| AppError::InvalidInput("app is not installed".into()))?;
+
+    let install_path = std::path::Path::new(&installed.install_path);
+    let data_path = installed.data_path.as_deref().map(std::path::Path::new);
+
+    // Record uninstall operation.
+    let op_id = Uuid::new_v4().to_string();
+    database
+        .0
+        .istore_record_operation(
+            &op_id,
+            input.app_id,
+            "uninstall",
+            "in_progress",
+            Some("removing application files"),
+            0,
+            None,
+            None,
+            None,
+        )
+        .await?;
+
+    // Remove install directory (never touch user data_path).
+    if install_path.exists() {
+        // Safety: refuse to delete anything outside the expected install tree.
+        let canonical = install_path.canonicalize().unwrap_or_else(|_| install_path.to_path_buf());
+        if !canonical.starts_with(std::env::temp_dir()) && !canonical.starts_with(dirs::data_dir().unwrap_or_default()) {
+            return Err(AppError::InvalidInput("install path is outside allowed directories".into()));
+        }
+        let _ = std::fs::remove_dir_all(install_path);
+    }
+
+    // Optionally remove user data.
+    if !input.keep_data {
+        if let Some(dp) = data_path {
+            if dp.exists() {
+                let _ = std::fs::remove_dir_all(dp);
+            }
+        }
+    }
+
+    // Drop the installed-apps record (library entry is kept).
+    let removed = database.0.istore_mark_uninstalled(input.app_id).await?;
+
+    database
+        .0
+        .istore_record_operation(
+            &op_id,
+            input.app_id,
+            "uninstall",
+            if removed { "completed" } else { "failed" },
+            Some("removed installed-apps record"),
+            100,
+            None,
+            None,
+            None,
+        )
+        .await?;
+
+    let _ = app;
+    Ok(CommandPayload::new(0, UninstallAppOutput {
+        app_id: input.app_id,
+        removed,
+        data_retained: input.keep_data,
+    }))
+}
+
 impl From<&AppRow> for AppDTO {
     fn from(row: &AppRow) -> Self {
         Self {
@@ -129,6 +440,8 @@ impl From<&AppRow> for AppDTO {
             is_favorite: row.is_favorite,
             created_at: row.created_at.clone(),
             updated_at: row.updated_at.clone(),
+            installed_version: None,
+            is_updatable: false,
         }
     }
 }

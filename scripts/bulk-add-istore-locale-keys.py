@@ -375,6 +375,18 @@ TRANSLATIONS = {
         "remove": {
             "en-US": "Remove",
         },
+        "update": {
+            "en-US": "Update",
+        },
+        "recheck": {
+            "en-US": "Re-check",
+        },
+        "uninstall": {
+            "en-US": "Uninstall",
+        },
+        "checkUpdate": {
+            "en-US": "Check for Updates",
+        },
     }
 }
 

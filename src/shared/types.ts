@@ -984,6 +984,10 @@ export interface AppDTO {
   isFavorite: boolean
   createdAt: string
   updatedAt: string
+  /** Version currently installed, if any. */
+  installedVersion?: string
+  /** Whether a newer release is available (filled by check-updates). */
+  isUpdatable: boolean
 }
 
 /** Wrapper returned by every iStore Tauri command. */
@@ -1059,4 +1063,41 @@ export interface VerifyDownloadOutput {
   actualSha256: string
   expectedSha256?: string
   verified: boolean
+}
+
+export interface CheckUpdateParams {
+  appId: number
+}
+
+export interface CheckUpdateOutput {
+  appId: number
+  hasUpdate: boolean
+  currentVersion?: string
+  latestVersion: string
+  latestTag: string
+  releaseUrl: string
+  releaseNotes?: string
+  isPrerelease: boolean
+}
+
+export interface UpdateAppInput {
+  appId: number
+  installPath: string
+}
+
+export interface UpdateAppOutput {
+  appId: number
+  installedVersion: string
+  installPath: string
+}
+
+export interface UninstallAppInput {
+  appId: number
+  keepData: boolean
+}
+
+export interface UninstallAppOutput {
+  appId: number
+  removed: boolean
+  dataRetained: boolean
 }
