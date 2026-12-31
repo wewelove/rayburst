@@ -41,10 +41,12 @@ export async function searchRepositories(
   params: SearchRepositoriesParams,
 ): Promise<CommandPayload<RepositorySearchDTO>> {
   return invoke<CommandPayload<RepositorySearchDTO>>('istore_search_repositories', {
-    q: params.q,
-    page: params.page,
-    perPage: params.perPage,
-    etag: params.etag ?? null,
+    params: {
+      q: params.q,
+      page: params.page,
+      perPage: params.perPage,
+      etag: params.etag ?? null,
+    },
   })
 }
 
@@ -62,9 +64,11 @@ export async function listReleases(
   return invoke<CommandPayload<ReleaseListDTO>>('istore_list_releases', {
     owner,
     repo,
-    page: params.page,
-    perPage: params.perPage,
-    etag: params.etag ?? null,
+    params: {
+      page: params.page,
+      perPage: params.perPage,
+      etag: params.etag ?? null,
+    },
   })
 }
 
@@ -76,16 +80,18 @@ export async function getRelease(owner: string, repo: string, tag: string): Prom
 /** Register (idempotent upsert) a GitHub repo in the local library. */
 export async function addApp(input: AddAppInput): Promise<CommandPayload<AppDTO>> {
   return invoke<CommandPayload<AppDTO>>('istore_add_app', {
-    githubRepoId: input.githubRepoId,
-    owner: input.owner,
-    repo: input.repo,
-    name: input.name,
-    description: input.description ?? null,
-    homepage: input.homepage ?? null,
-    license: input.license ?? null,
-    defaultBranch: input.defaultBranch ?? null,
-    stars: input.stars,
-    forks: input.forks,
+    input: {
+      githubRepoId: input.githubRepoId,
+      owner: input.owner,
+      repo: input.repo,
+      name: input.name,
+      description: input.description ?? null,
+      homepage: input.homepage ?? null,
+      license: input.license ?? null,
+      defaultBranch: input.defaultBranch ?? null,
+      stars: input.stars,
+      forks: input.forks,
+    },
   })
 }
 
@@ -158,11 +164,13 @@ export function logIstoreError(operation: string, error: unknown): void {
 /** Start an iStore download via Aria2 with explicit media: "file". */
 export async function startDownload(input: StartDownloadInput): Promise<CommandPayload<StartDownloadOutput>> {
   return invoke<CommandPayload<StartDownloadOutput>>('istore_start_download', {
-    downloadUrl: input.downloadUrl,
-    fileName: input.fileName,
-    appId: input.appId,
-    releaseId: input.releaseId,
-    assetId: input.assetId,
+    input: {
+      downloadUrl: input.downloadUrl,
+      fileName: input.fileName,
+      appId: input.appId,
+      releaseId: input.releaseId,
+      assetId: input.assetId,
+    },
   })
 }
 
@@ -199,31 +207,37 @@ export async function getDownload(id: string): Promise<CommandPayload<DownloadDT
 /** Verify a downloaded file SHA256 checksum. */
 export async function verifyDownload(params: VerifyDownloadParams): Promise<CommandPayload<VerifyDownloadOutput>> {
   return invoke<CommandPayload<VerifyDownloadOutput>>('istore_verify_download', {
-    id: params.id,
-    expectedSha256: params.expectedSha256,
+    params: {
+      id: params.id,
+      expectedSha256: params.expectedSha256,
+    },
   })
 }
 
 /** Check whether a library app has a newer release available. */
 export async function checkUpdates(params: CheckUpdateParams): Promise<CommandPayload<CheckUpdateOutput>> {
   return invoke<CommandPayload<CheckUpdateOutput>>('istore_check_updates', {
-    appId: params.appId,
+    params: { appId: params.appId },
   })
 }
 
 /** Update an installed app to the latest release. */
 export async function updateApp(input: UpdateAppInput): Promise<CommandPayload<UpdateAppOutput>> {
   return invoke<CommandPayload<UpdateAppOutput>>('istore_update', {
-    appId: input.appId,
-    installPath: input.installPath,
+    input: {
+      appId: input.appId,
+      installPath: input.installPath,
+    },
   })
 }
 
 /** Uninstall an app, optionally keeping user data. */
 export async function uninstallApp(input: UninstallAppInput): Promise<CommandPayload<UninstallAppOutput>> {
   return invoke<CommandPayload<UninstallAppOutput>>('istore_uninstall', {
-    appId: input.appId,
-    keepData: input.keepData,
+    input: {
+      appId: input.appId,
+      keepData: input.keepData,
+    },
   })
 }
 
@@ -247,8 +261,10 @@ export async function getOperationHistory(appId: number): Promise<CommandPayload
 /** Match release assets against the current OS and CPU architecture. */
 export async function matchAssets(params: MatchAssetsParams): Promise<CommandPayload<MatchAssetsOutput>> {
   return invoke<CommandPayload<MatchAssetsOutput>>('istore_match_assets', {
-    owner: params.owner,
-    repo: params.repo,
-    tag: params.tag,
+    params: {
+      owner: params.owner,
+      repo: params.repo,
+      tag: params.tag,
+    },
   })
 }
