@@ -247,6 +247,85 @@ impl Database {
         Ok(rows)
     }
 
+    /// List apps enriched with their installation record and latest cached release tag.
+    /// Uses a single LEFT JOIN query to avoid N+1 lookups in the library view.
+    pub async fn istore_list_apps_enriched(
+        &self,
+    ) -> Result<Vec<(AppRow, Option<InstalledAppRow>, Option<String>)>, AppError> {
+        let conn = self.connection().await?;
+        let mut stmt = conn.prepare(
+            "SELECT a.*,
+                    i.id AS i_id, i.app_id AS i_app_id,
+                    i.installed_version AS i_installed_version,
+                    i.install_type AS i_install_type,
+                    i.install_path AS i_install_path,
+                    i.data_path AS i_data_path,
+                    i.uninstall_strategy AS i_uninstall_strategy,
+                    i.source_download_id AS i_source_download_id,
+                    i.is_managed AS i_is_managed,
+                    i.installed_at AS i_installed_at,
+                    i.updated_at AS i_updated_at,
+                    (SELECT r.tag_name FROM iStore_releases r
+                     WHERE r.app_id = a.id AND r.is_draft = 0
+                     ORDER BY r.published_at DESC, r.id DESC LIMIT 1) AS latest_tag
+             FROM iStore_apps a
+             LEFT JOIN iStore_installed_apps i ON i.app_id = a.id
+             ORDER BY a.is_favorite DESC, a.updated_at DESC, a.id DESC",
+        )?;
+        let rows = stmt
+            .query_map([], |row| {
+                let app = row_to_app(row)?;
+                let installed: Option<InstalledAppRow> = row
+                    .get::<_, Option<i64>>("i_id")?
+                    .map(|_| {
+                        Ok::<InstalledAppRow, rusqlite::Error>(InstalledAppRow {
+                            id: row.get("i_id")?,
+                            app_id: row.get("i_app_id")?,
+                            installed_version: row.get("i_installed_version")?,
+                            install_type: row.get("i_install_type")?,
+                            install_path: row.get("i_install_path")?,
+                            data_path: row.get("i_data_path")?,
+                            uninstall_strategy: row.get("i_uninstall_strategy")?,
+                            source_download_id: row.get("i_source_download_id")?,
+                            is_managed: row.get("i_is_managed")?,
+                            installed_at: row.get("i_installed_at")?,
+                            updated_at: row.get("i_updated_at")?,
+                        })
+                    })
+                    .transpose()?;
+                let latest_tag: Option<String> = row.get("latest_tag")?;
+                Ok((app, installed, latest_tag))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
+    /// Resolve app names and release tags for a set of download rows.
+    pub async fn istore_download_labels(
+        &self,
+    ) -> Result<std::collections::HashMap<String, (String, Option<String>)>, AppError> {
+        let conn = self.connection().await?;
+        let mut stmt = conn.prepare(
+            "SELECT d.id, a.name AS app_name, r.tag_name AS release_tag
+             FROM iStore_downloads d
+             LEFT JOIN iStore_apps a ON a.id = d.app_id
+             LEFT JOIN iStore_releases r ON r.id = d.release_id",
+        )?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>("id")?,
+                    row.get::<_, Option<String>>("app_name")?,
+                    row.get::<_, Option<String>>("release_tag")?,
+                ))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows
+            .into_iter()
+            .filter_map(|(id, app, tag)| app.map(|name| (id, (name, tag))))
+            .collect())
+    }
+
     pub async fn istore_remove_app(&self, id: i64) -> Result<bool, AppError> {
         let conn = self.connection().await?;
         let changes = conn.execute("DELETE FROM iStore_apps WHERE id=?1", params![id])?;

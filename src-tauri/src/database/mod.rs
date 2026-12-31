@@ -9,7 +9,7 @@ pub use credentials::HttpAuthCredential;
 pub use history::{HistoryPage, HistoryPageInput, HistoryRecord};
 use rusqlite::Connection;
 pub use selection::{MagnetSelectionPolicy, SelectionIntent};
-pub use istore::{AppRow, DownloadRow, OperationRow};
+pub use istore::{AppRow, DownloadRow, InstalledAppRow, OperationRow};
 use std::{path::Path, sync::Arc};
 use tokio::sync::{MappedMutexGuard, Mutex, MutexGuard};
 

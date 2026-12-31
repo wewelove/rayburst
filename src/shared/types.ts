@@ -984,8 +984,18 @@ export interface AppDTO {
   isFavorite: boolean
   createdAt: string
   updatedAt: string
+  /** Owner avatar URL. */
+  ownerAvatar?: string
   /** Version currently installed, if any. */
   installedVersion?: string
+  /** Latest cached release tag, if any. */
+  latestVersion?: string
+  /** Installed application path, when installed by iStore. */
+  installPath?: string
+  /** Installation timestamp, when installed by iStore. */
+  installedAt?: string
+  /** Application lifecycle state, separate from operation progress. */
+  appStatus: string
   /** Whether a newer release is available (filled by check-updates). */
   isUpdatable: boolean
 }
@@ -1052,6 +1062,14 @@ export interface DownloadDTO {
   createdAt: string
   updatedAt: string
   completedAt?: string
+  /** Human-readable application name resolved from iStore_apps. */
+  appName?: string
+  /** Release tag resolved from cached iStore_releases. */
+  releaseTag?: string
+  /** Live download speed in bytes/s from Aria2. */
+  downloadSpeed: number
+  /** Estimated remaining time in seconds from Aria2. */
+  remainingTime?: number
 }
 
 export interface VerifyDownloadParams {

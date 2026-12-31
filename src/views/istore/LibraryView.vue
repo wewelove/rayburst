@@ -1,183 +1,326 @@
 <script setup lang="ts">
-/** @fileoverview iStore library page: locally registered GitHub apps. */
+/** @fileoverview iStore library: filterable, sortable app catalog with lifecycle actions. */
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { ref } from 'vue'
-import { NCard, NSpace, NButton, NIcon, NEmpty, NSpin, NText, NTag } from 'naive-ui'
-import { HeartOutline } from '@vicons/ionicons5'
+import { NButton, NEmpty, NSpin, NText, NTag, NSelect, NIcon, NAvatar, NAlert, NPagination, useDialog } from 'naive-ui'
+import { HeartOutline, OpenOutline, RefreshOutline, TrashOutline } from '@vicons/ionicons5'
 import { useIStoreStore } from '@/stores/istore'
+import { getErrorMessage } from '@shared/utils/errorMessage'
 import type { AppDTO } from '@shared/types'
 
 const { t } = useI18n()
 const router = useRouter()
+const dialog = useDialog()
 const store = useIStoreStore()
-const updating = ref<Set<number>>(new Set())
-const uninstalling = ref<Set<number>>(new Set())
 
-async function loadLibrary() {
-  await store.listLibrary()
-  for (const app of store.library) {
-    if (app.isFavorite || true) {
-      await store.checkUpdates(app.id).then((result) => {
-        if (result) {
-          const idx = store.library.findIndex((a) => a.id === app.id)
-          if (idx >= 0) {
-            store.library[idx].isUpdatable = result.hasUpdate
-            if (result.currentVersion) {
-              store.library[idx].installedVersion = result.currentVersion
-            }
-          }
-        }
-      })
+const PAGE_SIZE = 20
+type Filter = 'all' | 'installed' | 'not-installed' | 'updatable' | 'favorite' | 'failed'
+type SortKey = 'name' | 'updated' | 'added' | 'installed'
+
+const filter = ref<Filter>('all')
+const sortBy = ref<SortKey>('updated')
+const page = ref(1)
+const errorMessage = ref<string | null>(null)
+const busy = ref<Set<number>>(new Set())
+
+const filterOptions = computed(() => [
+  { label: t('istore.filter-all'), value: 'all' },
+  { label: t('istore.filter-installed'), value: 'installed' },
+  { label: t('istore.filter-not-installed'), value: 'not-installed' },
+  { label: t('istore.filter-updatable'), value: 'updatable' },
+  { label: t('istore.filter-favorite'), value: 'favorite' },
+  { label: t('istore.filter-failed'), value: 'failed' },
+])
+
+const sortOptions = computed(() => [
+  { label: t('istore.sort-name'), value: 'name' },
+  { label: t('istore.sort-updated'), value: 'updated' },
+  { label: t('istore.sort-added'), value: 'added' },
+  { label: t('istore.sort-installed'), value: 'installed' },
+])
+
+const filtered = computed(() => {
+  const list = store.library.filter((app) => {
+    switch (filter.value) {
+      case 'installed':
+        return !!app.installedVersion
+      case 'not-installed':
+        return !app.installedVersion
+      case 'updatable':
+        return app.isUpdatable || app.appStatus === 'UPDATABLE'
+      case 'favorite':
+        return app.isFavorite
+      case 'failed':
+        return app.appStatus === 'INSTALL_FAILED'
+      default:
+        return true
     }
+  })
+  const sorted = [...list]
+  sorted.sort((a, b) => {
+    switch (sortBy.value) {
+      case 'name':
+        return a.name.localeCompare(b.name)
+      case 'added':
+        return b.createdAt.localeCompare(a.createdAt)
+      case 'installed':
+        return (b.installedAt ?? '').localeCompare(a.installedAt ?? '')
+      default:
+        return b.updatedAt.localeCompare(a.updatedAt)
+    }
+  })
+  return sorted
+})
+
+const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE)))
+const currentPage = computed(() => Math.min(page.value, pageCount.value))
+const visibleApps = computed(() => {
+  const start = (currentPage.value - 1) * PAGE_SIZE
+  return filtered.value.slice(start, start + PAGE_SIZE)
+})
+
+function statusKey(app: AppDTO): string {
+  if (app.appStatus === 'UPDATABLE' || app.isUpdatable) return 'status-updatable'
+  if (app.appStatus === 'INSTALL_FAILED') return 'status-install-failed'
+  if (app.appStatus === 'UNKNOWN_VERSION') return 'status-unknown-version'
+  if (app.installedVersion) return 'status-installed'
+  return 'status-not-installed'
+}
+
+function statusType(app: AppDTO): 'success' | 'info' | 'warning' | 'error' | 'default' {
+  const key = statusKey(app)
+  if (key === 'status-updatable') return 'warning'
+  if (key === 'status-installed') return 'success'
+  if (key === 'status-install-failed') return 'error'
+  if (key === 'status-unknown-version') return 'info'
+  return 'default'
+}
+
+function withBusy(app: AppDTO, action: () => Promise<void>): void {
+  busy.value.add(app.id)
+  void action()
+    .catch((error: unknown) => {
+      errorMessage.value = getErrorMessage(error)
+    })
+    .finally(() => busy.value.delete(app.id))
+}
+
+async function loadLibrary(): Promise<void> {
+  errorMessage.value = null
+  try {
+    await store.listLibrary()
+    // Check updates only for installed apps; the previous implementation called
+    // checkUpdates for every app on every load, exhausting the GitHub rate limit.
+    for (const app of store.library) {
+      if (app.installedVersion) {
+        const result = await store.checkUpdates(app.id)
+        if (result) {
+          app.isUpdatable = result.hasUpdate
+          if (result.latestVersion) app.latestVersion = result.latestVersion
+        }
+      }
+    }
+  } catch (error) {
+    errorMessage.value = getErrorMessage(error)
   }
 }
 
-async function toggleFavorite(app: AppDTO) {
-  await store.toggleFavorite(app.id)
+function handleCheckUpdates(app: AppDTO): void {
+  withBusy(app, async () => {
+    const result = await store.checkUpdates(app.id)
+    if (result) app.isUpdatable = result.hasUpdate
+  })
 }
 
-async function removeApp(app: AppDTO) {
-  await store.removeApp(app.id)
+function handleInstall(app: AppDTO): void {
+  void router.push({ name: 'istore-app-detail', params: { owner: app.owner, repo: app.repo || app.name } })
 }
 
-async function checkAppUpdates(app: AppDTO) {
-  await store.checkUpdates(app.id).then((result) => {
+function handleUpdate(app: AppDTO): void {
+  if (!app.installPath) {
+    errorMessage.value = t('istore.install-path-missing')
+    return
+  }
+  withBusy(app, async () => {
+    const result = await store.updateApp({ appId: app.id, installPath: app.installPath! })
     if (result) {
-      const idx = store.library.findIndex((a) => a.id === app.id)
-      if (idx >= 0) {
-        store.library[idx].isUpdatable = result.hasUpdate
-        if (result.currentVersion) {
-          store.library[idx].installedVersion = result.currentVersion
-        }
-      }
+      app.installedVersion = result.installedVersion
+      app.isUpdatable = false
     }
   })
 }
 
-async function updateAppAction(app: AppDTO) {
-  updating.value.add(app.id)
-  try {
-    await store.updateApp({
-      appId: app.id,
-      installPath: '', // TODO: use stored install path or prompt user
-    })
-    await store.checkUpdates(app.id)
-  } finally {
-    updating.value.delete(app.id)
-  }
+function handleUninstall(app: AppDTO): void {
+  dialog.warning({
+    title: t('istore.confirm-uninstall-title'),
+    content: t('istore.confirm-uninstall-body', { name: app.name }),
+    positiveText: t('istore.uninstall'),
+    negativeText: t('app.cancel'),
+    onPositiveClick: () => {
+      withBusy(app, async () => {
+        const result = await store.uninstallApp({ appId: app.id, keepData: true })
+        if (result?.removed) {
+          app.installedVersion = undefined
+          app.installPath = undefined
+          app.installedAt = undefined
+          app.isUpdatable = false
+          app.appStatus = 'NOT_INSTALLED'
+        }
+      })
+    },
+  })
 }
 
-async function uninstallAppAction(app: AppDTO) {
-  uninstalling.value.add(app.id)
-  try {
-    await store.uninstallApp({
-      appId: app.id,
-      keepData: true,
-    })
-    const idx = store.library.findIndex((a) => a.id === app.id)
-    if (idx >= 0) {
-      store.library[idx].isUpdatable = false
-      store.library[idx].installedVersion = undefined
-    }
-  } finally {
-    uninstalling.value.delete(app.id)
-  }
+function handleRemove(app: AppDTO): void {
+  dialog.warning({
+    title: t('istore.confirm-remove-title'),
+    content: t('istore.confirm-remove-body', { name: app.name }),
+    positiveText: t('istore.remove'),
+    negativeText: t('app.cancel'),
+    onPositiveClick: () => {
+      withBusy(app, async () => {
+        await store.removeApp(app.id)
+      })
+    },
+  })
 }
 
-function openApp(app: AppDTO) {
-  void router.push({ name: 'istore-app-detail', params: { owner: app.owner, repo: app.name } })
+function handleToggleFavorite(app: AppDTO): void {
+  withBusy(app, async () => {
+    await store.toggleFavorite(app.id)
+  })
 }
+
+function handleOpenApp(app: AppDTO): void {
+  void router.push({ name: 'istore-app-detail', params: { owner: app.owner, repo: app.repo || app.name } })
+}
+
+onMounted(() => {
+  void loadLibrary()
+})
 </script>
 
 <template>
   <div class="library-view">
-    <NSpace :size="12" class="library-view__toolbar" style="margin-bottom: 16px">
-      <NButton type="primary" size="small" icon="download" @click="loadLibrary">
-        {{ t('istore.library') }}
+    <div class="library-view__toolbar">
+      <NSelect v-model:value="filter" :options="filterOptions" size="small" class="library-view__select" />
+      <NSelect v-model:value="sortBy" :options="sortOptions" size="small" class="library-view__select" />
+      <NButton size="small" :loading="store.libraryLoading" @click="loadLibrary">
+        {{ t('istore.refresh') }}
       </NButton>
-    </NSpace>
+    </div>
 
-    <NSpin v-if="!!store.libraryLoading" class="library-view__spin">
-      <NCard v-if="store.library.length === 0 && !store.libraryLoading" :bordered="false" class="library-view__card">
+    <NSpin :show="store.libraryLoading" class="library-view__spin">
+      <NAlert v-if="errorMessage" type="error" class="library-view__error">{{ errorMessage }}</NAlert>
+
+      <div v-else-if="visibleApps.length === 0 && !store.libraryLoading" class="library-view__empty">
         <NEmpty :show-image="false">
-          <template #default>{{ t('istore.no-results') }}</template>
+          {{ filter === 'all' ? t('istore.no-results') : t('istore.no-filter-results') }}
         </NEmpty>
-      </NCard>
+      </div>
 
       <div v-else class="library-view__list">
-        <div v-for="app of store.library" :key="app.id" class="library-view__item" @click="openApp(app)">
-          <div class="library-view__item-main">
-            <NText strong size="medium">{{ app.name }}</NText>
-            <NText type="secondary" size="small">{{ app.owner }} / {{ app.name }}</NText>
+        <article v-for="app in visibleApps" :key="app.id" class="library-view__item">
+          <NAvatar :size="40" round class="library-view__avatar">{{ app.owner.slice(0, 1).toUpperCase() }}</NAvatar>
+          <div class="library-view__main">
+            <div class="library-view__title-row">
+              <button type="button" class="library-view__title" @click="handleOpenApp(app)">{{ app.name }}</button>
+              <NText depth="3" size="small">{{ app.owner }}/{{ app.repo || app.name }}</NText>
+              <NTag size="tiny" :type="statusType(app)" :bordered="false">{{ t(statusKey(app)) }}</NTag>
+            </div>
+            <p v-if="app.description" class="library-view__description">{{ app.description }}</p>
+            <div class="library-view__details">
+              <span v-if="app.installedVersion">{{ t('istore.current-version') }}: {{ app.installedVersion }}</span>
+              <span v-if="app.latestVersion">{{ t('istore.latest-version') }}: {{ app.latestVersion }}</span>
+              <span v-if="app.installedAt">{{ t('istore.installed-at') }}: {{ app.installedAt }}</span>
+              <span v-if="app.installPath" :title="app.installPath"
+                >{{ t('istore.install-path') }}: {{ app.installPath }}</span
+              >
+            </div>
           </div>
-          <div class="library-view__item-meta">
-            <NTag size="small" type="info">{{ app.defaultBranch }}</NTag>
-            <span class="library-view__item-stars">
-              <NIcon size="14" color="gray"><HeartOutline /></NIcon>
-              {{ app.stars }} stars
-            </span>
-            {{
-              app.isUpdatable
-                ? `update available: ${app.installedVersion ?? '?'} → latest`
-                : app.installedVersion
-                  ? `installed: ${app.installedVersion}`
-                  : 'not installed'
-            }}
-            {{ app.installedVersion ? `v${app.installedVersion}` : 'not installed' }}
-            {{ app.isUpdatable ? ` (update available)` : '' }}
-          </div>
-          <div class="library-view__item-actions">
+          <div class="library-view__actions">
             <NButton
+              v-if="app.installedVersion && !app.isUpdatable"
               size="small"
               type="primary"
               ghost
-              icon="download"
-              :href="`https://github.com/${app.owner}/${app.name}/releases`"
-              target="_blank"
-              rel="noopener noreferrer"
+              :disabled="busy.has(app.id)"
+              @click="handleOpenApp(app)"
             >
-              {{ t('istore.download') }}
+              <template #icon
+                ><NIcon><OpenOutline /></NIcon
+              ></template>
+              {{ t('istore.open-app') }}
             </NButton>
-            <div v-if="app.installedVersion" class="library-view__item-update">
-              <NButton
-                size="small"
-                type="warning"
-                ghost
-                :disabled="updating.has(app.id)"
-                :loading="updating.has(app.id)"
-                icon="refresh"
-                @click="updateAppAction(app)"
-              >
-                {{ app.isUpdatable ? t('istore.update') : t('istore.recheck') }}
-              </NButton>
-              <NButton
-                size="small"
-                type="error"
-                ghost
-                :disabled="uninstalling.has(app.id)"
-                :loading="uninstalling.has(app.id)"
-                icon="delete"
-                @click="uninstallAppAction(app)"
-              >
-                {{ t('istore.uninstall') }}
-              </NButton>
-            </div>
-            <div v-else class="library-view__item-install">
-              <NButton size="small" type="primary" ghost icon="refresh" @click="checkAppUpdates(app)">
-                {{ t('istore.checkUpdate') }}
-              </NButton>
-            </div>
-            <NButton size="small" ghost @click="() => toggleFavorite(app)">
-              <NIcon size="16" :color="app.isFavorite ? 'var(--m3-primary)' : 'gray'">
-                <HeartOutline />
-              </NIcon>
+            <NButton
+              v-if="app.isUpdatable"
+              size="small"
+              type="warning"
+              ghost
+              :loading="busy.has(app.id)"
+              @click="handleUpdate(app)"
+            >
+              <template #icon
+                ><NIcon><RefreshOutline /></NIcon
+              ></template>
+              {{ t('istore.update') }}
             </NButton>
-            <NButton size="small" type="error" ghost icon="trash" @click="removeApp(app)" />
+            <NButton
+              v-else-if="!app.installedVersion"
+              size="small"
+              type="primary"
+              ghost
+              :loading="busy.has(app.id)"
+              @click="handleInstall(app)"
+            >
+              {{ t('istore.install') }}
+            </NButton>
+            <NButton
+              v-if="app.installedVersion"
+              size="small"
+              ghost
+              :loading="busy.has(app.id)"
+              @click="handleCheckUpdates(app)"
+            >
+              {{ t('istore.checkUpdate') }}
+            </NButton>
+            <NButton
+              v-if="app.installedVersion && app.installPath"
+              size="small"
+              type="error"
+              ghost
+              :disabled="busy.has(app.id)"
+              @click="handleUninstall(app)"
+            >
+              {{ t('istore.uninstall') }}
+            </NButton>
+            <NButton size="small" ghost :title="t('istore.filter-favorite')" @click="handleToggleFavorite(app)">
+              <template #icon>
+                <NIcon :color="app.isFavorite ? 'var(--m3-primary)' : undefined">
+                  <HeartOutline />
+                </NIcon>
+              </template>
+            </NButton>
+            <NButton size="small" type="error" ghost :title="t('istore.remove')" @click="handleRemove(app)">
+              <template #icon
+                ><NIcon><TrashOutline /></NIcon
+              ></template>
+            </NButton>
           </div>
-        </div>
+        </article>
       </div>
     </NSpin>
+
+    <div v-if="pageCount > 1" class="library-view__pagination">
+      <NPagination
+        :page="currentPage"
+        :page-size="PAGE_SIZE"
+        :page-count="pageCount"
+        size="small"
+        @update:page="page = $event"
+      />
+    </div>
   </div>
 </template>
 
@@ -185,17 +328,24 @@ function openApp(app: AppDTO) {
 .library-view {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
 }
 .library-view__toolbar {
-  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+.library-view__select {
+  width: 180px;
 }
 .library-view__spin {
-  width: 100%;
+  flex: 1;
   min-height: 0;
-}
-.library-view__card {
-  width: 100%;
+  overflow-y: auto;
 }
 .library-view__list {
   display: flex;
@@ -205,45 +355,80 @@ function openApp(app: AppDTO) {
 }
 .library-view__item {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
   padding: 12px 16px;
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   background: var(--m3-surface-container-lowest);
-  cursor: pointer;
-  transition: background-color 180ms ease;
 }
-.library-view__item:hover {
-  background: var(--m3-surface-container-hover);
+.library-view__avatar {
+  flex-shrink: 0;
 }
-.library-view__item-main {
+.library-view__main {
   flex: 1;
   min-width: 0;
 }
-.library-view__item-meta {
+.library-view__title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
+  gap: 8px;
 }
-.library-view__item-stars {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.library-view__title {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--font-size-medium);
+  color: var(--m3-on-surface);
+}
+.library-view__title:hover {
+  color: var(--m3-primary);
+}
+.library-view__description {
+  margin: 4px 0;
   font-size: var(--font-size-sm);
   color: var(--m3-on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-.library-view__item-actions {
+.library-view__details {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.library-view__item-meta span {
+  flex-wrap: wrap;
+  gap: 10px;
   font-size: var(--font-size-xs);
   color: var(--m3-on-surface-variant);
+}
+.library-view__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 380px;
+}
+.library-view__empty,
+.library-view__error {
+  padding: 16px 0;
+}
+.library-view__pagination {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}
+@media (max-width: 760px) {
+  .library-view__item {
+    flex-wrap: wrap;
+  }
+  .library-view__actions {
+    max-width: none;
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 </style>

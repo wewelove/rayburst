@@ -20,7 +20,7 @@ use crate::commands::fs::{file_checksum, ChecksumAlgorithm};
 use tauri_plugin_store::StoreExt;
 use serde::Serialize;
 use std::sync::Arc;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use dirs;
 use uuid::Uuid;
 
@@ -542,8 +542,30 @@ pub async fn istore_uninstall(
     }))
 }
 
-impl From<&AppRow> for AppDTO {
-    fn from(row: &AppRow) -> Self {
+impl AppDTO {
+    fn from_enriched(
+        row: &AppRow,
+        installed: Option<&crate::database::InstalledAppRow>,
+        latest_version: Option<String>,
+    ) -> Self {
+        let installed_version = installed.map(|i| i.installed_version.clone());
+        let app_status = if installed.is_none() {
+            "NOT_INSTALLED"
+        } else {
+            match (&installed_version, &latest_version) {
+                (Some(current), Some(latest)) => {
+                    match (
+                        semver::Version::parse(current.trim_start_matches('v').trim()),
+                        semver::Version::parse(latest.trim_start_matches('v').trim()),
+                    ) {
+                        (Ok(c), Ok(l)) if l > c => "UPDATABLE",
+                        (Ok(_), Ok(_)) => "INSTALLED",
+                        _ => "UNKNOWN_VERSION",
+                    }
+                }
+                _ => "UNKNOWN_VERSION",
+            }
+        };
         Self {
             id: row.id,
             github_repo_id: row.github_repo_id,
@@ -559,9 +581,20 @@ impl From<&AppRow> for AppDTO {
             is_favorite: row.is_favorite,
             created_at: row.created_at.clone(),
             updated_at: row.updated_at.clone(),
-            installed_version: None,
+            owner_avatar: None,
+            installed_version,
+            latest_version,
+            install_path: installed.map(|i| i.install_path.clone()),
+            installed_at: installed.map(|i| i.installed_at.clone()),
+            app_status: app_status.to_string(),
             is_updatable: false,
         }
+    }
+}
+
+impl From<&AppRow> for AppDTO {
+    fn from(row: &AppRow) -> Self {
+        Self::from_enriched(row, None, None)
     }
 }
 
@@ -762,8 +795,15 @@ pub async fn istore_remove_app(
 pub async fn istore_list_library(
     database: State<'_, DatabaseState>,
 ) -> Result<CommandPayload<Vec<AppDTO>>, AppError> {
-    let rows = database.0.istore_list_apps().await?;
-    Ok(CommandPayload::new(0, rows.iter().map(AppDTO::from).collect()))
+    let rows = database.0.istore_list_apps_enriched().await?;
+    Ok(CommandPayload::new(
+        0,
+        rows.iter()
+            .map(|(app, installed, latest)| {
+                AppDTO::from_enriched(app, installed.as_ref(), latest.clone())
+            })
+            .collect(),
+    ))
 }
 
 #[tauri::command]
@@ -935,22 +975,60 @@ pub async fn istore_remove_download(
     Ok(CommandPayload::new(0, ()))
 }
 
+/// Build a DownloadDTO with live speed/ETA read directly from Aria2 (no schema change).
+async fn build_download_dto(
+    row: &crate::database::DownloadRow,
+    labels: &std::collections::HashMap<String, (String, Option<String>)>,
+    engine: &crate::services::tasks::TaskService,
+) -> DownloadDTO {
+    let mut dto = DownloadDTO::from(row);
+    if let Some((app_name, release_tag)) = labels.get(&row.id) {
+        dto.app_name = Some(app_name.clone());
+        dto.release_tag = release_tag.clone();
+    }
+    if matches!(row.status.as_str(), "downloading" | "paused" | "waiting") {
+        if let Ok(task) = engine.tell_status(&row.aria2_gid.clone().unwrap_or(row.id.clone())).await {
+            dto.download_speed = task.download_speed.parse::<i64>().unwrap_or(0);
+            let remaining = task.total_length.parse::<i64>().unwrap_or(0)
+                - task.completed_length.parse::<i64>().unwrap_or(0);
+            dto.remaining_time = if dto.download_speed > 0 && remaining > 0 {
+                Some(remaining / dto.download_speed)
+            } else {
+                None
+            };
+            dto.downloaded_bytes = task.completed_length.parse::<i64>().unwrap_or(dto.downloaded_bytes);
+            dto.total_bytes = task.total_length.parse::<i64>().unwrap_or(dto.total_bytes);
+        }
+    }
+    dto
+}
+
 #[tauri::command]
 pub async fn istore_list_downloads(
+    app: AppHandle,
     database: State<'_, DatabaseState>,
 ) -> Result<CommandPayload<Vec<DownloadDTO>>, AppError> {
     let rows = database.0.istore_get_downloads().await?;
-    Ok(CommandPayload::new(0, rows.iter().map(DownloadDTO::from).collect()))
+    let labels = database.0.istore_download_labels().await?;
+    let engine = app.state::<TaskServiceState>().0.clone();
+    let mut items = Vec::with_capacity(rows.len());
+    for row in &rows {
+        items.push(build_download_dto(row, &labels, &engine).await);
+    }
+    Ok(CommandPayload::new(0, items))
 }
 
 #[tauri::command]
 pub async fn istore_get_download(
+    app: AppHandle,
     database: State<'_, DatabaseState>,
     id: String,
 ) -> Result<CommandPayload<DownloadDTO>, AppError> {
     let row = database.0.istore_get_download(&id).await?
         .ok_or_else(|| AppError::NotFound(format!("download {id} not found")))?;
-    Ok(CommandPayload::new(0, DownloadDTO::from(&row)))
+    let labels = database.0.istore_download_labels().await?;
+    let engine = app.state::<TaskServiceState>().0.clone();
+    Ok(CommandPayload::new(0, build_download_dto(&row, &labels, &engine).await))
 }
 
 #[tauri::command]

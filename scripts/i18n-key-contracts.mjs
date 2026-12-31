@@ -1,5 +1,10 @@
 /** Locale keys referenced through typed maps, constrained templates, or helper return values. */
 export const INDIRECT_I18N_KEYS = [
+  'istore.status-not-installed',
+  'istore.status-installed',
+  'istore.status-updatable',
+  'istore.status-unknown-version',
+  'istore.status-install-failed',
   'media.duration',
   'media.received',
   'media.probing',

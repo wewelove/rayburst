@@ -175,8 +175,18 @@ pub struct AppDTO {
     pub is_favorite: bool,
     pub created_at: String,
     pub updated_at: String,
+    /// Owner avatar URL (GitHub owner.avatar_url when available).
+    pub owner_avatar: Option<String>,
     /// Version currently installed, if any.
     pub installed_version: Option<String>,
+    /// Latest known release tag from cached releases, if any.
+    pub latest_version: Option<String>,
+    /// Installed application path, when installed by iStore.
+    pub install_path: Option<String>,
+    /// Installation timestamp, when installed by iStore.
+    pub installed_at: Option<String>,
+    /// Application lifecycle state (separate from operation progress).
+    pub app_status: String,
     /// Whether a newer release is available (filled by check-updates).
     pub is_updatable: bool,
 }
@@ -286,6 +296,14 @@ pub struct DownloadDTO {
     pub created_at: String,
     pub updated_at: String,
     pub completed_at: Option<String>,
+    /// Human-readable application name resolved from iStore_apps.
+    pub app_name: Option<String>,
+    /// Release tag resolved from cached iStore_releases.
+    pub release_tag: Option<String>,
+    /// Live download speed in bytes/s from Aria2 (0 when not active).
+    pub download_speed: i64,
+    /// Estimated remaining time in seconds from Aria2 (None when unknown).
+    pub remaining_time: Option<i64>,
 }
 
 impl From<&crate::database::DownloadRow> for DownloadDTO {
@@ -304,6 +322,10 @@ impl From<&crate::database::DownloadRow> for DownloadDTO {
             created_at: row.created_at.clone(),
             updated_at: row.updated_at.clone(),
             completed_at: row.completed_at.clone(),
+            app_name: None,
+            release_tag: None,
+            download_speed: 0,
+            remaining_time: None,
         }
     }
 }
