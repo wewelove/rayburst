@@ -131,9 +131,9 @@ onMounted(() => {
           <NInputGroup>
             <NInput v-model:value="form.downloadDir" @update:value="checkDirty" />
             <NButton :title="t('app.choose-folder')" @click="pickDir('downloadDir')">
-              <template #icon
-                ><NIcon><FolderOutline /></NIcon
-              ></template>
+              <template #icon>
+                <NIcon><FolderOutline /></NIcon>
+              </template>
             </NButton>
           </NInputGroup>
         </NFormItem>
@@ -151,9 +151,9 @@ onMounted(() => {
           <NInputGroup>
             <NInput v-model:value="form.installDir" @update:value="checkDirty" />
             <NButton :title="t('app.choose-folder')" @click="pickDir('installDir')">
-              <template #icon
-                ><NIcon><FolderOutline /></NIcon
-              ></template>
+              <template #icon>
+                <NIcon><FolderOutline /> </NIcon>
+              </template>
             </NButton>
           </NInputGroup>
         </NFormItem>
@@ -163,8 +163,4 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
-.form-preference {
-  padding: 8px var(--content-gutter);
-}
-</style>
+<style scoped></style>
