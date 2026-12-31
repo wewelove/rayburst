@@ -812,6 +812,7 @@ pub fn run() {
         .manage(std::sync::Arc::new(UpdateCancelState::new()))
         .manage(std::sync::Arc::new(DownloadedUpdate::new()))
         .manage(std::sync::Arc::new(ShutdownCancelState::new()))
+        .manage(services::istore::CancelState::new())
         .invoke_handler(tauri::generate_handler![
             commands::replace_system_config,
             commands::read_settings_backup_file,
