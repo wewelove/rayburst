@@ -330,6 +330,7 @@ onMounted(() => {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  padding: 8px var(--content-gutter) 0;
 }
 .library-view__toolbar {
   display: flex;

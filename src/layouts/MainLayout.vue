@@ -76,6 +76,7 @@ watch(
   { immediate: true, flush: 'post' },
 )
 const isTaskPage = computed(() => route.path.startsWith('/task'))
+const isIStorePage = computed(() => route.path.startsWith('/istore'))
 const preferenceActions = providePreferenceActions()
 const activePreferenceActions = computed(() =>
   preferenceActions.value?.routeName === route.name ? preferenceActions.value : null,
@@ -871,7 +872,7 @@ onUnmounted(() => {
       @close="requestClose"
       @maximize-toggled="onMaximizeToggled"
     />
-    <footer class="content-footer">
+    <footer v-if="!isIStorePage" class="content-footer">
       <Transition name="fade" mode="out-in" appear>
         <div v-if="!isTaskPage" id="preference-actions" key="preferences" :inert="isTaskPage">
           <PreferenceActionBar

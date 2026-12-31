@@ -115,6 +115,7 @@ watch(
   display: flex;
   flex-direction: column;
   min-height: 0;
+  padding: 8px var(--content-gutter) 0;
 }
 .app-detail-view__toolbar {
   width: 100%;

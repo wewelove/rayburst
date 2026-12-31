@@ -221,6 +221,7 @@ onUnmounted(() => {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  padding: 8px var(--content-gutter) 0;
 }
 .download-center-view__toolbar {
   flex-shrink: 0;

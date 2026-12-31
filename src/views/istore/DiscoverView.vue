@@ -3,7 +3,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { NInput, NSpace, NButton, NEmpty, NSpin, NPagination, NIcon, NTag, NAlert } from 'naive-ui'
+import { NInputGroup, NInput, NSpace, NButton, NEmpty, NSpin, NPagination, NIcon, NTag, NAlert } from 'naive-ui'
 import { SearchOutline } from '@vicons/ionicons5'
 import { useIStoreStore } from '@/stores/istore'
 import { getErrorMessage } from '@shared/utils/errorMessage'
@@ -131,30 +131,30 @@ onBeforeUnmount(clearDebounce)
 <template>
   <div class="discover-view">
     <NSpace :size="12" class="discover-view__toolbar" vertical>
-      <NInput
-        v-model:value="query"
-        :placeholder="t('istore.search-placeholder')"
-        size="large"
-        allow-clear
-        @update:value="handleSearchInput"
-        @keyup.enter="handleSearchSubmit"
-      >
-        <template #prefix>
-          <NIcon size="18"><SearchOutline /></NIcon>
-        </template>
-      </NInput>
-
       <div class="discover-view__entries">
-        <NButton size="small" :type="section === 'trending' ? 'primary' : 'default'" @click="selectTrending">
-          {{ t('istore.trending') }}
-        </NButton>
-        <NButton size="small" :type="section === 'recent' ? 'primary' : 'default'" @click="selectRecent">
-          {{ t('istore.recently-updated') }}
-        </NButton>
+        <NInputGroup>
+          <NButton size="small" :type="section === 'trending' ? 'primary' : 'default'" @click="selectTrending">
+            {{ t('istore.trending') }}
+          </NButton>
+          <NButton size="small" :type="section === 'recent' ? 'primary' : 'default'" @click="selectRecent">
+            {{ t('istore.recently-updated') }}
+          </NButton>
+          <NInput
+            v-model:value="query"
+            :placeholder="t('istore.search-placeholder')"
+            size="small"
+            allow-clear
+            @update:value="handleSearchInput"
+            @keyup.enter="handleSearchSubmit"
+          >
+            <template #prefix>
+              <NIcon size="18"><SearchOutline /></NIcon>
+            </template>
+          </NInput>
+        </NInputGroup>
       </div>
 
       <div class="discover-view__categories">
-        <span class="discover-view__categories-label">{{ t('istore.categories') }}</span>
         <NTag
           v-for="language in ['', ...LANGUAGES]"
           :key="language || 'all'"
@@ -207,13 +207,16 @@ onBeforeUnmount(clearDebounce)
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  padding: 8px var(--content-gutter) 0;
 }
 .discover-view__toolbar {
   width: 100%;
   flex-shrink: 0;
+  padding-bottom: 8px;
 }
 .discover-view__entries {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -239,7 +242,7 @@ onBeforeUnmount(clearDebounce)
 }
 .discover-view__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 16px;
   width: 100%;
 }
@@ -251,6 +254,6 @@ onBeforeUnmount(clearDebounce)
   flex-shrink: 0;
   display: flex;
   justify-content: center;
-  padding-top: 12px;
+  padding: 12px 0;
 }
 </style>

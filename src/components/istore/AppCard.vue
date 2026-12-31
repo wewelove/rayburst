@@ -88,6 +88,7 @@ async function handleAdd() {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  border: 1px solid #ccc;
 }
 .app-card__header {
   display: flex;
