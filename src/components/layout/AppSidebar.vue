@@ -12,7 +12,7 @@ import {
   InformationCircleOutline,
   SettingsOutline,
 } from '@vicons/ionicons5'
-import { StorefrontOutline, DownloadOutline, CloudDownloadOutline } from '@vicons/ionicons5'
+import { SearchOutline, CubeOutline, DownloadOutline } from '@vicons/ionicons5'
 import { useTaskStore } from '@/stores/task'
 import { usePreferenceStore } from '@/stores/preference'
 import SidebarCount from './SidebarCount.vue'
@@ -33,17 +33,10 @@ const isSettings = computed(() => route.matched.some((record) => record.name ===
 const icodeDestinations = computed(
   () =>
     [
-      { key: 'istore-discover', label: t('istore.discover'), icon: StorefrontOutline },
-      { key: 'istore-library', label: t('istore.library'), icon: DownloadOutline },
-      { key: 'istore-downloads', label: t('istore.download-center'), icon: CloudDownloadOutline },
+      { key: 'istore-discover', label: t('istore.discover'), icon: SearchOutline },
+      { key: 'istore-library', label: t('istore.library'), icon: CubeOutline },
+      { key: 'istore-downloads', label: t('istore.download-center'), icon: DownloadOutline },
     ] as const,
-)
-const isIStore = computed(
-  () =>
-    route.matched.some((record) => record.name === 'istore-discover') ||
-    route.matched.some((record) => record.name === 'istore-app-detail') ||
-    route.matched.some((record) => record.name === 'istore-library') ||
-    route.matched.some((record) => record.name === 'istore-downloads'),
 )
 </script>
 
@@ -80,8 +73,9 @@ const isIStore = computed(
           <RouterLink
             :to="{ name: item.key }"
             class="sidebar-item"
+            active-class="active"
             :aria-label="item.label"
-            :aria-current="isIStore ? 'page' : undefined"
+            :aria-current="route.name === item.key ? 'page' : undefined"
           >
             <NIcon :size="18" aria-hidden="true"><component :is="item.icon" /></NIcon>
             <span class="sidebar-label">{{ item.label }}</span>

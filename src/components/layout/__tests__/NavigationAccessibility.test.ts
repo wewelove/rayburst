@@ -97,6 +97,23 @@ describe('unified navigation', () => {
     wrapper.unmount()
   })
 
+  it('marks the active iStore destination with .active and aria-current', async () => {
+    const router = await setup('/istore/library')
+    const wrapper = mount(AppSidebar, { global: { plugins: [router] } })
+    const active = wrapper.findAll('a.active')
+    expect(active).toHaveLength(1)
+    expect(active[0].attributes('href')).toBe('/istore/library')
+    expect(active[0].attributes('aria-current')).toBe('page')
+    expect(active[0].attributes('aria-label')).toBe('istore.library')
+    await wrapper.get('a[href="/istore/downloads"]').trigger('click')
+    await flushPromises()
+    const nextActive = wrapper.findAll('a.active')
+    expect(nextActive).toHaveLength(1)
+    expect(nextActive[0].attributes('href')).toBe('/istore/downloads')
+    expect(nextActive[0].attributes('aria-label')).toBe('istore.download-center')
+    wrapper.unmount()
+  })
+
   it('keeps settings selected throughout its child routes and opens About', async () => {
     const router = await setup('/preference/network')
     const wrapper = mount(AppSidebar, { global: { plugins: [router] } })

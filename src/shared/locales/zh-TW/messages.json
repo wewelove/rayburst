@@ -1066,7 +1066,7 @@
   },
   "istore": {
     "discover": "發現",
-    "library": "資料庫",
+    "library": "應用庫",
     "search-placeholder": "搜尋 GitHub 儲存庫...",
     "add-to-library": "添加到資料庫",
     "no-results": "未找到結果",

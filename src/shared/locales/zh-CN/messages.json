@@ -1066,7 +1066,7 @@
   },
   "istore": {
     "discover": "发现",
-    "library": "资料库",
+    "library": "应用库",
     "search-placeholder": "搜索 GitHub 仓库...",
     "add-to-library": "添加到资料库",
     "no-results": "未找到结果",

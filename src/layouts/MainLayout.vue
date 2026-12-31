@@ -92,11 +92,27 @@ function toggleSidebar() {
   preferenceStore.updateAndSave({ sidebarCollapsed: !preferenceStore.config.sidebarCollapsed })
 }
 const taskDestinations = useTaskDestinations()
-const pageTitle = computed(() =>
-  isTaskPage.value
-    ? (taskDestinations.value.find((item) => item.key === (route.params.status || 'all'))?.label ?? t('task.scope-all'))
-    : t('navigation.settings'),
-)
+const pageTitle = computed(() => {
+  if (isTaskPage.value) {
+    return (
+      taskDestinations.value.find((item) => item.key === (route.params.status || 'all'))?.label ?? t('task.scope-all')
+    )
+  }
+  // iStore pages: title should match the sidebar menu name.
+  const routeName = typeof route.name === 'string' ? route.name : ''
+  if (routeName.startsWith('istore')) {
+    if (routeName === 'istore-app-detail') {
+      return route.params.repo ? `${String(route.params.owner)} / ${String(route.params.repo)}` : t('istore.discover')
+    }
+    const map: Record<string, string> = {
+      'istore-discover': t('istore.discover'),
+      'istore-library': t('istore.library'),
+      'istore-downloads': t('istore.download-center'),
+    }
+    return map[routeName] ?? t('istore.discover')
+  }
+  return t('navigation.settings')
+})
 const showAbout = ref(false)
 const showExtensions = ref(false)
 function openAbout() {
