@@ -655,7 +655,8 @@
     "task-actions-section": "任务操作",
     "request-section": "请求",
     "connection-section": "连接",
-    "bt-protocol-section": "协议"
+    "bt-protocol-section": "协议",
+    "istore": "iStore"
   },
   "task": {
     "scope-all": "全部",

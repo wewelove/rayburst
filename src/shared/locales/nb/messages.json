@@ -655,7 +655,8 @@
     "task-actions-section": "Oppgavehandlinger",
     "request-section": "Forespørsler",
     "connection-section": "Tilkobling",
-    "bt-protocol-section": "Protokoll"
+    "bt-protocol-section": "Protokoll",
+    "istore": "iStore"
   },
   "task": {
     "scope-all": "Alle",

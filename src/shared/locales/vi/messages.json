@@ -655,7 +655,8 @@
     "task-actions-section": "Thao tác tác vụ",
     "request-section": "Yêu cầu",
     "connection-section": "Kết nối",
-    "bt-protocol-section": "Giao thức"
+    "bt-protocol-section": "Giao thức",
+    "istore": "iStore"
   },
   "task": {
     "scope-all": "Tất cả",

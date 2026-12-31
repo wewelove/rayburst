@@ -655,7 +655,8 @@
     "task-actions-section": "Действия с задачами",
     "request-section": "Запросы",
     "connection-section": "Подключение",
-    "bt-protocol-section": "Протокол"
+    "bt-protocol-section": "Протокол",
+    "istore": "iStore"
   },
   "task": {
     "scope-all": "Все",

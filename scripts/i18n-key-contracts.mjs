@@ -57,6 +57,7 @@ export const INDIRECT_I18N_KEYS = [
   'preferences.float-window-off',
   'preferences.general',
   'preferences.invalid-proxy-url',
+  'preferences.istore',
   'preferences.language-changed-content',
   'preferences.language-changed-later',
   'preferences.language-changed-restart',

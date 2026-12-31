@@ -655,7 +655,8 @@
     "task-actions-section": "Дії із завданнями",
     "request-section": "Запити",
     "connection-section": "Підключення",
-    "bt-protocol-section": "Протокол"
+    "bt-protocol-section": "Протокол",
+    "istore": "iStore"
   },
   "task": {
     "scope-all": "Усі",

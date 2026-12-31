@@ -655,7 +655,8 @@
     "task-actions-section": "Ενέργειες εργασιών",
     "request-section": "Αιτήματα",
     "connection-section": "Σύνδεση",
-    "bt-protocol-section": "Πρωτόκολλο"
+    "bt-protocol-section": "Πρωτόκολλο",
+    "istore": "iStore"
   },
   "task": {
     "scope-all": "Όλα",
